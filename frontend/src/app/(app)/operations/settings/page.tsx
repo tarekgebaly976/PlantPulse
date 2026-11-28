@@ -57,9 +57,9 @@ function MachineModal({ form, onClose }: { form: MForm | null; onClose: () => vo
         <Text size="sm" fw={500}>{t("ops.set.shifts")}</Text>
         {f.shifts.map((s, i) => (
           <Group key={i} gap="xs" wrap="nowrap" align="flex-end">
-            <TextInput w={80} label={i === 0 ? t("ops.set.shiftCode") : undefined} value={s.code} onChange={(e) => set({ shifts: f.shifts.map((x, j) => (j === i ? { ...x, code: e.currentTarget.value } : x)) })} />
-            <TextInput style={{ flex: 1 }} label={i === 0 ? t("ops.set.shiftName") : undefined} value={s.name} onChange={(e) => set({ shifts: f.shifts.map((x, j) => (j === i ? { ...x, name: e.currentTarget.value } : x)) })} />
-            <TextInput w={120} type="time" label={i === 0 ? t("ops.set.shiftStart") : undefined} value={s.start} onChange={(e) => set({ shifts: f.shifts.map((x, j) => (j === i ? { ...x, start: e.currentTarget.value } : x)) })} />
+            <TextInput w={56} label={i === 0 ? t("ops.set.shiftCode") : undefined} value={s.code} onChange={(e) => set({ shifts: f.shifts.map((x, j) => (j === i ? { ...x, code: e.currentTarget.value } : x)) })} />
+            <TextInput style={{ flex: 1, minWidth: 0 }} label={i === 0 ? t("ops.set.shiftName") : undefined} value={s.name} onChange={(e) => set({ shifts: f.shifts.map((x, j) => (j === i ? { ...x, name: e.currentTarget.value } : x)) })} />
+            <TextInput w={104} type="time" label={i === 0 ? t("ops.set.shiftStart") : undefined} value={s.start} onChange={(e) => set({ shifts: f.shifts.map((x, j) => (j === i ? { ...x, start: e.currentTarget.value } : x)) })} />
             <ActionIcon variant="subtle" color="red" disabled={f.shifts.length < 2} aria-label={t("common.delete")} onClick={() => set({ shifts: f.shifts.filter((_, j) => j !== i) })}><IconTrash size={16} /></ActionIcon>
           </Group>
         ))}
@@ -218,9 +218,9 @@ function TemplateModal({ form, onClose }: { form: TForm | null; onClose: () => v
         {f.frequency === "shift" && <>
           {f.shifts.map((s, i) => (
             <Group key={i} gap="xs" wrap="nowrap" align="flex-end">
-              <TextInput w={80} label={i === 0 ? t("ops.set.shiftCode") : undefined} value={s.code} onChange={(e) => set({ shifts: f.shifts.map((x, j) => (j === i ? { ...x, code: e.currentTarget.value } : x)) })} />
-              <TextInput style={{ flex: 1 }} label={i === 0 ? t("ops.set.shiftName") : undefined} value={s.name} onChange={(e) => set({ shifts: f.shifts.map((x, j) => (j === i ? { ...x, name: e.currentTarget.value } : x)) })} />
-              <TextInput w={120} type="time" label={i === 0 ? t("ops.set.shiftStart") : undefined} value={s.start} onChange={(e) => set({ shifts: f.shifts.map((x, j) => (j === i ? { ...x, start: e.currentTarget.value } : x)) })} />
+              <TextInput w={56} label={i === 0 ? t("ops.set.shiftCode") : undefined} value={s.code} onChange={(e) => set({ shifts: f.shifts.map((x, j) => (j === i ? { ...x, code: e.currentTarget.value } : x)) })} />
+              <TextInput style={{ flex: 1, minWidth: 0 }} label={i === 0 ? t("ops.set.shiftName") : undefined} value={s.name} onChange={(e) => set({ shifts: f.shifts.map((x, j) => (j === i ? { ...x, name: e.currentTarget.value } : x)) })} />
+              <TextInput w={104} type="time" label={i === 0 ? t("ops.set.shiftStart") : undefined} value={s.start} onChange={(e) => set({ shifts: f.shifts.map((x, j) => (j === i ? { ...x, start: e.currentTarget.value } : x)) })} />
               <ActionIcon variant="subtle" color="red" aria-label={t("common.delete")} onClick={() => set({ shifts: f.shifts.filter((_, j) => j !== i) })}><IconTrash size={16} /></ActionIcon>
             </Group>
           ))}
