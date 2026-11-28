@@ -185,6 +185,7 @@ ssh ubuntu@84.8.106.22 sudo bash /opt/cmms/scripts/customer.sh progress
 | إيميل تجربة | `ssh ubuntu@84.8.106.22 sudo bash /opt/cmms/scripts/site.sh test-mail` |
 | سجل الموقع | `ssh ubuntu@84.8.106.22 sudo bash /opt/cmms/scripts/site.sh logs` |
 | بعد تعديل نص الصفحة | `ssh ubuntu@84.8.106.22 sudo bash /opt/cmms/scripts/site.sh update` |
+| عنوان استلام الطلبات والردود (مثلاً sales@) | `ssh ubuntu@84.8.106.22 sudo bash /opt/cmms/scripts/site.sh contact sales@plantpulse-cmms.com` |
 | حسابات وكلمة سر الـ Demo | `ssh ubuntu@84.8.106.22 sudo bash /opt/cmms/scripts/demo.sh accounts` |
 
 **الإيميلات** تخرج من `noreply@plantpulse-cmms.com` عبر **Resend** (مجاني: 3,000 شهرياً، 100 يومياً لكل الأنظمة معاً).

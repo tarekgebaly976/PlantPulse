@@ -21,7 +21,7 @@
 | ☑ | Google Play: دول أكتر (5 دول اتضافت، 28 نوفمبر) | Play Console ← Production ← Countries / regions ← Add: السعودية، مصر، الإمارات، الكويت، قطر، عُمان، الأردن (والهند وباكستان وبنجلاديش لو عايز) ← Save ← Send for review |
 | ☑ | مراقبة التشغيل (UptimeRobot: 4 monitors كلها Up؛ النظام الحقيقي على `/api/v1/health/ready`، والـ demo والـ test على الصفحة الرئيسية لأن الباقة المجانية بتفحص بـ HEAD (الـ health بيرد على HEAD من `e4b3781`)، 28 نوفمبر) | UptimeRobot (مجاني): 4 monitors HTTPS كل 5 دقايق: الموقع، app، test.app، demo (للـ app والـ demo والـ test استخدم `https://<العنوان>/api/v1/health/live`)، والتنبيه على الإيميل + تطبيق الموبايل |
 | ☑ | Analytics للموقع (Cloudflare Web Analytics، الكود في الموقع، 28 نوفمبر) | Cloudflare ← Analytics & Logs ← Web Analytics ← Add site `plantpulse-cmms.com` (الـ DNS only: انسخ سطر الـ JS snippet وابعتهولي أحطه في الموقع) |
-| ☐ | `sales@plantpulse-cmms.com` | Cloudflare ← Email ← Email Routing ← Enable ← Custom address `sales` ← Gmail بتاعك (هيضيف سجلات MX، سيب سجلات Resend زي ما هي) |
+| ☑ | `sales@plantpulse-cmms.com` (Cloudflare Email Routing ← plantpulse.cmms@gmail.com، اتجرّب 28 نوفمبر؛ على الموقع، و `site.sh contact`) | Cloudflare ← Email ← Email Routing ← Enable ← Custom address `sales` ← Gmail بتاعك (هيضيف سجلات MX، سيب سجلات Resend زي ما هي) |
 | ☐ | البوستات اليومية | كل يوم 11:39 بتوقيت الرياض هتوصلك رسالة فيها بوست اليوم |
 
 ### الأسبوع 2 (5 – 11 ديسمبر)

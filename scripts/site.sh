@@ -229,6 +229,17 @@ case "${1:-start}" in
     "${SITE[@]}" exec -T site python /app/server.py test-mail \
       && echo "Test e-mail sent. Look in $(getenv CONTACT_TO "$SENV") (also Spam)." \
       || { echo "Sending failed (details above): is the domain verified in Resend, and the key right?"; exit 1; } ;;
+  contact)
+    # Change only the address that receives demo requests and visitors' replies (CONTACT_TO), e.g. sales@<domain>.
+    receiver="${2:-}"
+    [[ "$receiver" == *@* ]] || { echo "Usage: sudo bash scripts/site.sh contact sales@your-domain"; exit 2; }
+    ensure_domain; umask 077; touch "$SENV"
+    setenv CONTACT_TO "$receiver" "$SENV"; chmod 600 "$SENV"
+    log "Requests and replies now go to $receiver"
+    "${SITE[@]}" up -d --force-recreate; wait_site
+    "${SITE[@]}" exec -T site python /app/server.py test-mail \
+      && echo "Test e-mail sent to $receiver (also look in Spam)." \
+      || echo "Saved, but the test e-mail failed (details above)." ;;
   caddy-reload)  # used by scripts/customer.sh: pick up deploy/caddy.d without a restart, after a check
     ensure_domain
     if ! caddy_current; then update_caddy; exit 0; fi
@@ -238,5 +249,5 @@ case "${1:-start}" in
   stop) "${SITE[@]}" stop; echo "Website stopped (https://$(getenv PRODUCT_DOMAIN deploy/.env) answers 502). Requests are kept." ;;
   status) "${SITE[@]}" ps; echo "Address: https://$(getenv PRODUCT_DOMAIN deploy/.env)" ;;
   logs) "${SITE[@]}" logs --tail 100 site ;;
-  *) echo "Usage: sudo bash scripts/site.sh start|update|requests [n]|test-mail|mail|gmail|resend|stop|status|logs"; exit 2 ;;
+  *) echo "Usage: sudo bash scripts/site.sh start|update|requests [n]|test-mail|contact <address>|mail|gmail|resend|stop|status|logs"; exit 2 ;;
 esac
