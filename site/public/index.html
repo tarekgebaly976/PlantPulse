@@ -105,6 +105,23 @@ h2{font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.2;margin:0 0 14px;color:var(
 
 .split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
 @media (max-width:860px){.split{grid-template-columns:1fr}}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+.plan{display:flex;flex-direction:column}
+.plan.best{border:2px solid var(--amber);box-shadow:0 14px 34px rgba(23,50,77,.12)}
+.plan .tag{align-self:flex-start;background:var(--amber);color:#1b1300;font-size:.75rem;font-weight:700;border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.plan .price{font-size:2.1rem;font-weight:800;color:var(--navy);margin:8px 0 0;line-height:1.1}
+.plan .price small{font-size:.9rem;font-weight:600;color:var(--muted)}
+.plan .alt-price{color:var(--muted);font-size:.88rem;margin:4px 0 14px}
+.plan ul{margin:0 0 18px;padding:0;list-style:none;color:var(--text);font-size:.93rem;flex:1}
+.plan li{padding:5px 0;border-top:1px solid var(--line)}
+.plan li::before{content:"✓";color:var(--amber-d);font-weight:700;margin-inline-end:8px}
+.plan .btn{text-align:center}
+.plan .btn-ghost{color:var(--navy);border-color:var(--navy)}
+.plan .btn-ghost:hover{background:#eef3f8}
+.plans-note{margin-top:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.plans-note .card{background:#fffaf0;border-color:#f3dfb4}
+@media (max-width:860px){.plans,.plans-note{grid-template-columns:1fr}}
+
 ul.ticks{list-style:none;padding:0;margin:0;display:grid;gap:14px}
 ul.ticks li{display:grid;grid-template-columns:28px 1fr;gap:10px}
 ul.ticks li::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23F5A623' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;margin-top:3px}
@@ -161,6 +178,7 @@ footer a{color:#cfdbe8}
       <a href="#screens" data-i18n="nav.screens">Screenshots</a>
       <a href="#try" data-i18n="nav.try">Live demo</a>
       <a href="#hosting" data-i18n="nav.hosting">Your own system</a>
+      <a href="#plans" data-i18n="nav.plans">Plans</a>
       <a href="#contact" data-i18n="nav.contact">Contact</a>
     </nav>
     <button class="lang" type="button" id="langBtn" aria-label="Switch language">عربي</button>
@@ -320,6 +338,64 @@ footer a{color:#cfdbe8}
   </div>
 </section>
 
+<section id="plans">
+  <div class="wrap">
+    <p class="eyebrow" data-i18n="p.eyebrow">Plans</p>
+    <h2 data-i18n="p.title">One price per plant, no per-user fees</h2>
+    <p class="sub" data-i18n="p.sub">Every plan includes its own system, nightly backups, the Android app and English, Arabic and Bengali. Prices in USD per plant per month, excluding VAT.</p>
+    <div class="plans">
+      <div class="card plan">
+        <h3 data-i18n="p1.t">Essential</h3>
+        <p class="price">$290 <small data-i18n="p.mo">/ month, billed yearly</small></p>
+        <p class="alt-price" data-i18n="p1.m">$340 billed monthly · up to 15 users · 1,000 assets</p>
+        <ul>
+          <li data-i18n="p1.a">Work requests, work orders and approvals</li>
+          <li data-i18n="p1.b">Preventive maintenance and lubrication routes</li>
+          <li data-i18n="p1.c">Spare parts and stores</li>
+          <li data-i18n="p1.d">QR labels and offline field work</li>
+          <li data-i18n="p1.e">KPIs: MTBF, MTTR, PM compliance, availability</li>
+          <li data-i18n="p1.f">E-mail support, next working day</li>
+        </ul>
+        <a class="btn btn-ghost" href="#contact" data-i18n="p.cta">Ask for an offer</a>
+      </div>
+      <div class="card plan best">
+        <span class="tag" data-i18n="p.best">Most chosen</span>
+        <h3 data-i18n="p2.t">Professional</h3>
+        <p class="price">$590 <small data-i18n="p.mo">/ month, billed yearly</small></p>
+        <p class="alt-price" data-i18n="p2.m">$690 billed monthly · up to 50 users · 5,000 assets</p>
+        <ul>
+          <li data-i18n="p2.a">Everything in Essential</li>
+          <li data-i18n="p2.b">Weekly maintenance schedule with two-step approval</li>
+          <li data-i18n="p2.c">Skill matrix and certificates</li>
+          <li data-i18n="p2.d">Condition monitoring, control charts and Nelson rules</li>
+          <li data-i18n="p2.e">Root cause analysis, shutdowns, contractors and budget</li>
+          <li data-i18n="p2.f">E-mail and WhatsApp support, same working day</li>
+        </ul>
+        <a class="btn btn-primary" href="#contact" data-i18n="p.cta">Ask for an offer</a>
+      </div>
+      <div class="card plan">
+        <h3 data-i18n="p3.t">Plant+</h3>
+        <p class="price">$990 <small data-i18n="p.mo">/ month, billed yearly</small></p>
+        <p class="alt-price" data-i18n="p3.m">$1,150 billed monthly · unlimited users and assets</p>
+        <ul>
+          <li data-i18n="p3.a">Everything in Professional</li>
+          <li data-i18n="p3.b">Production module: daily production reports and daily logs</li>
+          <li data-i18n="p3.c">Production KPIs, OEE and alerts</li>
+          <li data-i18n="p3.d">Safety incident register with LTIFR and TRIR</li>
+          <li data-i18n="p3.e">Monthly review call</li>
+          <li data-i18n="p3.f">E-mail and WhatsApp support, same working day</li>
+        </ul>
+        <a class="btn btn-ghost" href="#contact" data-i18n="p.cta">Ask for an offer</a>
+      </div>
+    </div>
+    <div class="plans-note">
+      <div class="card"><h3 data-i18n="pn1.t">30-day free trial</h3><p data-i18n="pn1.d">On your own system, not the public demo. Nothing is charged automatically.</p></div>
+      <div class="card"><h3 data-i18n="pn2.t">Founding customers</h3><p data-i18n="pn2.d">The first 5 plants: a 3-month pilot at half price, then the yearly price fixed for 2 years.</p></div>
+      <div class="card"><h3 data-i18n="pn3.t">Help with your data</h3><p data-i18n="pn3.d">We turn your existing files (assets, PM plans, spare parts) into PlantPulse. One-time, from $1,500.</p></div>
+    </div>
+  </div>
+</section>
+
 <section id="contact">
   <div class="wrap split">
     <div class="contact-side">
@@ -413,6 +489,21 @@ footer a{color:#cfdbe8}
     "g1":"امسح QR ← صفحة المعدة","g2":"ملصق QR لكل معدة","g3":"طلب عمل من الجوال","g4":"أمر العمل","g5":"خطط الصيانة الوقائية (PM)",
     "g6":"مراقبة الحالة: اتجاه الاهتزاز","g7":"اتجاه المؤشر: MTBF شهرياً","g8":"أنماط الأعطال (Pareto)",
     "fl.scan":"تم مسح QR","fl.scan2":"رولمان محرك الخلاط ← طلب عمل جديد","fl.alert":"تنبيه حرج","fl.alert2":"اهتزاز مرتفع في رولمان الخلاط","fl.kpi":"التزام الصيانة الوقائية 83%","fl.kpi2":"MTBF 225 h · OEE 88%",
+    "nav.plans":"الباقات","p.eyebrow":"الباقات","p.title":"سعر واحد لكل مصنع، بدون رسوم لكل مستخدم",
+    "p.sub":"كل باقة تشمل نظامك الخاص ونسخاً احتياطية كل ليلة وتطبيق Android والواجهة بالعربية والإنجليزية والبنغالية. الأسعار بالدولار الأمريكي لكل مصنع شهرياً، غير شاملة ضريبة القيمة المضافة.",
+    "p.mo":"/ شهرياً، بالدفع السنوي","p.cta":"اطلب عرض سعر","p.best":"الأكثر اختياراً",
+    "p1.t":"Essential","p1.m":"$340 بالدفع الشهري · حتى 15 مستخدماً · 1,000 أصل",
+    "p1.a":"طلبات العمل وأوامر العمل والاعتمادات","p1.b":"الصيانة الوقائية ومسارات التزييت","p1.c":"قطع الغيار والمخازن",
+    "p1.d":"ملصقات QR والعمل الميداني بدون إنترنت","p1.e":"مؤشرات الأداء: MTBF و MTTR والتزام الصيانة الوقائية والإتاحية","p1.f":"دعم بالبريد، يوم العمل التالي",
+    "p2.t":"Professional","p2.m":"$690 بالدفع الشهري · حتى 50 مستخدماً · 5,000 أصل",
+    "p2.a":"كل ما في Essential","p2.b":"جدول الصيانة الأسبوعي مع اعتماد على مرحلتين","p2.c":"مصفوفة المهارات والشهادات",
+    "p2.d":"مراقبة الحالة وخرائط التحكم وقواعد Nelson","p2.e":"تحليل السبب الجذري والتوقفات الكبرى والمقاولون والميزانية","p2.f":"دعم بالبريد وواتساب، في نفس يوم العمل",
+    "p3.t":"Plant+\u200E","p3.m":"$1,150 بالدفع الشهري · مستخدمون وأصول بلا حدود",
+    "p3.a":"كل ما في Professional","p3.b":"وحدة الإنتاج: تقارير الإنتاج اليومية والسجلات اليومية","p3.c":"مؤشرات الإنتاج و OEE والتنبيهات",
+    "p3.d":"سجل حوادث السلامة مع LTIFR و TRIR","p3.e":"مكالمة مراجعة شهرية","p3.f":"دعم بالبريد وواتساب، في نفس يوم العمل",
+    "pn1.t":"تجربة مجانية 30 يوماً","pn1.d":"على نظامك الخاص، وليس النسخة التجريبية العامة. لا يُخصم أي مبلغ تلقائياً.",
+    "pn2.t":"العملاء المؤسسون","pn2.d":"أول 5 مصانع: تجربة فعلية 3 أشهر بنصف السعر، ثم السعر السنوي ثابت لمدة سنتين.",
+    "pn3.t":"مساعدة في إدخال بياناتك","pn3.d":"نحوّل ملفاتك الحالية (الأصول، خطط الصيانة، قطع الغيار) إلى PlantPulse. مرة واحدة، تبدأ من \u200E$1,500\u200E.",
     "h.eyebrow":"نظامك الخاص","h.title":"لكل مصنع نسخته الخاصة من PlantPulse",
     "h.sub":"لا قاعدة بيانات مشتركة مع شركات أخرى. مصنعك يعمل على نسخة مستقلة بعنوانها ومستخدميها وبياناتها ومرفقاتها.",
     "h1.t":"قاعدة بيانات مستقلة","h1.d":"بياناتك لا تُخزَّن أبداً مع بيانات عميل آخر.",
