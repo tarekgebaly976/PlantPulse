@@ -50,19 +50,17 @@ What's the biggest lesson your years on the shop floor taught you?
 
 ### LinkedIn – post
 ```
-The systems we used were good, and their results were correct. But they didn't cover everything on the floor.
+On every shop floor, a lot of the daily work happens in small places:
+📊 a weekly plan in an Excel sheet
+📄 a shift handover on paper
+🧠 skills and certificates known by heart
+📈 condition readings in their own file
+🏭 production numbers in one place, maintenance in another
+📵 technicians working where there is no signal
 
-So the daily work lived on six islands:
-📊 the weekly plan in Excel
-📄 the handover on paper
-🧠 skills and certificates in people's heads
-📈 condition readings in a separate sheet
-🏭 production and maintenance apart
-📵 no signal for the technician
+Each one works. But bringing them together saves time every single day. That's where PlantPulse started. Episode 2 👇
 
-Time was lost between them, every single day. Episode 2 👇
-
-How many "islands" does your plant have?
+How does your plant connect these pieces today?
 
 #Maintenance #DigitalTransformation #CMMS #PlantPulse
 ```
@@ -75,7 +73,7 @@ How many "islands" does your plant have?
 
 ### Facebook
 ```
-Episode 2: the problem I saw every day. A good system, correct results, but six islands of work outside it, and time lost between them 👇 Sound familiar?
+Episode 2: Excel plans, paper handovers, skills known by heart, production and maintenance in different places. Bringing them together is where PlantPulse started 👇
 
 📱 https://play.google.com/store/apps/details?id=io.plantpulse.app
 
