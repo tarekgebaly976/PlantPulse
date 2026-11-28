@@ -16,7 +16,7 @@
 | ☐ | الخطوة | إزاي |
 |---|---|---|
 | ☑ | تحديث الموقع لآخر نسخة (الصور الجديدة ظاهرة، 28 نوفمبر) | على السيرفر: `cd /opt/cmms && git pull` ثم `sudo bash scripts/site.sh update` (لو آخر تحديث كان قبل `5a87628`) |
-| ☐ | تجربة فورم «Try the demo» | من موبايل ومن إيميل خارجي (Gmail/Outlook) على https://plantpulse-cmms.com/#try ؛ لازم يوصل إيميل الدخول للزائر وإشعار ليك. لو ما وصلش: جرّب `sudo bash scripts/site.sh test-mail` وراجع `SITE_SMTP_*` |
+| ☑ | تجربة فورم «Try the demo» (وصل الإيميل وفتح الـ Demo، 28 نوفمبر) | من موبايل ومن إيميل خارجي (Gmail/Outlook) على https://plantpulse-cmms.com/#try ؛ لازم يوصل إيميل الدخول للزائر وإشعار ليك. لو ما وصلش: جرّب `sudo bash scripts/site.sh test-mail` وراجع `SITE_SMTP_*` |
 | ☐ | Google Play: صور ووصف جديد | Play Console ← Grow ← Store presence ← Main store listing: ارفع الـ 8 صور من `docs/play-store/` بالترتيب، وانسخ الوصف EN و AR من `docs/play-store/README.md` |
 | ☐ | Google Play: دول أكتر | Play Console ← Production ← Countries / regions ← Add: السعودية، مصر، الإمارات، الكويت، قطر، عُمان، الأردن (والهند وباكستان وبنجلاديش لو عايز) ← Save ← Send for review |
 | ☐ | مراقبة التشغيل | UptimeRobot (مجاني): 4 monitors HTTPS كل 5 دقايق: الموقع، app، test.app، demo (للـ app والـ demo والـ test استخدم `https://<العنوان>/api/v1/health/live`)، والتنبيه على الإيميل + تطبيق الموبايل |
