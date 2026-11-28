@@ -16,6 +16,7 @@ import { post } from "@/lib/api";
 import { useMut, useQ } from "@/lib/hooks";
 import { LANGS } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
+import { InstanceBanner } from "./InstanceBanner";
 import { GlobalSearch } from "./Search";
 import { Loading } from "./ui";
 
@@ -149,6 +150,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
                 <Text size="xs" c="dimmed" lh={1.2} truncate maw={260}>{plant.plant_name}</Text>
               </Stack>
             </Group></Link>
+            <InstanceBanner inline />
           </Group>
           <Group gap={6} wrap="nowrap" style={{ minWidth: 0 }} className="pp-hdr-right">
             <Tooltip label={net.online ? t("app.online") : t("field.offlineHint")}>

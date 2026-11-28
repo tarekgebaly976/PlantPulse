@@ -26,18 +26,27 @@ function markTestCopy(demo: boolean): () => void {
 }
 
 /** Label on every page of a test installation (red) or the public demo (blue), from CMMS_INSTANCE_LABEL on the server;
- *  nothing on a real one. */
-export function InstanceBanner() {
+ *  nothing on a real one. Pages without the app frame (sign-in) show it large at the bottom; inside the app frame it sits
+ *  in the header (`inline`, first word only), so it never covers the menu's user card or the phone's bottom bar. */
+export function InstanceBanner({ inline = false }: { inline?: boolean }) {
   const [label, setLabel] = useState("");
   useEffect(() => {
     fetch("/api/v1/meta").then((r) => (r.ok ? r.json() : null)).then((m: { instance_label?: string } | null) => {
       setLabel(m?.instance_label ?? "");
     }).catch(() => undefined);
   }, []);
-  useEffect(() => (label ? markTestCopy(isDemo(label)) : undefined), [label]);
+  useEffect(() => (label && !inline ? markTestCopy(isDemo(label)) : undefined), [label, inline]);
   if (!label) return null;
+  const color = isDemo(label) ? "blue" : "red";
+  if (inline) {
+    return (
+      <Badge color={color} size="md" radius="sm" variant="filled" title={label} data-testid="instance-badge" style={{ flexShrink: 0 }}>
+        {label.split(/\s+[–-]\s+/)[0]}
+      </Badge>
+    );
+  }
   return (
-    <Badge color={isDemo(label) ? "blue" : "red"} size="xl" radius="sm" variant="filled" data-testid="instance-banner"
+    <Badge color={color} size="xl" radius="sm" variant="filled" data-testid="instance-banner" className="pp-instance-fixed"
       style={{ position: "fixed", bottom: 12, left: "50%", transform: "translateX(-50%)", zIndex: 1000, pointerEvents: "none", boxShadow: "0 2px 8px rgba(0,0,0,.3)" }}>
       {label}
     </Badge>

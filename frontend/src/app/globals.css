@@ -142,3 +142,6 @@ body { background: var(--mantine-color-body); -webkit-font-smoothing: antialiase
   .mantine-Tabs-root:not([data-orientation="vertical"]) > .mantine-Tabs-list::-webkit-scrollbar { display: none; }
   .mantine-Tabs-root:not([data-orientation="vertical"]) > .mantine-Tabs-list > .mantine-Tabs-tab { flex: none; white-space: nowrap; min-height: 44px; }
 }
+
+/* Test copy / demo label: inside the app it is in the header, so the large floating one is only for pages without it. */
+body:has(.pp-header) .pp-instance-fixed { display: none; }
