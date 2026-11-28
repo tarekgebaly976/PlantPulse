@@ -22,6 +22,7 @@ sudo bash scripts/test-copy.sh start     # create it from the real data, or star
 sudo git pull && sudo bash scripts/test-copy.sh update   # try the new version in the test copy ONLY
 sudo bash scripts/test-copy.sh same-as-real              # test copy back to the real system's version
 sudo bash scripts/test-copy.sh refresh   # discard all test changes and copy the real data again
+sudo bash scripts/test-copy.sh operations on   # production module on the test copy only (off: operations off)
 sudo bash scripts/test-copy.sh stop      # stop it, keep its data
 sudo bash scripts/test-copy.sh remove    # delete it and its data
 sudo bash scripts/test-copy.sh status    # also shows which version each one runs

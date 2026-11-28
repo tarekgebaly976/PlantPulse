@@ -105,6 +105,15 @@ case "${1:-start}" in
     start ;;
   stop) "${TEST[@]}" stop; echo "Test copy stopped (data kept)." ;;
   remove) "${TEST[@]}" down -v; echo "Test copy and its data removed. The real system is untouched." ;;
+  operations)
+    # Production module (production reports, daily logs, cutting plan) on the test copy only; the real system keeps its own setting.
+    case "${2:-}" in on) val=true ;; off) val=false ;; *) echo "Usage: sudo bash scripts/test-copy.sh operations on|off"; exit 2 ;; esac
+    ensure_env
+    if grep -q '^CMMS_OPERATIONS_MODULE=' "$TENV"; then sed -i "s/^CMMS_OPERATIONS_MODULE=.*/CMMS_OPERATIONS_MODULE=$val/" "$TENV"
+    else echo "CMMS_OPERATIONS_MODULE=$val" >> "$TENV"; fi
+    log "Production module on the test copy: $2 (the real system is not changed)"
+    start
+    [[ "$val" == true ]] && echo "Sign in again; the menu shows Production. Set it up under Production -> Production setup." ;;
   status) "${TEST[@]}" ps; versions ;;
-  *) echo "Usage: sudo bash scripts/test-copy.sh start|update|same-as-real|refresh|stop|remove|status"; exit 2 ;;
+  *) echo "Usage: sudo bash scripts/test-copy.sh start|update|same-as-real|refresh|operations on/off|stop|remove|status"; exit 2 ;;
 esac
