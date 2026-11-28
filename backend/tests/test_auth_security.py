@@ -110,6 +110,8 @@ def test_audit_log_append_only(world):
 def test_health_endpoints(world):
     c = make_client()
     assert c.get("/api/v1/health/live").json() == {"status": "ok"}
+    assert c.head("/api/v1/health/live").status_code == 200  # uptime monitors check with HEAD
+    assert c.head("/api/v1/health/ready").status_code == 200
     r = c.get("/api/v1/health/ready").json()
     from alembic.script import ScriptDirectory
 

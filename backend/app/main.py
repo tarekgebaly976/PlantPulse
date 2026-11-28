@@ -146,7 +146,7 @@ def create_app() -> FastAPI:
         errs = [{"loc": list(x.get("loc", [])), "msg": x.get("msg"), "type": x.get("type")} for x in e.errors()]
         return JSONResponse({"detail": errs}, status_code=422)
 
-    @app.get(f"{API}/health/live", tags=["health"])
+    @app.api_route(f"{API}/health/live", methods=["GET", "HEAD"], tags=["health"])  # HEAD: uptime monitors
     def live() -> dict:
         return {"status": "ok"}
 
@@ -163,7 +163,7 @@ def create_app() -> FastAPI:
             "android_app_url": ANDROID_APP_URL if demo else None,
         }
 
-    @app.get(f"{API}/health/ready", tags=["health"])
+    @app.api_route(f"{API}/health/ready", methods=["GET", "HEAD"], tags=["health"])
     def ready() -> JSONResponse:
         checks = {}
         try:
