@@ -15,7 +15,7 @@
 ### الأسبوع 1 (28 نوفمبر – 4 ديسمبر): خطوات طارق، من غير كود
 | ☐ | الخطوة | إزاي |
 |---|---|---|
-| ☐ | تحديث الموقع لآخر نسخة | على السيرفر: `cd /opt/cmms && git pull` ثم `sudo bash scripts/site.sh update` (لو آخر تحديث كان قبل `5a87628`) |
+| ☑ | تحديث الموقع لآخر نسخة (الصور الجديدة ظاهرة، 28 نوفمبر) | على السيرفر: `cd /opt/cmms && git pull` ثم `sudo bash scripts/site.sh update` (لو آخر تحديث كان قبل `5a87628`) |
 | ☐ | تجربة فورم «Try the demo» | من موبايل ومن إيميل خارجي (Gmail/Outlook) على https://plantpulse-cmms.com/#try ؛ لازم يوصل إيميل الدخول للزائر وإشعار ليك. لو ما وصلش: جرّب `sudo bash scripts/site.sh test-mail` وراجع `SITE_SMTP_*` |
 | ☐ | Google Play: صور ووصف جديد | Play Console ← Grow ← Store presence ← Main store listing: ارفع الـ 8 صور من `docs/play-store/` بالترتيب، وانسخ الوصف EN و AR من `docs/play-store/README.md` |
 | ☐ | Google Play: دول أكتر | Play Console ← Production ← Countries / regions ← Add: السعودية، مصر، الإمارات، الكويت، قطر، عُمان، الأردن (والهند وباكستان وبنجلاديش لو عايز) ← Save ← Send for review |
@@ -25,7 +25,7 @@
 | ☐ | البوستات اليومية | كل يوم 11:39 بتوقيت الرياض هتوصلك رسالة فيها بوست اليوم |
 
 ### الأسبوع 2 (5 – 11 ديسمبر)
-- قائمة الأسعار + اتفاقية بسيطة (Claude يجهز مسودة، طارق يقرر الأرقام).
+- قائمة الأسعار + اتفاقية بسيطة: المسودة جاهزة في [PRICING_AND_AGREEMENT_DRAFT.md](PRICING_AND_AGREEMENT_DRAFT.md)، طارق يقرر الأرقام.
 - الموقع: صفحات Privacy و Terms وقسم «Plans»، و `sales@` على الموقع وكـ reply-to.
 - التطبيق: بند 17 – رسائل السيرفر بالعربي والبنغالي (أولها ملاحظة التأجيل في تاريخ أمر العمل).
 
