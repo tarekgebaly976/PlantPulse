@@ -57,6 +57,8 @@ class Settings(BaseSettings):
     product_domain: str = ""
     # Operations module (paper-mill production reports). Off by default: switched on per installation (the demo first).
     operations_module: bool = False
+    # Data onboarding requests (plant's raw data files sent to PlantPulse) are announced to this address; empty = no e-mail.
+    onboarding_email: str = "sales@plantpulse-cmms.com"
     log_level: str = "INFO"
     log_json: bool = True
 
@@ -76,6 +78,12 @@ class Settings(BaseSettings):
         """Self-service reset needs e-mail and the app's own address for the link (never taken from the request's
         Host header). Off on the public demo, whose accounts are shared by every visitor."""
         return self.email_enabled and bool(self.public_url) and not self.instance_label.strip().upper().startswith("DEMO")
+
+
+    @property
+    def onboarding_enabled(self) -> bool:
+        """Not on the public demo: its accounts are shared by every visitor."""
+        return not self.instance_label.strip().upper().startswith("DEMO")
 
 
 @lru_cache

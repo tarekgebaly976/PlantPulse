@@ -6,6 +6,7 @@ from app.models import (  # noqa: F401
     identity,
     inventory,
     lubrication,
+    onboarding,
     operations,
     pdm,
     pm,

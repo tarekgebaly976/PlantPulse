@@ -24,6 +24,7 @@ from app.api.routers import (
     lubrication,
     notifications,
     offline,
+    onboarding,
     operations,
     oplogs,
     pdm,
@@ -203,6 +204,7 @@ def create_app() -> FastAPI:
         oplogs.router,
         production.router,
         cutting.router,
+        onboarding.router,
     ):
         app.include_router(r, prefix=API)
 

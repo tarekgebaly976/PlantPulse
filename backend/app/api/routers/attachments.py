@@ -11,6 +11,7 @@ from app.api.deps import Ctx, get_ctx, require
 from app.core.config import get_settings
 from app.core.db import get_db
 from app.models.system import Attachment
+from app.services import onboarding
 from app.services.common import audit, utcnow
 from app.services.storage import UploadRejected, get_storage, new_key, safe_filename, sniff
 
@@ -25,6 +26,7 @@ ENTITIES = {
     "condition_alert": ("app.models.pdm:ConditionAlert", "pdm.view"),
     "rca": ("app.models.rca:RCA", "rca.view"),
     "work_request": ("app.models.workorders:WorkRequest", "wo.view"),
+    "onboarding": ("app.models.onboarding:OnboardingRequest", "plant.admin"),  # raw data files sent to PlantPulse
 }
 CATEGORIES = {"manual", "drawing", "photo", "report", "document", "certificate"}
 
@@ -76,6 +78,9 @@ def upload(
         buf.write(chunk)
     if size == 0:
         raise HTTPException(422, "Empty file")
+    if entity_type == "onboarding":
+        onboarding.enabled()
+        onboarding.check_upload(db, onboarding.get(db, ctx.plant_id, entity_id), size)
     try:
         ctype = sniff(name, head)
     except UploadRejected as e:
@@ -173,6 +178,8 @@ def delete(aid: uuid.UUID, ctx: Ctx = Depends(require("attachment.upload")), db:
     a = _att(db, ctx, aid)
     if a.uploaded_by_id != ctx.user.id and not ctx.has("plant.admin"):
         raise HTTPException(403, "Only the uploader or an administrator can delete")
+    if a.entity_type == "onboarding":
+        onboarding.check_delete(onboarding.get(db, ctx.plant_id, a.entity_id))
     a.deleted_at = utcnow()  # soft delete: object retained for audit; purge job may remove after retention
     audit(
         db,

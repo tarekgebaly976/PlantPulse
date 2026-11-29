@@ -18,7 +18,7 @@ from app.core.logging import configure_logging
 from app.models.identity import LoginAttempt, UserSession
 from app.models.system import JobRun
 from app.models.tenancy import Plant
-from app.services import daily_summary, lubrication, pdm, pm, rca
+from app.services import daily_summary, lubrication, onboarding, pdm, pm, rca
 from app.services.common import plant_today, sync_rbac, utcnow
 from app.services.notifications import deliver_outbox
 
@@ -108,6 +108,10 @@ def job_housekeeping(db: Session, _: Plant) -> dict:
     return {"sessions_purged": s.rowcount, "login_attempts_purged": a.rowcount}  # type: ignore[attr-defined]
 
 
+def job_onboarding_files(db: Session, _: Plant) -> dict:
+    return onboarding.purge(db)
+
+
 def main() -> None:
     configure_logging()
     with SessionLocal() as db, db.begin():
@@ -125,6 +129,7 @@ def main() -> None:
     # Production alert rules: every 3 hours (each check looks at the last complete production day; escalations follow time)
     sched.add_job(run_job, "interval", hours=3, args=["production_alerts", job_production_alerts], id="production_alerts")
     sched.add_job(run_job, "cron", hour=1, minute=7, args=["housekeeping", job_housekeeping, False], id="housekeeping")
+    sched.add_job(run_job, "cron", hour=1, minute=23, args=["onboarding_files", job_onboarding_files, False], id="onboarding_files")
     signal.signal(signal.SIGTERM, lambda *_: sched.shutdown(wait=False))
     log.info("worker started")
     sched.start()

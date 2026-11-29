@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Guard } from "@/components/AppFrame";
 import { FailureCodeImport } from "@/components/FailureModes";
+import { Onboarding } from "@/components/Onboarding";
 import { PartsImport } from "@/components/PartsImport";
 import { PlanImport } from "@/components/PlanImport";
 import { DataTable, DeptMultiSelect, DeptSelect, PageHeader, Pager, StatusBadge, TradeInput } from "@/components/ui";
@@ -562,7 +563,7 @@ export default function AdminPage() {
       <Tabs defaultValue="users" keepMounted={false}>
         <Tabs.List>
           <Tabs.Tab value="users">{t("admin.users")}</Tabs.Tab><Tabs.Tab value="basics">{t("admin.departments")} / {t("admin.failureCodes")}</Tabs.Tab>
-          {can("user.manage") && <Tabs.Tab value="roles">{t("roles.tab")}</Tabs.Tab>}<Tabs.Tab value="workflow">{t("admin.workflow")}</Tabs.Tab><Tabs.Tab value="plant">{t("admin.plant")}</Tabs.Tab><Tabs.Tab value="summary">{t("admin.dsTab")}</Tabs.Tab><Tabs.Tab value="import">{t("common.import")}</Tabs.Tab>
+          {can("user.manage") && <Tabs.Tab value="roles">{t("roles.tab")}</Tabs.Tab>}<Tabs.Tab value="workflow">{t("admin.workflow")}</Tabs.Tab><Tabs.Tab value="plant">{t("admin.plant")}</Tabs.Tab><Tabs.Tab value="summary">{t("admin.dsTab")}</Tabs.Tab><Tabs.Tab value="import">{t("common.import")}</Tabs.Tab><Tabs.Tab value="onboarding">{t("onb.tab")}</Tabs.Tab>
           <Tabs.Tab value="tokens">{t("admin.tokens")}</Tabs.Tab><Tabs.Tab value="audit">{t("admin.audit")}</Tabs.Tab><Tabs.Tab value="jobs">{t("admin.jobs")}</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="users" pt="md"><Users /></Tabs.Panel>
@@ -572,6 +573,7 @@ export default function AdminPage() {
         <Tabs.Panel value="plant" pt="md"><PlantSettings />{me?.is_system_admin && <NewPlant />}</Tabs.Panel>
         <Tabs.Panel value="summary" pt="md"><DailySummary /></Tabs.Panel>
         <Tabs.Panel value="import" pt="md"><Stack><HistoryImports /><PartsImport /></Stack></Tabs.Panel>
+        <Tabs.Panel value="onboarding" pt="md"><Onboarding /></Tabs.Panel>
         <Tabs.Panel value="tokens" pt="md"><Tokens /></Tabs.Panel>
         <Tabs.Panel value="audit" pt="md"><AuditLog /></Tabs.Panel>
         <Tabs.Panel value="jobs" pt="md"><Jobs /></Tabs.Panel>

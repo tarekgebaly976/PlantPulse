@@ -103,6 +103,19 @@ Administration → **Daily summary** (permission `plant.admin`):
 * Delivery uses the normal notifications (in-app + e-mail outbox) and is never repeated for the same user and day.
   A test copy (`CMMS_INSTANCE_LABEL` set) never sends. Links use `CMMS_PUBLIC_URL` (set from `CMMS_DOMAIN` in Docker Compose).
 
+## Data onboarding (sending raw data to PlantPulse)
+Administration → **Data onboarding** (permission `plant.admin`). The administrator chooses what the files hold, adds up
+to 20 files (50 MB in all: .xlsx, .csv in UTF-8, .pdf, .docx, .txt or photos) and a note, and presses **Send to
+PlantPulse**. PlantPulse prepares the import files; the plant checks each one with Preview and imports it itself.
+* The request number (DO-0001 …), plant, sender, data types and file names (never the files) are e-mailed to
+  `CMMS_ONBOARDING_EMAIL` (default `sales@plantpulse-cmms.com`; empty = no e-mail). A test copy has no e-mail, so
+  there the request is saved but nobody is told.
+* Files can be added or removed only before the request is sent; a draft or a sent request can be cancelled.
+* Files are deleted 30 days after the request is closed (cancelled or imported), and a draft never sent is cancelled
+  and its files deleted 30 days after it was started (background job `onboarding_files`, 01:23 UTC). The request and
+  its audit trail stay.
+* Not available on the public demo (`CMMS_INSTANCE_LABEL` starting with DEMO).
+
 ## Audit and monitoring
 **Audit log**: logins, lockouts, user/role changes, workflow changes, status transitions, safety sign-offs, inventory
 movements, approvals, imports, attachment changes — append-only. **Background jobs**: last runs of the scheduler,
