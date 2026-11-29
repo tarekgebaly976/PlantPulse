@@ -89,7 +89,11 @@ function navCount(href: string, s: NavCounts | undefined): { n: number; color: s
   return e && e[0] ? { n: e[0], color: e[1] } : null;
 }
 
-const humanRole = (code: string) => { const s = code.replace(/_/g, " "); return s.charAt(0).toUpperCase() + s.slice(1); };
+const humanRole = (code: string) => {
+  if (code === "plantpulse_support") return "PlantPulse support";
+  const s = code.replace(/_/g, " ");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
 export function AppFrame({ children }: { children: ReactNode }) {

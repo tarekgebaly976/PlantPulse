@@ -78,7 +78,7 @@ test("data onboarding: support is let in, uploads the prepared files, the admini
   await page.getByRole("tab", { name: "Data onboarding" }).click();
   const tpl = card.getByTestId("onb-templates");
   await tpl.getByRole("button", { name: "Preview" }).first().click();
-  await expect(tpl).toContainText("2 rows · 2 correct · 0 with errors");
+  await expect(tpl).toContainText("2 row(s) · 2 correct · 0 with errors");
   await tpl.getByRole("button", { name: "Import all, in order" }).click();
   await expect(card).toContainText("Imported", { timeout: 15000 });
   await expect(tpl.getByText(/^Imported: /)).toHaveCount(2);

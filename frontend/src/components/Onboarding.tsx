@@ -202,11 +202,12 @@ function Templates({ r }: { r: OnbRequest }) {
   const ready = useMut(() => post(`/onboarding/${r.id}/ready`), { success: t("onb.tpl.markedReady") });
   const preview = useMut((id: string) => post<Preview>(`/onboarding/${r.id}/templates/${id}/preview`), { success: false });
   const runPreview = (id: string) => preview.mutate(id, { onSuccess: (p) => setPreviews((x) => ({ ...x, [id]: p })) });
-  const imp = useMut((id: string) => post(`/onboarding/${r.id}/templates/${id}/import`), { success: t("onb.tpl.imported") });
+  // An import changes what the other files can find (e.g. the equipment of a PM file): earlier previews are stale.
+  const imp = useMut((id: string) => post(`/onboarding/${r.id}/templates/${id}/import`), { success: t("onb.tpl.imported"), onDone: () => setPreviews({}) });
   const removeT = useMut((id: string) => del(`/onboarding/${r.id}/templates/${id}`), { success: false });
   const all = useMut(async () => {
     for (const x of r.templates.filter((y) => y.importable && !y.imported)) await post(`/onboarding/${r.id}/templates/${x.id}/import`);
-  }, { success: t("onb.tpl.imported") });
+  }, { success: t("onb.tpl.imported"), onDone: () => setPreviews({}) });
   const left = r.templates.filter((x) => x.importable && !x.imported);
   return (
     <Stack gap={6} mt={6} p="xs" style={{ borderTop: "1px solid var(--mantine-color-default-border)" }} data-testid="onb-templates">
@@ -235,6 +236,7 @@ function Templates({ r }: { r: OnbRequest }) {
               {p && (
                 <Alert color={p.invalid ? "red" : "teal"} p="xs">
                   <Text size="sm">{t("onb.tpl.previewLine", { total: p.total, valid: p.valid, invalid: p.invalid })}</Text>
+                  {p.invalid > 0 && x.waits_for.length > 0 && <Text size="xs" fw={600}>{t("onb.tpl.waitsHint", { kinds: x.waits_for.map((k) => t(`onb.kind.${k}`)).join(", ") })}</Text>}
                   {p.errors.slice(0, 20).map((e) => <Text key={e.row} size="xs">{t("onb.tpl.row", { row: e.row })}: {e.errors.join("; ")}</Text>)}
                   {p.invalid > 0 && <Button mt={4} size="compact-xs" variant="subtle" color="red" onClick={() => void downloadPost(`/onboarding/${r.id}/templates/${x.id}/errors.csv`, new FormData(), `${x.kind}_import_errors.csv`)}>errors.csv</Button>}
                 </Alert>
