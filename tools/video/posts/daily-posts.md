@@ -162,13 +162,19 @@ Episode 4: from idea to a real system, step by step, in about a month 🚀 Watch
 
 ### LinkedIn – post
 ```
-Today PlantPulse brings maintenance and production together in one place: work orders, preventive maintenance, condition monitoring, RCA, the weekly schedule, skills, shutdowns, spare parts, production reports, OEE and KPIs. On the computer and the phone, with or without signal.
+🙏 The final episode: the journey continues
 
-25 years of lessons, in one simple tool. The last episode 👇
+What started as an idea, built on 25 years on the plant floor, is now a real, working system.
 
-I'd love your feedback!
+PlantPulse brings maintenance and production together in one connected platform, on your computer, tablet or phone, even without signal.
 
-#Maintenance #Manufacturing #CMMS #PlantPulse_cmms
+Built from real plant experience, tested step by step, and designed to make everyday work simpler, smarter and more connected.
+
+And this is only the beginning. 🚀
+
+Try it and tell me what you think. Your feedback will shape what comes next.
+
+#PlantPulse_cmms #Maintenance #Manufacturing #CMMS #DigitalTransformation #Engineering
 ```
 
 ### LinkedIn – first comment
@@ -179,11 +185,20 @@ I'd love your feedback!
 
 ### Facebook
 ```
-The last episode of my story 🙏 PlantPulse today: maintenance and production in one place, on the computer and the phone 👇 Try it and tell me what you think!
+🙏 The final episode: from an idea to reality!
 
-📱 https://play.google.com/store/apps/details?id=io.plantpulse.app
+What started as an idea, built on years of real plant experience, is now PlantPulse 🚀
 
-#Maintenance #Manufacturing #CMMS #PlantPulse_cmms
+One app for maintenance and production, on your computer or your phone, anytime.
+
+It's been a journey of ideas, challenges, building, testing and improving, and it's only just beginning!
+
+Give it a try and tell me honestly what you think. Your opinion really matters 💬
+
+📱 Download PlantPulse:
+https://play.google.com/store/apps/details?id=io.plantpulse.app
+
+#PlantPulse_cmms #Maintenance #Manufacturing #CMMS #Engineering #DigitalTransformation
 ```
 
 ---
