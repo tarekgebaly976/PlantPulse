@@ -47,6 +47,7 @@ history) and returns that template plus notes on what it was unsure of.
 * **Phase 1 (now, no code):** owner prepares the first customers' files with Claude as a paid "data entry help"
   service (item 4); collect the real file types customers send.
 * **Phase 2 (after 2–3 customers):** build it into the app based on those real cases.
+* **Plan (2026-11-29):** in-app request → owner prepares templates → routed to the import previews; see [DATA_ONBOARDING_PLAN.md](DATA_ONBOARDING_PLAN.md) (Arabic). Moved before item 17.
 * **Before phase 2:** customer consent and an agreement clause (files go to an external AI service); check Saudi
   PDPL for personal data (users, rosters); cost per file; API key kept on the server only.
 
