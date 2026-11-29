@@ -1,0 +1,860 @@
+{
+ "order": [
+  "assets",
+  "parts",
+  "failure_codes",
+  "pm_plans",
+  "lube_plans",
+  "pdm_plans",
+  "shutdown_plan",
+  "wo_history",
+  "parts_history",
+  "work_orders",
+  "cutting_orders"
+ ],
+ "kinds": {
+  "assets": {
+   "title": "Equipment (asset register and hierarchy)",
+   "file": "assets_import_template.xlsx",
+   "sheet": "assets",
+   "where_in_app": "Assets page → Import",
+   "needs_first": "departments of the plant (department_code); parents may be in the same file or already in the plant",
+   "unique": "code",
+   "required": [
+    "code",
+    "department_code",
+    "level",
+    "name"
+   ],
+   "columns": [
+    {
+     "name": "code",
+     "meaning": "Unique equipment code, e.g. PM1-WIRE-UTW-DR1"
+    },
+    {
+     "name": "name",
+     "meaning": "Description"
+    },
+    {
+     "name": "department_code",
+     "meaning": "PM | SP | FH | WWTP | EAI | UTIL (department code in this plant)"
+    },
+    {
+     "name": "parent_code",
+     "meaning": "Code of the parent asset (blank for production lines)"
+    },
+    {
+     "name": "level",
+     "meaning": "production_line | unit | assembly | sub_assembly | component"
+    },
+    {
+     "name": "criticality",
+     "meaning": "A | B | C"
+    },
+    {
+     "name": "oem",
+     "meaning": "Manufacturer"
+    },
+    {
+     "name": "model",
+     "meaning": "Model"
+    },
+    {
+     "name": "serial_number",
+     "meaning": "Serial"
+    },
+    {
+     "name": "install_date",
+     "meaning": "YYYY-MM-DD"
+    },
+    {
+     "name": "location",
+     "meaning": "Location"
+    },
+    {
+     "name": "description",
+     "meaning": "Long description"
+    },
+    {
+     "name": "name_ar",
+     "meaning": "Arabic name (optional)"
+    },
+    {
+     "name": "equipment_type",
+     "meaning": "Pumps | Electric Motors | Gearboxes ... (optional; picks the failure modes offered on work orders)"
+    }
+   ],
+   "app_checks": [
+    "<field> must be ≥ 0",
+    "<field> is not a number",
+    "<field> must be YYYY-MM-DD",
+    "code is required",
+    "name is required",
+    "duplicate code in file (also row <row>)",
+    "duplicate: code already exists in this plant",
+    "unknown department_code",
+    "invalid level",
+    "criticality must be A, B or C"
+   ]
+  },
+  "parts": {
+   "title": "Spare parts and opening stock",
+   "file": "parts_import_template.xlsx",
+   "sheet": "parts",
+   "where_in_app": "Inventory page → Import (also Admin → Import tab)",
+   "needs_first": "nothing",
+   "unique": "code",
+   "required": [
+    "code",
+    "description"
+   ],
+   "columns": [
+    {
+     "name": "code",
+     "meaning": "Unique item code"
+    },
+    {
+     "name": "description",
+     "meaning": "Description"
+    },
+    {
+     "name": "oem_part_number",
+     "meaning": "OEM P/N"
+    },
+    {
+     "name": "manufacturer",
+     "meaning": "Manufacturer"
+    },
+    {
+     "name": "uom",
+     "meaning": "Unit of measure, e.g. EA, KG, L"
+    },
+    {
+     "name": "criticality",
+     "meaning": "A | B | C"
+    },
+    {
+     "name": "is_critical_spare",
+     "meaning": "yes | no"
+    },
+    {
+     "name": "min_qty",
+     "meaning": "number"
+    },
+    {
+     "name": "max_qty",
+     "meaning": "number"
+    },
+    {
+     "name": "reorder_point",
+     "meaning": "number"
+    },
+    {
+     "name": "safety_stock",
+     "meaning": "number"
+    },
+    {
+     "name": "lead_time_days",
+     "meaning": "integer"
+    },
+    {
+     "name": "unit_price",
+     "meaning": "number"
+    },
+    {
+     "name": "category",
+     "meaning": "text"
+    },
+    {
+     "name": "warehouse",
+     "meaning": "Store / warehouse code for the opening stock (created if new; blank = the only store)"
+    },
+    {
+     "name": "qty_on_hand",
+     "meaning": "Opening stock quantity now on the shelf (optional; booked as an opening-stock receipt at unit_price)"
+    },
+    {
+     "name": "bin",
+     "meaning": "Shelf / bin location (optional)"
+    }
+   ],
+   "app_checks": [
+    "<field> must be ≥ 0",
+    "<field> is not a number",
+    "code is required",
+    "description is required",
+    "duplicate code in file (also row <row>)",
+    "duplicate: code already exists",
+    "criticality must be A, B or C",
+    "min_qty exceeds max_qty",
+    "qty_on_hand cannot be negative",
+    "warehouse is required for qty_on_hand (more than one store)"
+   ]
+  },
+  "failure_codes": {
+   "title": "Failure modes / causes / remedies",
+   "file": "failure_codes_import_template.xlsx",
+   "sheet": "failure_codes",
+   "where_in_app": "Failure modes (Admin page) → Import",
+   "needs_first": "nothing (equipment_type should match the asset equipment types)",
+   "unique": "code",
+   "required": [
+    "code",
+    "description"
+   ],
+   "columns": [
+    {
+     "name": "kind",
+     "meaning": "problem | cause | remedy (blank = problem)"
+    },
+    {
+     "name": "code",
+     "meaning": "Up to 32 letters, digits or - _ . / (unique per kind)"
+    },
+    {
+     "name": "description",
+     "meaning": "Text"
+    },
+    {
+     "name": "equipment_type",
+     "meaning": "Equipment type it applies to, e.g. Pumps (optional; matches assets.equipment_type)"
+    },
+    {
+     "name": "category",
+     "meaning": "Grouping, e.g. Mechanical (optional)"
+    },
+    {
+     "name": "description_ar",
+     "meaning": "Arabic description (optional)"
+    }
+   ],
+   "app_checks": [
+    "kind must be problem, cause or remedy",
+    "code is required: up to 32 letters, digits or - _ . /",
+    "description is required",
+    "duplicate code in file (also row <row>)"
+   ]
+  },
+  "pm_plans": {
+   "title": "Preventive maintenance plans",
+   "file": "pm_plans_import_template.xlsx",
+   "sheet": "pm_plans",
+   "where_in_app": "PM page → Import",
+   "needs_first": "assets",
+   "unique": null,
+   "required": [
+    "asset_code",
+    "frequency",
+    "task"
+   ],
+   "columns": [
+    {
+     "name": "asset_code",
+     "meaning": "Code of an existing asset; tasks of the same asset + frequency + trade become one PM plan"
+    },
+    {
+     "name": "frequency",
+     "meaning": "weekly | biweekly | monthly | bimonthly | quarterly | semiannual | yearly, or a number of days (7, 30, 90, 365)"
+    },
+    {
+     "name": "task",
+     "meaning": "Activity; numbered steps (1. ... 2. ...) become separate checklist items"
+    },
+    {
+     "name": "trade",
+     "meaning": "Mechanical | Electrical | Instrumentation | Operations ... (who does it)"
+    },
+    {
+     "name": "duration_min",
+     "meaning": "Minutes for this task (summed per plan)"
+    },
+    {
+     "name": "crew",
+     "meaning": "Number of people"
+    },
+    {
+     "name": "shutdown_required",
+     "meaning": "yes / offline if the machine must be stopped, otherwise no / online"
+    },
+    {
+     "name": "start_date",
+     "meaning": "YYYY-MM-DD of the first due date (blank = spread evenly over the first cycle)"
+    },
+    {
+     "name": "priority",
+     "meaning": "P1 | P2 | P3 | P4 (blank = P3)"
+    },
+    {
+     "name": "permit",
+     "meaning": "blank/no, yes (= cold_work) or types: cold_work, hot_work, electrical, confined_space, work_at_height, excavation, lifting, chemical"
+    },
+    {
+     "name": "loto",
+     "meaning": "yes if energy isolation (lock-out / tag-out) is required, otherwise no"
+    }
+   ],
+   "app_checks": [
+    "asset_code is required",
+    "asset <asset_code> not found",
+    "task is required",
+    "frequency must be weekly/monthly/quarterly/semiannual/yearly or a number of days",
+    "priority must be P1, P2, P3 or P4",
+    "unknown permit type: <values>"
+   ]
+  },
+  "lube_plans": {
+   "title": "Lubrication points and routes",
+   "file": "lube_plans_import_template.xlsx",
+   "sheet": "lube_plans",
+   "where_in_app": "Lubrication page → Import",
+   "needs_first": "assets",
+   "unique": "point_code",
+   "required": [
+    "asset_code",
+    "frequency",
+    "lubricant_code",
+    "quantity"
+   ],
+   "columns": [
+    {
+     "name": "asset_code",
+     "meaning": "Code of an existing asset"
+    },
+    {
+     "name": "component",
+     "meaning": "Lubricated part, e.g. Drive-side bearing"
+    },
+    {
+     "name": "lubricant_code",
+     "meaning": "Lubricant code; a new code is created from the next three columns"
+    },
+    {
+     "name": "lubricant_name",
+     "meaning": "Product, e.g. Mobilux EP 2 (needed only for a new lubricant code)"
+    },
+    {
+     "name": "lubricant_type",
+     "meaning": "grease | oil"
+    },
+    {
+     "name": "viscosity_grade",
+     "meaning": "e.g. NLGI 2 or ISO VG 220"
+    },
+    {
+     "name": "quantity",
+     "meaning": "Amount per service"
+    },
+    {
+     "name": "unit",
+     "meaning": "g | kg | ml | L (blank = g)"
+    },
+    {
+     "name": "method",
+     "meaning": "Grease gun / top-up / oil change ..."
+    },
+    {
+     "name": "frequency",
+     "meaning": "weekly | monthly | quarterly | yearly ... or a number of days"
+    },
+    {
+     "name": "route_code",
+     "meaning": "Optional route; blank = one route per department and frequency, e.g. LR-PM-W"
+    },
+    {
+     "name": "start_date",
+     "meaning": "YYYY-MM-DD first due date (blank = today)"
+    },
+    {
+     "name": "point_code",
+     "meaning": "Optional; blank = generated from the asset code"
+    }
+   ],
+   "app_checks": [
+    "asset <asset_code> not found",
+    "lubricant_code is required",
+    "lubricant <lcode> is new: lubricant_name is required",
+    "lubricant_type must be grease or oil",
+    "quantity must be > 0",
+    "frequency must be weekly/monthly/quarterly/semiannual/yearly or a number of days",
+    "point_code longer than 40 characters",
+    "lubrication point <pcode> already exists (imported before?)",
+    "duplicate point_code in file (also row <row>)"
+   ]
+  },
+  "pdm_plans": {
+   "title": "Condition monitoring (PdM) measurement points",
+   "file": "pdm_plans_import_template.xlsx",
+   "sheet": "pdm_plans",
+   "where_in_app": "PdM page → Import",
+   "needs_first": "assets",
+   "unique": "point_code",
+   "required": [
+    "asset_code",
+    "frequency",
+    "point_name",
+    "unit"
+   ],
+   "columns": [
+    {
+     "name": "asset_code",
+     "meaning": "Code of an existing asset"
+    },
+    {
+     "name": "point_name",
+     "meaning": "What is measured, e.g. Motor DE bearing vibration"
+    },
+    {
+     "name": "technique",
+     "meaning": "vibration | temperature | thermography | ultrasound | oil_analysis | motor_current | pressure | flow | other"
+    },
+    {
+     "name": "unit",
+     "meaning": "e.g. mm/s, °C, A, bar"
+    },
+    {
+     "name": "frequency",
+     "meaning": "How often readings are taken: weekly | monthly | quarterly ... or days"
+    },
+    {
+     "name": "warning_high",
+     "meaning": "number (optional)"
+    },
+    {
+     "name": "alarm_high",
+     "meaning": "number (optional)"
+    },
+    {
+     "name": "warning_low",
+     "meaning": "number (optional)"
+    },
+    {
+     "name": "alarm_low",
+     "meaning": "number (optional)"
+    },
+    {
+     "name": "baseline",
+     "meaning": "number (optional)"
+    },
+    {
+     "name": "trade",
+     "meaning": "Who takes the readings, e.g. Reliability (blank = Reliability)"
+    },
+    {
+     "name": "start_date",
+     "meaning": "YYYY-MM-DD first round (blank = spread evenly over the first cycle)"
+    },
+    {
+     "name": "point_code",
+     "meaning": "Optional; blank = generated from the asset code"
+    },
+    {
+     "name": "priority",
+     "meaning": "critical | high | normal (blank = normal): critical points are listed first for technicians"
+    }
+   ],
+   "app_checks": [
+    "asset <asset_code> not found",
+    "point_name is required",
+    "technique must be one of: <allowed values in the column meaning>",
+    "unit is required",
+    "frequency must be weekly/monthly/quarterly/semiannual/yearly or a number of days",
+    "priority must be critical, high or normal (or 1, 2, 3)",
+    "measurement point <pcode> already exists (imported before?)",
+    "duplicate point_code in file (also row <row>)"
+   ]
+  },
+  "shutdown_plan": {
+   "title": "Shutdown work packages",
+   "file": "shutdown_plan_import_template.xlsx",
+   "sheet": "shutdown_plan",
+   "where_in_app": "Shutdowns page → Import",
+   "needs_first": "assets (optional), users for owner",
+   "unique": null,
+   "required": [
+    "duration_hours",
+    "package_code",
+    "package_name",
+    "shutdown_code"
+   ],
+   "columns": [
+    {
+     "name": "shutdown_code",
+     "meaning": "Code of the shutdown; a new code creates it from the next three columns"
+    },
+    {
+     "name": "shutdown_name",
+     "meaning": "Name of a new shutdown (first row of that shutdown is enough)"
+    },
+    {
+     "name": "shutdown_start",
+     "meaning": "YYYY-MM-DD HH:MM start of a new shutdown"
+    },
+    {
+     "name": "shutdown_end",
+     "meaning": "YYYY-MM-DD HH:MM end of a new shutdown"
+    },
+    {
+     "name": "package_code",
+     "meaning": "Work package code, unique within the shutdown (existing codes are updated)"
+    },
+    {
+     "name": "package_name",
+     "meaning": "What is done"
+    },
+    {
+     "name": "asset_code",
+     "meaning": "Equipment code (optional)"
+    },
+    {
+     "name": "duration_hours",
+     "meaning": "Hours > 0"
+    },
+    {
+     "name": "planned_manpower",
+     "meaning": "Own people (optional)"
+    },
+    {
+     "name": "contractor_manpower",
+     "meaning": "Contractor people (optional)"
+    },
+    {
+     "name": "owner",
+     "meaning": "E-mail of the responsible person (optional)"
+    },
+    {
+     "name": "predecessors",
+     "meaning": "Package codes that must finish first, separated by commas (optional)"
+    },
+    {
+     "name": "material_status",
+     "meaning": "not_ready | partial | ready | not_required (optional)"
+    },
+    {
+     "name": "permit_status",
+     "meaning": "not_ready | partial | ready | not_required (optional)"
+    },
+    {
+     "name": "loto_status",
+     "meaning": "not_ready | partial | ready | not_required (optional)"
+    },
+    {
+     "name": "create_wo",
+     "meaning": "yes = create a shutdown work order for the equipment (optional)"
+    }
+   ],
+   "app_checks": [
+    "<field> must be YYYY-MM-DD HH:MM",
+    "<field> must be one of: <allowed values in the column meaning>",
+    "shutdown_code is required",
+    "package_code is required",
+    "shutdown <code> is <value>",
+    "duplicate package_code in file (also row <row>)",
+    "package_name is required",
+    "duration_hours must be a number > 0",
+    "asset <asset_code> not found",
+    "owner <owner> is not an active member of this plant",
+    "create_wo needs an asset_code"
+   ]
+  },
+  "wo_history": {
+   "title": "Work order history from the previous system",
+   "file": "wo_history_import_template.xlsx",
+   "sheet": "wo_history",
+   "where_in_app": "Admin page → Import tab → work-order history",
+   "needs_first": "assets",
+   "unique": "external_ref",
+   "required": [
+    "asset_code",
+    "external_ref",
+    "reported_at",
+    "title",
+    "type"
+   ],
+   "columns": [
+    {
+     "name": "external_ref",
+     "meaning": "Work order / service order number in the previous system (unique)"
+    },
+    {
+     "name": "asset_code",
+     "meaning": "Code of an existing asset"
+    },
+    {
+     "name": "type",
+     "meaning": "breakdown | corrective | preventive | inspection | improvement | shutdown | workshop | lubrication | predictive"
+    },
+    {
+     "name": "title",
+     "meaning": "Short description of the job"
+    },
+    {
+     "name": "description",
+     "meaning": "Details / remarks (optional)"
+    },
+    {
+     "name": "trade",
+     "meaning": "Mechanical | Electrical | Instrumentation | Workshop ... (optional)"
+    },
+    {
+     "name": "failure_mode",
+     "meaning": "e.g. WEAR AND TEAR (optional)"
+    },
+    {
+     "name": "technician",
+     "meaning": "Name(s) as text (optional)"
+    },
+    {
+     "name": "priority",
+     "meaning": "P1-P4 or High / Medium / Low (blank = P3)"
+    },
+    {
+     "name": "original_status",
+     "meaning": "Status in the old system, kept for reference (optional)"
+    },
+    {
+     "name": "breakdown",
+     "meaning": "yes if the machine stopped (counts in MTBF / MTTR / availability)"
+    },
+    {
+     "name": "reported_at",
+     "meaning": "YYYY-MM-DD HH:MM when the job was raised"
+    },
+    {
+     "name": "started_at",
+     "meaning": "YYYY-MM-DD HH:MM (optional)"
+    },
+    {
+     "name": "completed_at",
+     "meaning": "YYYY-MM-DD HH:MM (optional)"
+    },
+    {
+     "name": "closed_at",
+     "meaning": "YYYY-MM-DD HH:MM (optional; blank = completed_at or reported_at)"
+    },
+    {
+     "name": "downtime_hours",
+     "meaning": "number (optional; used when completed_at is blank)"
+    },
+    {
+     "name": "repair_minutes",
+     "meaning": "Labour minutes (optional)"
+    },
+    {
+     "name": "findings",
+     "meaning": "Technician remark / work done (optional)"
+    }
+   ],
+   "app_checks": [
+    "<field> must be YYYY-MM-DD HH:MM",
+    "external_ref is required",
+    "external_ref longer than 60 characters",
+    "work order <ref> was already imported",
+    "duplicate external_ref in file (also row <row>)",
+    "asset <asset_code> not found",
+    "unknown type",
+    "title is required",
+    "priority must be P1-P4 or High/Medium/Low",
+    "reported_at is required",
+    "completed_at is before reported_at"
+   ]
+  },
+  "parts_history": {
+   "title": "Spare parts used on history work orders",
+   "file": "parts_history_import_template.xlsx",
+   "sheet": "parts_history",
+   "where_in_app": "Admin page → Import tab → spare-parts history",
+   "needs_first": "wo_history (imported first); parts for part_code",
+   "unique": null,
+   "required": [
+    "quantity",
+    "used_on",
+    "wo_external_ref"
+   ],
+   "columns": [
+    {
+     "name": "wo_external_ref",
+     "meaning": "external_ref of an imported history work order"
+    },
+    {
+     "name": "part_code",
+     "meaning": "Spare part code (blank if the item is not in the spare-parts list)"
+    },
+    {
+     "name": "description",
+     "meaning": "Item description (required when part_code is blank or unknown)"
+    },
+    {
+     "name": "quantity",
+     "meaning": "number > 0"
+    },
+    {
+     "name": "uom",
+     "meaning": "Unit (optional)"
+    },
+    {
+     "name": "unit_cost",
+     "meaning": "Unit cost (blank = book cost of the part)"
+    },
+    {
+     "name": "used_on",
+     "meaning": "YYYY-MM-DD"
+    }
+   ],
+   "app_checks": [
+    "history work order <blank> not found (import the work orders first)",
+    "description is required when the part code is blank or not in the spare-parts list",
+    "quantity must be > 0",
+    "used_on is required"
+   ]
+  },
+  "work_orders": {
+   "title": "Open / planned work orders",
+   "file": "work_orders_import_template.xlsx",
+   "sheet": "work_orders",
+   "where_in_app": "Work orders page → Import (also on the PM page)",
+   "needs_first": "assets, PM/PdM plans for pm_plan_code, users for assign_to",
+   "unique": null,
+   "required": [],
+   "columns": [
+    {
+     "name": "asset_code",
+     "meaning": "Code of an existing asset in your departments (blank if pm_plan_code is given)"
+    },
+    {
+     "name": "title",
+     "meaning": "Short description of the job (blank = PM plan name)"
+    },
+    {
+     "name": "type",
+     "meaning": "preventive | predictive | corrective | inspection | improvement | shutdown | lubrication (blank = corrective, or the PM plan's type)"
+    },
+    {
+     "name": "priority",
+     "meaning": "P1 | P2 | P3 | P4 (blank = P3)"
+    },
+    {
+     "name": "due_date",
+     "meaning": "YYYY-MM-DD"
+    },
+    {
+     "name": "planned_start",
+     "meaning": "YYYY-MM-DD (optional)"
+    },
+    {
+     "name": "estimated_hours",
+     "meaning": "number (optional)"
+    },
+    {
+     "name": "assign_to",
+     "meaning": "E-mail or employee number of technicians, several separated by commas (optional)"
+    },
+    {
+     "name": "pm_plan_code",
+     "meaning": "Optional: release the next waiting occurrence of this PM / PdM plan instead of a new job"
+    },
+    {
+     "name": "description",
+     "meaning": "Details (optional)"
+    }
+   ],
+   "app_checks": [
+    "PM plan <pcode> not found",
+    "asset <asset_code> not found",
+    "asset <code> is not in your departments",
+    "title is required",
+    "type must be one of: <allowed values in the column meaning>",
+    "priority must be P1, P2, P3 or P4",
+    "assign_to: <who> is not an active member of this plant",
+    "assign_to needs the permission to assign technicians; leave it blank",
+    "PM plan <pcode> has no waiting occurrence to release"
+   ]
+  },
+  "cutting_orders": {
+   "title": "Customer orders for the cutting plan (paper machine)",
+   "file": "cutting_orders_import_template.xlsx",
+   "sheet": "Orders",
+   "where_in_app": "Cutting plan (winder) page → Import orders (Excel)",
+   "needs_first": "the paper machine's grades and converting units (Production settings)",
+   "unique": null,
+   "required": [
+    "Cycle",
+    "Width (mm)",
+    "Quantity"
+   ],
+   "columns": [
+    {
+     "name": "Cycle",
+     "key": "cycle",
+     "meaning": "Production cycle; one cutting plan per cycle (its text is the plan title), e.g. Week 49"
+    },
+    {
+     "name": "Grade",
+     "key": "grade",
+     "meaning": "Grade code of the paper machine (all rows of a cycle share one grade); optional"
+    },
+    {
+     "name": "Customer",
+     "key": "customer",
+     "meaning": "Customer; use a code (Customer A), never the real name when the file goes through AI"
+    },
+    {
+     "name": "Order ref",
+     "key": "ref",
+     "meaning": "Order reference (optional)"
+    },
+    {
+     "name": "Type",
+     "key": "kind",
+     "meaning": "reel | sheet (blank = reel)"
+    },
+    {
+     "name": "Width (mm)",
+     "key": "width",
+     "meaning": "Width in whole mm"
+    },
+    {
+     "name": "Sheet length (mm)",
+     "key": "length",
+     "meaning": "Sheet length in mm (required for sheet orders)"
+    },
+    {
+     "name": "Quantity",
+     "key": "qty",
+     "meaning": "Reels for a reel order, sheets for a sheet order (whole number)"
+    },
+    {
+     "name": "Tolerance %",
+     "key": "tol",
+     "meaning": "Tolerance % (optional)"
+    },
+    {
+     "name": "Due date",
+     "key": "due",
+     "meaning": "YYYY-MM-DD (optional)"
+    },
+    {
+     "name": "Unit",
+     "key": "unit",
+     "meaning": "Code of the sheeter or rewinder to make it on (optional; a sheet order needs a sheeter)"
+    }
+   ],
+   "app_checks": [
+    "The cycle is missing (2–160 characters)",
+    "Type \"<value>\": use reel or sheet",
+    "\"<value>\" is not a whole number",
+    "Width: 10–12,000 mm",
+    "Quantity: at least 1",
+    "A sheet order needs the sheet length (50–20,000 mm)",
+    "Tolerance: 0–50 %",
+    "Date \"<value>\": use yyyy-mm-dd",
+    "Unknown grade \"<value>\"",
+    "Unknown unit \"<value>\"",
+    "<value> is not a sheeter",
+    "Several grades in one cycle: <values>",
+    "The plan with this title is released: reopen it or use another title",
+    "The plan with this title is for grade <value>",
+    "More than <n> orders in one plan"
+   ]
+  }
+ }
+}
