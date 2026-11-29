@@ -23,6 +23,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.core.permissions import SUPPORT_ROLE
 from app.core.security import hash_password
 from app.models.enums import RosterKind
 from app.models.identity import Membership, Role, User
@@ -47,7 +48,9 @@ def _people(db: Session, plant: Plant) -> list[User]:
         db.execute(
             select(User)
             .join(Membership, Membership.user_id == User.id)
+            .join(Role, Role.id == Membership.role_id)
             .where(Membership.plant_id == plant.id, Membership.is_active.is_(True), User.is_active.is_(True))
+            .where(Role.code != SUPPORT_ROLE)  # PlantPulse support is not on the roster
             .order_by(User.full_name)
         ).scalars()
     )

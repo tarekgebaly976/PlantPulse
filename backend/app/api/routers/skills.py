@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import Ctx, require
 from app.api.routers.workorders import get_wo
 from app.core.db import get_db
+from app.core.permissions import SUPPORT_ROLE
 from app.models.identity import Membership, Role, User
 from app.models.pm import JobPlan
 from app.models.skills import JobPlanSkill, SkillDefinition, TechnicianSkill, WORequiredSkill
@@ -122,6 +123,7 @@ def matrix(everyone: bool = False, ctx: Ctx = Depends(require("shift.view")), db
         .join(Membership, Membership.user_id == User.id)
         .join(Role, Role.id == Membership.role_id)
         .where(Membership.plant_id == ctx.plant_id, Membership.is_active.is_(True), User.is_active.is_(True))
+        .where(Role.code != SUPPORT_ROLE)
         .order_by(User.full_name)
     ).all()
     field_roles = {"technician", "mech_supervisor", "elec_supervisor", "engineer", "reliability_engineer"}

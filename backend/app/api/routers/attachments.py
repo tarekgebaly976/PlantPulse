@@ -40,7 +40,12 @@ def _entity(db: Session, ctx: Ctx, entity_type: str, entity_id: uuid.UUID) -> bo
     model = getattr(__import__(mod, fromlist=[cls]), cls)
     obj = db.get(model, entity_id)
     own = entity_type == "work_request" and obj is not None and obj.created_by_id == ctx.user.id
-    if not own:
+    if entity_type == "onboarding" and not ctx.has(perm):
+        # PlantPulse support, while let in, reads the files of the requests it works on (never drafts or closed ones)
+        ctx.require("onboarding.support")
+        if obj is not None and obj.status not in ("sent", "in_preparation", "ready"):
+            raise HTTPException(404, "Entity not found")
+    elif not own:
         ctx.require(perm)
     if obj is None or obj.plant_id != ctx.plant_id:
         raise HTTPException(404, "Entity not found")
@@ -78,8 +83,11 @@ def upload(
         buf.write(chunk)
     if size == 0:
         raise HTTPException(422, "Empty file")
-    if entity_type == "onboarding":
+    if entity_type == "onboarding":  # the plant's raw files; prepared import files go through /onboarding
         onboarding.enabled()
+        ctx.require("plant.admin")
+        if category != onboarding.RAW:
+            raise HTTPException(422, "Invalid category")
         onboarding.check_upload(db, onboarding.get(db, ctx.plant_id, entity_id), size)
     try:
         ctype = sniff(name, head)
@@ -179,6 +187,8 @@ def delete(aid: uuid.UUID, ctx: Ctx = Depends(require("attachment.upload")), db:
     if a.uploaded_by_id != ctx.user.id and not ctx.has("plant.admin"):
         raise HTTPException(403, "Only the uploader or an administrator can delete")
     if a.entity_type == "onboarding":
+        if a.category != onboarding.RAW:
+            raise HTTPException(409, "Remove import files on the Data onboarding page")
         onboarding.check_delete(onboarding.get(db, ctx.plant_id, a.entity_id))
     a.deleted_at = utcnow()  # soft delete: object retained for audit; purge job may remove after retention
     audit(

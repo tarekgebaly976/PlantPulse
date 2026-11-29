@@ -68,6 +68,8 @@ PERMISSIONS: dict[str, str] = {
     "op.confirm": "Confirm (lock) or reopen daily production reports",
     "op.manage": "Manage operations settings: machines, grades and ideal rates, disciplines, sections, defects",
     "op.cut": "Plan the winder's cutting: enter the orders, calculate the cutting patterns, release the plan",
+    "onboarding.support": "PlantPulse support: open the data onboarding requests, download their files and upload the prepared "
+    "import files (never imports)",
 }
 
 # Permissions of the Operations module: present only when the installation switches the module on (CMMS_OPERATIONS_MODULE).
@@ -103,9 +105,11 @@ _SUPERVISOR = _VIEW | {
     "rca.lead",
 }
 
+SUPPORT_ROLE = "plantpulse_support"  # given for a limited time from a data onboarding request; see services/onboarding.py
+
 ROLES: dict[str, tuple[str, set[str]]] = {
     "system_admin": ("System Administrator", _ALL),
-    "maintenance_manager": ("Maintenance Manager", _ALL - {"plant.admin", "user.manage"}),
+    "maintenance_manager": ("Maintenance Manager", _ALL - {"plant.admin", "user.manage", "onboarding.support"}),
     "planner": (
         "Maintenance Planner",
         _VIEW
@@ -243,7 +247,9 @@ ROLES: dict[str, tuple[str, set[str]]] = {
     ),
     "production_manager": (
         "Production Manager",
-        _VIEW - {"audit.view"} | {"request.create", "op.enter", "op.confirm", "op.manage", "op.cut", "kpi.manage", "report.management", "stop_window.manage"},
+        _VIEW - {"audit.view"}
+        | {"request.create", "op.enter", "op.confirm", "op.manage", "op.cut", "kpi.manage", "report.management", "stop_window.manage"},
     ),
     "management_viewer": ("Management Viewer", _VIEW - {"audit.view"}),
+    SUPPORT_ROLE: ("PlantPulse support (data onboarding)", {"onboarding.support"}),
 }

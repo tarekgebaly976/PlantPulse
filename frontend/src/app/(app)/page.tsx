@@ -8,7 +8,8 @@ import {
   IconBuildingFactory2, IconChartLine, IconCircleCheck, IconEye, IconHeartRateMonitor, IconInfoCircle, IconPlus, IconQrcode, IconRoute, IconUserCheck,
 } from "@tabler/icons-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loading, PageHeader, StatusBadge } from "@/components/ui";
 import { fmtDate, fmtNum, useAssetCodes, useMut, useQ } from "@/lib/hooks";
@@ -388,7 +389,19 @@ function ConditionBoard() {
   );
 }
 
-export default function Dashboard() {
+/** PlantPulse support (let in for data onboarding) has nothing else here: straight to its page. */
+function SupportHome() {
+  const router = useRouter();
+  useEffect(() => { router.replace("/onboarding"); }, [router]);
+  return <Loading />;
+}
+
+export default function Home() {
+  const { can } = useSession();
+  return can("onboarding.support") && !can("plant.admin") && !can("wo.view") ? <SupportHome /> : <Dashboard />;
+}
+
+function Dashboard() {
   const { t } = useTranslation();
   const { plant, can, me } = useSession();
   const q = useQ<Summary>("/dashboard/summary", undefined, { refetchInterval: 60_000 });

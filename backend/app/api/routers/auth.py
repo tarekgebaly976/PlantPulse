@@ -3,7 +3,7 @@ from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import CSRF_COOKIE, SESSION_COOKIE, Principal, client_ip, get_principal
@@ -90,7 +90,12 @@ def build_me(db: Session, user: User, csrf: str) -> MeOut:
         rows = db.execute(
             select(Membership, Plant)
             .join(Plant, Plant.id == Membership.plant_id)
-            .where(Membership.user_id == user.id, Membership.is_active.is_(True), Plant.is_active.is_(True))
+            .where(
+                Membership.user_id == user.id,
+                Membership.is_active.is_(True),
+                Plant.is_active.is_(True),
+                or_(Membership.expires_at.is_(None), Membership.expires_at > func.now()),
+            )
             .order_by(Plant.code)
         ).all()
         for m, p in rows:

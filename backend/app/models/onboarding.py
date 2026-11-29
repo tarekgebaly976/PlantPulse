@@ -30,3 +30,6 @@ class OnboardingRequest(Base, PlantScoped, Timestamped):
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # cancelled or imported
     files_purged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # files deleted after retention
+    ready_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # PlantPulse said the import files are ready
+    # Prepared import files already imported: {attachment id: {"kind", "at", "by", "created"}}
+    imported: Mapped[dict] = mapped_column(JSONB, default=dict, server_default="{}")

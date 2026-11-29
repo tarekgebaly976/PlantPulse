@@ -115,6 +115,17 @@ PlantPulse**. PlantPulse prepares the import files; the plant checks each one wi
   and its files deleted 30 days after it was started (background job `onboarding_files`, 01:23 UTC). The request and
   its audit trail stay.
 * Not available on the public demo (`CMMS_INSTANCE_LABEL` starting with DEMO).
+* **PlantPulse support access.** On a sent request the administrator can let PlantPulse support in for 14 days
+  (button on the request; extend or end it at any time). Support signs in as `CMMS_ONBOARDING_EMAIL` with the role
+  *PlantPulse support (data onboarding)* (permission `onboarding.support` only): it sees the requests it works on and
+  their files, uploads the prepared import files (`<kind>_import_template.xlsx`/`.csv`, checked against the template
+  columns) and marks them ready – never imports, never sees anything else. The access ends by itself at its date
+  (job `support_expiry` every 30 minutes switches the membership off). Where the installation sends e-mail, support
+  gets a link to choose its password; otherwise a one-time password is shown once to the administrator.
+* **Importing the prepared files.** Preview runs the same checks as the import pages; Import needs the same permission
+  as there. Files wait for the ones they depend on (equipment before plans and history, history work orders before
+  their spare parts). Failure codes and cutting-plan orders are imported on their own pages. When every file is
+  imported the request closes and support access ends if no other request is open.
 
 ## Audit and monitoring
 **Audit log**: logins, lockouts, user/role changes, workflow changes, status transitions, safety sign-offs, inventory

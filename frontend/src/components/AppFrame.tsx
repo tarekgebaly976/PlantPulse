@@ -5,7 +5,7 @@ import { Modal } from "@/components/Modal";
 import { useDisclosure, useLocalStorage, useMediaQuery, useNetwork } from "@mantine/hooks";
 import {
   IconAlertTriangle, IconBell, IconBox, IconBuildingFactory2, IconChartLine, IconNotebook, IconCalendarTime, IconCalendarWeek, IconChartBar, IconClipboardList, IconDashboard, IconDroplet, IconFishBone, IconHeartRateMonitor,
-  IconAdjustments, IconBulb, IconChevronDown, IconMenu2, IconScissors, IconRuler2, IconFirstAidKit, IconGauge, IconKey, IconLanguage, IconLogout, IconMoon, IconPlus, IconSun, IconQrcode, IconSettings, IconSitemap, IconTool, IconToolsKitchen, IconUserCheck, IconWifi, IconWifiOff, IconRoute,
+  IconAdjustments, IconBulb, IconDatabaseImport, IconChevronDown, IconMenu2, IconScissors, IconRuler2, IconFirstAidKit, IconGauge, IconKey, IconLanguage, IconLogout, IconMoon, IconPlus, IconSun, IconQrcode, IconSettings, IconSitemap, IconTool, IconToolsKitchen, IconUserCheck, IconWifi, IconWifiOff, IconRoute,
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -21,7 +21,7 @@ import { GlobalSearch } from "./Search";
 import { Loading } from "./ui";
 
 /** feature: hidden when the plant's production setup switches the feature off; label: the plant may rename the entry. */
-type NavItem = { href: string; key: string; icon: typeof IconDashboard; perm?: string; feature?: string; label?: string };
+type NavItem = { href: string; key: string; icon: typeof IconDashboard; perm?: string; notPerm?: string; feature?: string; label?: string };
 const NAV_GROUPS: { key: string | null; items: NavItem[] }[] = [
   { key: null, items: [{ href: "/", key: "nav.home", icon: IconDashboard }] },
   { key: "navGroup.daily", items: [
@@ -58,6 +58,8 @@ const NAV_GROUPS: { key: string | null; items: NavItem[] }[] = [
   { key: "navGroup.insight", items: [
     { href: "/kpis", key: "nav.kpis", icon: IconChartBar, perm: "kpi.view" },
     { href: "/admin", key: "nav.admin", icon: IconSettings, perm: "plant.admin" },
+    // PlantPulse support (let in for data onboarding); administrators open it under Administration.
+    { href: "/onboarding", key: "nav.onboarding", icon: IconDatabaseImport, perm: "onboarding.support", notPerm: "plant.admin" },
   ] },
 ];
 
@@ -104,7 +106,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
     .filter((h) => h !== "/" && (pathname === h || pathname.startsWith(`${h}/`))).sort((a, b) => b.length - a.length)[0];
   const counts = useQ<NavCounts>("/dashboard/summary", undefined, { refetchInterval: 60_000 });
   const opCfg = useQ<{ features: Record<string, boolean>; labels: Record<string, string> }>(can("op.view") ? "/operations/config" : null, undefined, { staleTime: 300_000 });
-  const navShown = (n: NavItem) => (!n.perm || can(n.perm)) && (!n.feature || opCfg.data?.features?.[n.feature] !== false);
+  const navShown = (n: NavItem) => (!n.perm || can(n.perm)) && (!n.notPerm || !can(n.notPerm)) && (!n.feature || opCfg.data?.features?.[n.feature] !== false);
   const navLabel = (n: NavItem) => (n.label && opCfg.data?.labels?.[n.label]) || t(n.key);
   const wide = useMediaQuery("(min-width: 62em)", true);
   const production = !!opCfg.data && opCfg.data.features.reports !== false;

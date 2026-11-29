@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Any
 
 from fastapi import Depends, Header, HTTPException, Request, status
-from sqlalchemy import ColumnElement, select, true
+from sqlalchemy import ColumnElement, func, or_, select, true
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -138,7 +138,12 @@ def get_ctx(
     if plant is None or plant.organization_id != user.organization_id or not plant.is_active:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "No access to this plant")
     membership = db.execute(
-        select(Membership).where(Membership.user_id == user.id, Membership.plant_id == plant.id, Membership.is_active.is_(True))
+        select(Membership).where(
+            Membership.user_id == user.id,
+            Membership.plant_id == plant.id,
+            Membership.is_active.is_(True),
+            or_(Membership.expires_at.is_(None), Membership.expires_at > func.now()),  # time-limited access ends by itself
+        )
     ).scalar_one_or_none()
     if membership is None and not user.is_system_admin:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "No access to this plant")

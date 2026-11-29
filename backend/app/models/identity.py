@@ -78,6 +78,8 @@ class Membership(Base, Timestamped):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     # Receives the daily summary e-mail for its departments (whole plant when none). Set by administrators only.
     daily_summary: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # Access that ends by itself (PlantPulse support from a data onboarding request); None = no end.
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     user: Mapped[User] = relationship(back_populates="memberships")
     role: Mapped[Role] = relationship(lazy="joined")

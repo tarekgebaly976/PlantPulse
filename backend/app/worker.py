@@ -112,6 +112,10 @@ def job_onboarding_files(db: Session, _: Plant) -> dict:
     return onboarding.purge(db)
 
 
+def job_support_expiry(db: Session, _: Plant) -> dict:
+    return {"memberships_ended": onboarding.expire_support(db)}
+
+
 def main() -> None:
     configure_logging()
     with SessionLocal() as db, db.begin():
@@ -130,6 +134,7 @@ def main() -> None:
     sched.add_job(run_job, "interval", hours=3, args=["production_alerts", job_production_alerts], id="production_alerts")
     sched.add_job(run_job, "cron", hour=1, minute=7, args=["housekeeping", job_housekeeping, False], id="housekeeping")
     sched.add_job(run_job, "cron", hour=1, minute=23, args=["onboarding_files", job_onboarding_files, False], id="onboarding_files")
+    sched.add_job(run_job, "interval", minutes=30, args=["support_expiry", job_support_expiry, False], id="support_expiry")
     signal.signal(signal.SIGTERM, lambda *_: sched.shutdown(wait=False))
     log.info("worker started")
     sched.start()
