@@ -125,18 +125,23 @@ Episode 3: the idea 💡 One simple tool, and five rules I never break. Watch �
 
 ### LinkedIn – post
 ```
-From the first version to Google Play in about one month:
-🗓 Work orders, PM, equipment and spare parts
-🔒 Lock-out, permits, failure codes, condition monitoring
-🔍 Root cause analysis and KPI targets with Nelson charts
-📴 Work without internet
+🛠️ Episode 4: from an idea to a working system
+
+PlantPulse didn't appear overnight. It was built step by step, and every step was tested on a demo plant first.
+
+🗓 Work orders, preventive maintenance, equipment and spare parts
+🔒 Lock-out, permits and condition monitoring
+🔍 Root cause analysis and KPI targets
+📴 Working without internet
 🏭 The production module
-👷 Skill matrix, weekly schedule, cutting plan
-📱 Google Play
+👷 Skills, the weekly schedule and the cutting plan
+📱 And finally, Google Play
 
-Every step tested on a demo plant and a test copy first. Episode 4 👇
+Every feature came from a real need on the plant floor. Watch how it came together 👇
 
-#ProductDevelopment #CMMS #Maintenance #PlantPulse_cmms
+Which feature would you have built first?
+
+#PlantPulse_cmms #ProductDevelopment #Maintenance #CMMS #DigitalTransformation
 ```
 
 ### LinkedIn – first comment
@@ -147,11 +152,16 @@ Every step tested on a demo plant and a test copy first. Episode 4 👇
 
 ### Facebook
 ```
-Episode 4: from idea to a real system, step by step, in about a month 🚀 Watch how it was built 👇
+🛠️ Episode 4: how PlantPulse was built, step by step!
 
-📱 https://play.google.com/store/apps/details?id=io.plantpulse.app
+From the first work order to Google Play, every feature came from a real need on the plant floor, and every step was tested before going live 🚀
 
-#ProductDevelopment #CMMS #Maintenance #PlantPulse_cmms
+Watch the journey 👇
+
+📱 Download PlantPulse:
+https://play.google.com/store/apps/details?id=io.plantpulse.app
+
+#PlantPulse_cmms #ProductDevelopment #Maintenance #CMMS #DigitalTransformation
 ```
 
 ---
@@ -209,9 +219,21 @@ https://play.google.com/store/apps/details?id=io.plantpulse.app
 
 ### LinkedIn – post
 ```
-No time? Here is PlantPulse in 60 seconds: a problem reported from the phone, a safe work order, planned work on time, a trend caught by the Nelson rules before the breakdown, and real KPIs for everyone 👇
+⏱️ PlantPulse in 60 seconds
 
-#Maintenance #CMMS #PlantPulse_cmms
+Short on time? Here is the whole idea in one minute:
+
+🔧 A problem reported from the phone in seconds
+🔒 A safe work order, with lock-out and permits
+📅 Planned work that arrives on time
+📈 A rising trend caught before the breakdown
+📊 Real KPIs that everyone can trust
+
+One minute, one platform 👇
+
+Which part would you like to see in more detail?
+
+#PlantPulse_cmms #Maintenance #Manufacturing #CMMS
 ```
 
 ### LinkedIn – first comment
@@ -222,11 +244,14 @@ No time? Here is PlantPulse in 60 seconds: a problem reported from the phone, a 
 
 ### Facebook
 ```
-PlantPulse in one minute ⏱️ From a noise on the line to the KPIs 👇
+⏱️ No time? Here's PlantPulse in just one minute!
 
-📱 https://play.google.com/store/apps/details?id=io.plantpulse.app
+From a strange noise on the line to the KPIs, everything in one app 👇
 
-#Maintenance #CMMS #PlantPulse_cmms
+📱 Download PlantPulse:
+https://play.google.com/store/apps/details?id=io.plantpulse.app
+
+#PlantPulse_cmms #Maintenance #Manufacturing #CMMS
 ```
 
 ---
@@ -237,11 +262,17 @@ PlantPulse in one minute ⏱️ From a noise on the line to the KPIs 👇
 
 ### LinkedIn – post
 ```
-From the first noise to a closed job: the operator reports it from the phone, the supervisor accepts it, the planner sets hours, priority and safety, the technician works with LOTO, checklist, hours and parts, and the supervisor closes it with the failure codes. Everything ends up in the history, the cost and the KPIs.
+🔧 The life of a work order
 
-The life of a work order, as a cartoon 👇
+It starts with a noise on the line… and ends with data you can use.
 
-#WorkOrders #Maintenance #CMMS #PlantPulse_cmms
+The operator reports it from the phone. The supervisor accepts it. The planner sets the hours, priority and safety needs. The technician works with lock-out, checklist, hours and parts. Then the job is reviewed and closed with its failure codes.
+
+Every step is recorded: history, cost and KPIs, all in one place 👇
+
+How many steps does a work order take in your plant?
+
+#PlantPulse_cmms #WorkOrders #Maintenance #CMMS
 ```
 
 ### LinkedIn – first comment
@@ -252,11 +283,14 @@ The life of a work order, as a cartoon 👇
 
 ### Facebook
 ```
-The life of a work order, from a noise on the line to the KPIs 🔧 A 2-minute cartoon 👇
+🔧 From a strange noise to a closed job!
 
-📱 https://play.google.com/store/apps/details?id=io.plantpulse.app
+The life of a work order in PlantPulse, in a 2-minute cartoon. Every step recorded, nothing lost 👇
 
-#WorkOrders #Maintenance #CMMS #PlantPulse_cmms
+📱 Download PlantPulse:
+https://play.google.com/store/apps/details?id=io.plantpulse.app
+
+#PlantPulse_cmms #WorkOrders #Maintenance #CMMS
 ```
 
 ---
@@ -267,11 +301,17 @@ The life of a work order, from a noise on the line to the KPIs 🔧 A 2-minute c
 
 ### LinkedIn – post
 ```
-Plan it once, and the work comes on time. Job plans and PM plans by calendar or running hours, work orders created days ahead and never twice, readings flagged out of range, and deferrals approved by a second person. Lubrication routes with the right lubricant every time 👇
+📅 Plan it once, and the work comes on time
+
+Preventive maintenance should never depend on memory.
+
+In PlantPulse you describe the job once and set how often: by calendar or by running hours. The work order arrives days ahead, never twice. Readings out of range are flagged at once, and every deferral needs a second approval.
+
+Lubrication works the same way: the right lubricant, the right amount, every time 👇
 
 What's your PM compliance this month?
 
-#PreventiveMaintenance #Lubrication #Reliability #PlantPulse_cmms
+#PlantPulse_cmms #PreventiveMaintenance #Lubrication #Reliability
 ```
 
 ### LinkedIn – first comment
@@ -282,11 +322,14 @@ What's your PM compliance this month?
 
 ### Facebook
 ```
-Plan it once, and PlantPulse brings the work on time 📅 PM and lubrication in 2 minutes 👇
+📅 Plan it once, and PlantPulse brings the work on time!
 
-📱 https://play.google.com/store/apps/details?id=io.plantpulse.app
+Preventive maintenance and lubrication, explained in a 2-minute cartoon 👇
 
-#PreventiveMaintenance #Lubrication #Reliability #PlantPulse_cmms
+📱 Download PlantPulse:
+https://play.google.com/store/apps/details?id=io.plantpulse.app
+
+#PlantPulse_cmms #PreventiveMaintenance #Lubrication #Reliability
 ```
 
 ---
@@ -297,9 +340,17 @@ Plan it once, and PlantPulse brings the work on time 📅 PM and lubrication in 
 
 ### LinkedIn – post
 ```
-Every machine has its own page: details, history, reliability, parts, meters and documents, opened by scanning its QR label. In the store: min, max, reorder point, stock per warehouse, receipts at average cost, and parts issued against work orders 👇
+📱 Scan a QR label, and the machine tells its story
 
-#AssetManagement #SpareParts #QR #PlantPulse_cmms
+Every machine in PlantPulse has its own page: details, history, reliability, spare parts, meters and documents, all one scan away.
+
+And in the store: minimum and maximum stock, reorder points, stock per warehouse, and parts issued to the work order with their cost.
+
+The right information, at the machine, when you need it 👇
+
+How do your technicians find a machine's history today?
+
+#PlantPulse_cmms #AssetManagement #SpareParts #Maintenance
 ```
 
 ### LinkedIn – first comment
@@ -310,11 +361,14 @@ Every machine has its own page: details, history, reliability, parts, meters and
 
 ### Facebook
 ```
-Scan a QR label and the machine tells its story 📱 Equipment and spare parts 👇
+📱 One scan, and the machine tells its whole story!
 
-📱 https://play.google.com/store/apps/details?id=io.plantpulse.app
+Equipment pages, QR labels and spare parts in PlantPulse 👇
 
-#AssetManagement #SpareParts #QR #PlantPulse_cmms
+📱 Download PlantPulse:
+https://play.google.com/store/apps/details?id=io.plantpulse.app
+
+#PlantPulse_cmms #AssetManagement #SpareParts #Maintenance
 ```
 
 ---
@@ -325,11 +379,15 @@ Scan a QR label and the machine tells its story 📱 Equipment and spare parts �
 
 ### LinkedIn – post
 ```
-The right person, with the right skill, on the right day. The roster and the handover, a skill matrix with certificate expiry, and a weekly schedule built by an optimiser, checked by the engineer and approved by the manager 👇
+👷 The right person, with the right skill, on the right day
 
-How do you plan your week today?
+A good plan needs more than a list of jobs. It needs to know who is at work, who is qualified, and whose certificate is still valid.
 
-#MaintenancePlanning #Scheduling #SkillMatrix #PlantPulse_cmms
+PlantPulse brings the roster, the shift handover and the skill matrix together, and builds the weekly schedule in seconds. The engineer reviews it, the manager approves it, and every technician sees the week on the phone 👇
+
+How long does it take to plan your maintenance week?
+
+#PlantPulse_cmms #MaintenancePlanning #Scheduling #SkillMatrix
 ```
 
 ### LinkedIn – first comment
@@ -340,11 +398,14 @@ How do you plan your week today?
 
 ### Facebook
 ```
-Who works when, who can do what, and a week planned in seconds 👷 Watch 👇
+👷 Who works when, who can do what, and a whole week planned in seconds!
 
-📱 https://play.google.com/store/apps/details?id=io.plantpulse.app
+Shifts, skills and the weekly schedule in PlantPulse 👇
 
-#MaintenancePlanning #Scheduling #SkillMatrix #PlantPulse_cmms
+📱 Download PlantPulse:
+https://play.google.com/store/apps/details?id=io.plantpulse.app
+
+#PlantPulse_cmms #MaintenancePlanning #Scheduling #SkillMatrix
 ```
 
 ---
@@ -355,9 +416,17 @@ Who works when, who can do what, and a week planned in seconds 👷 Watch 👇
 
 ### LinkedIn – post
 ```
-Work packages, the critical path on a Gantt chart, readiness for materials, permits and lock-out, daily progress with a reason for every delay, and pre-startup checks before a safe restart 👇
+🗓️ The big stop, planned to the hour
 
-#Shutdown #Turnaround #Maintenance #PlantPulse_cmms
+Annual shutdowns are where planning really matters. Every hour counts.
+
+In PlantPulse, a shutdown is split into work packages, drawn on a Gantt chart with its critical path, checked for materials, permits and lock-out, followed day by day, and closed only after every pre-startup check is confirmed.
+
+From the first package to a safe restart 👇
+
+What's the hardest part of a shutdown for your team?
+
+#PlantPulse_cmms #Shutdown #Turnaround #Maintenance
 ```
 
 ### LinkedIn – first comment
@@ -368,11 +437,14 @@ Work packages, the critical path on a Gantt chart, readiness for materials, perm
 
 ### Facebook
 ```
-The big annual stop, planned and followed day by day 🗓️ Shutdowns in PlantPulse 👇
+🗓️ The big annual stop, planned and followed day by day!
 
-📱 https://play.google.com/store/apps/details?id=io.plantpulse.app
+From work packages to a safe restart, shutdowns in PlantPulse 👇
 
-#Shutdown #Turnaround #Maintenance #PlantPulse_cmms
+📱 Download PlantPulse:
+https://play.google.com/store/apps/details?id=io.plantpulse.app
+
+#PlantPulse_cmms #Shutdown #Turnaround #Maintenance
 ```
 
 ---
@@ -383,9 +455,17 @@ The big annual stop, planned and followed day by day 🗓️ Shutdowns in PlantP
 
 ### LinkedIn – post
 ```
-Third breakdown this month? A rule spots it and proposes an RCA. 5W1H, fishbone, five whys, physical, human and system root causes, actions with owners and dates, and an effectiveness check that reopens it if the failure returns 👇
+🔍 Find the root, fix it, and prove it worked
 
-#RCA #RootCauseAnalysis #Reliability #PlantPulse_cmms
+When the same failure keeps coming back, fixing the symptom is not enough.
+
+PlantPulse spots repeated or major breakdowns and proposes a root cause analysis: 5W1H, fishbone, five whys, root causes, and actions with owners and dates. Then it keeps watching: if the failure returns, the analysis reopens by itself.
+
+Real problem solving, not paperwork 👇
+
+Which failure keeps coming back in your plant?
+
+#PlantPulse_cmms #RootCauseAnalysis #Reliability #ContinuousImprovement
 ```
 
 ### LinkedIn – first comment
@@ -396,11 +476,14 @@ Third breakdown this month? A rule spots it and proposes an RCA. 5W1H, fishbone,
 
 ### Facebook
 ```
-Find the root, fix it, prove it worked 🔍 RCA in 2 minutes 👇
+🔍 Same failure again? Let's find the real root cause!
 
-📱 https://play.google.com/store/apps/details?id=io.plantpulse.app
+Root cause analysis in PlantPulse, in 2 minutes 👇
 
-#RCA #RootCauseAnalysis #Reliability #PlantPulse_cmms
+📱 Download PlantPulse:
+https://play.google.com/store/apps/details?id=io.plantpulse.app
+
+#PlantPulse_cmms #RootCauseAnalysis #Reliability #ContinuousImprovement
 ```
 
 ---
@@ -411,9 +494,17 @@ Find the root, fix it, prove it worked 🔍 RCA in 2 minutes 👇
 
 ### LinkedIn – post
 ```
-A limit only speaks when it's already late. The Nelson rules find patterns earlier: seven points rising, seven on one side, and six more. PlantPulse uses them on every measurement point, on Home, on company KPIs and in the management deck. All eight explained 👇
+📈 Catch the trend before the breakdown
 
-#ConditionMonitoring #PredictiveMaintenance #NelsonRules #PlantPulse_cmms
+A limit only speaks when it's already late. The Nelson rules see the pattern much earlier: seven points rising, seven on one side of the average, and six more rules.
+
+PlantPulse applies them to every measurement point, on the dashboard, on company KPIs and in the management report.
+
+All eight rules, explained simply 👇
+
+Do you use control charts in your maintenance?
+
+#PlantPulse_cmms #ConditionMonitoring #PredictiveMaintenance #Reliability
 ```
 
 ### LinkedIn – first comment
@@ -424,11 +515,14 @@ A limit only speaks when it's already late. The Nelson rules find patterns earli
 
 ### Facebook
 ```
-Catch the trend before the breakdown 📈 The 8 Nelson rules, explained simply 👇
+📈 Catch the problem before the machine stops!
 
-📱 https://play.google.com/store/apps/details?id=io.plantpulse.app
+Condition monitoring and the 8 Nelson rules, explained simply 👇
 
-#ConditionMonitoring #PredictiveMaintenance #NelsonRules #PlantPulse_cmms
+📱 Download PlantPulse:
+https://play.google.com/store/apps/details?id=io.plantpulse.app
+
+#PlantPulse_cmms #ConditionMonitoring #PredictiveMaintenance #Reliability
 ```
 
 ---
@@ -439,11 +533,17 @@ Catch the trend before the breakdown 📈 The 8 Nelson rules, explained simply �
 
 ### LinkedIn – post
 ```
-No signal in the plant? No problem. The technician scans, reports and carries out work orders offline, and everything is sent by itself, once, with its time, when the signal is back 👇
+📴 No signal? Keep working
 
-Does your plant have dead zones?
+Some areas of every plant have no coverage, and the work can't wait for a signal.
 
-#MobileMaintenance #Offline #CMMS #PlantPulse_cmms
+With PlantPulse, the technician scans equipment, reports problems and carries out work orders offline. When the phone is back online, everything is sent by itself, once, with its original time. Nothing is lost.
+
+Made for the real plant floor 👇
+
+Does your plant have areas without signal?
+
+#PlantPulse_cmms #MobileMaintenance #Maintenance #CMMS
 ```
 
 ### LinkedIn – first comment
@@ -454,11 +554,14 @@ Does your plant have dead zones?
 
 ### Facebook
 ```
-No signal? Keep working 📴 The offline field round in PlantPulse 👇
+📴 No signal in the plant? No problem!
 
-📱 https://play.google.com/store/apps/details?id=io.plantpulse.app
+The technician keeps working offline, and everything is sent by itself later 👇
 
-#MobileMaintenance #Offline #CMMS #PlantPulse_cmms
+📱 Download PlantPulse:
+https://play.google.com/store/apps/details?id=io.plantpulse.app
+
+#PlantPulse_cmms #MobileMaintenance #Maintenance #CMMS
 ```
 
 ---
@@ -469,9 +572,15 @@ No signal? Keep working 📴 The offline field round in PlantPulse 👇
 
 ### LinkedIn – post
 ```
-Safety before speed. Every isolation point in the register, zero energy verified, the supervisor's sign-off with the permit, no start before it, and no completion while a lock is still on 👇
+🔒 Safety before speed
 
-#Safety #LOTO #PermitToWork #PlantPulse_cmms
+Every isolation point is recorded. Zero energy is verified. The supervisor signs off the lock-out and the permit before work starts, and a job can't be closed while a lock is still on.
+
+In PlantPulse, safety is not a separate form. It's built into every work order 👇
+
+How does your team follow lock-out today?
+
+#PlantPulse_cmms #Safety #LOTO #PermitToWork
 ```
 
 ### LinkedIn – first comment
@@ -482,11 +591,14 @@ Safety before speed. Every isolation point in the register, zero energy verified
 
 ### Facebook
 ```
-Locked, verified, signed off, released 🔒 Safety in every work order 👇
+🔒 Safety first, in every single job!
 
-📱 https://play.google.com/store/apps/details?id=io.plantpulse.app
+Lock-out tag-out and work permits in PlantPulse 👇
 
-#Safety #LOTO #PermitToWork #PlantPulse_cmms
+📱 Download PlantPulse:
+https://play.google.com/store/apps/details?id=io.plantpulse.app
+
+#PlantPulse_cmms #Safety #LOTO #PermitToWork
 ```
 
 ---
@@ -497,9 +609,15 @@ Locked, verified, signed off, released 🔒 Safety in every work order 👇
 
 ### LinkedIn – post
 ```
-Maintenance and production on the same records: the daily report with stops and sheet breaks, OEE, insights with an owner, the safety register, paper waste week by week, and a cutting plan that lowers the trim 👇
+🏭 One truth for production and maintenance
 
-#Production #OEE #PaperIndustry #PlantPulse_cmms
+When both teams work from the same records, the conversation changes.
+
+PlantPulse gives production its daily report, stops and sheet breaks, OEE, insights with an owner, and the safety register. And for paper mills: paper waste week by week, and a cutting plan that reduces trim.
+
+Maintenance and production, finally on the same page 👇
+
+#PlantPulse_cmms #Production #OEE #PaperIndustry
 ```
 
 ### LinkedIn – first comment
@@ -510,11 +628,14 @@ Maintenance and production on the same records: the daily report with stops and 
 
 ### Facebook
 ```
-One truth for production and maintenance 🏭 Daily reports, OEE and the cutting plan 👇
+🏭 Production and maintenance on the same page!
 
-📱 https://play.google.com/store/apps/details?id=io.plantpulse.app
+Daily reports, OEE and the cutting plan in PlantPulse 👇
 
-#Production #OEE #PaperIndustry #PlantPulse_cmms
+📱 Download PlantPulse:
+https://play.google.com/store/apps/details?id=io.plantpulse.app
+
+#PlantPulse_cmms #Production #OEE #PaperIndustry
 ```
 
 ---
@@ -525,9 +646,15 @@ One truth for production and maintenance 🏭 Daily reports, OEE and the cutting
 
 ### LinkedIn – post
 ```
-Every number from the records, never a guess. Home with counters that open their lists, search for anything, 20 maintenance KPIs against targets, control charts, and a management presentation built for the monthly review 👇
+📊 Real numbers, never guessed
 
-#KPI #Dashboard #MaintenanceManagement #PlantPulse_cmms
+Every KPI in PlantPulse is calculated from the actual records, and if data is missing, it says so instead of guessing.
+
+The dashboard opens exactly the list behind each number. 20 maintenance KPIs are tracked against their targets, with control charts, and the monthly management presentation is ready in one click 👇
+
+Which KPI matters most in your plant?
+
+#PlantPulse_cmms #KPI #MaintenanceManagement #Dashboard
 ```
 
 ### LinkedIn – first comment
@@ -538,11 +665,14 @@ Every number from the records, never a guess. Home with counters that open their
 
 ### Facebook
 ```
-Real KPIs, never guessed 📊 Dashboard and reports in PlantPulse 👇
+📊 Real KPIs, never guessed!
 
-📱 https://play.google.com/store/apps/details?id=io.plantpulse.app
+The dashboard, KPIs and reports in PlantPulse 👇
 
-#KPI #Dashboard #MaintenanceManagement #PlantPulse_cmms
+📱 Download PlantPulse:
+https://play.google.com/store/apps/details?id=io.plantpulse.app
+
+#PlantPulse_cmms #KPI #MaintenanceManagement #Dashboard
 ```
 
 ---
@@ -553,9 +683,15 @@ Real KPIs, never guessed 📊 Dashboard and reports in PlantPulse 👇
 
 ### LinkedIn – post
 ```
-One colour code, search with Ctrl K, codes made from the name, warnings before mistakes, messages that say exactly what's missing, Excel imports with a preview, three languages and dark mode. Small things, every day 👇
+⚡ Small things that save time every day
 
-#UX #Productivity #CMMS #PlantPulse_cmms
+One colour code on every screen. Search anything with one shortcut. Codes created from the name. Clear warnings before mistakes. Messages that say exactly what's missing. Excel imports with a preview. Three languages and dark mode.
+
+None of these is a big feature. Together, they make PlantPulse easy to use every day 👇
+
+What small thing would make your daily work easier?
+
+#PlantPulse_cmms #UX #Productivity #CMMS
 ```
 
 ### LinkedIn – first comment
@@ -566,11 +702,14 @@ One colour code, search with Ctrl K, codes made from the name, warnings before m
 
 ### Facebook
 ```
-Small things that save time every day ⚡ Watch 👇
+⚡ Small details, big difference!
 
-📱 https://play.google.com/store/apps/details?id=io.plantpulse.app
+The little things that make PlantPulse easy to use every day 👇
 
-#UX #Productivity #CMMS #PlantPulse_cmms
+📱 Download PlantPulse:
+https://play.google.com/store/apps/details?id=io.plantpulse.app
+
+#PlantPulse_cmms #UX #Productivity #CMMS
 ```
 
 ---
@@ -581,9 +720,15 @@ Small things that save time every day ⚡ Watch 👇
 
 ### LinkedIn – post
 ```
-How it all closes the loop: plan the work, do it safely, check the results against the targets, act on the root cause, and plan again, better 👇
+🔁 Plan · Do · Check · Act
 
-#PDCA #ContinuousImprovement #Lean #PlantPulse_cmms
+Continuous improvement is a loop, and PlantPulse gives every step its tools.
+
+Plan the work and set the targets. Do it safely and record it. Check the results against the targets. Act on the root cause, and plan again, better.
+
+The whole loop, in one platform 👇
+
+#PlantPulse_cmms #PDCA #ContinuousImprovement #Lean
 ```
 
 ### LinkedIn – first comment
@@ -594,11 +739,14 @@ How it all closes the loop: plan the work, do it safely, check the results again
 
 ### Facebook
 ```
-Plan, do, check, act 🔁 The whole loop in PlantPulse 👇
+🔁 Plan, do, check, act, and improve again!
 
-📱 https://play.google.com/store/apps/details?id=io.plantpulse.app
+The whole improvement loop in PlantPulse 👇
 
-#PDCA #ContinuousImprovement #Lean #PlantPulse_cmms
+📱 Download PlantPulse:
+https://play.google.com/store/apps/details?id=io.plantpulse.app
+
+#PlantPulse_cmms #PDCA #ContinuousImprovement #Lean
 ```
 
 ---
@@ -609,11 +757,15 @@ Plan, do, check, act 🔁 The whole loop in PlantPulse 👇
 
 ### LinkedIn – post
 ```
-Thank you for following the series 🙏 Here is the whole PlantPulse story in one video: 25 years on the shop floor, the problem, the idea, building it, and PlantPulse today.
+🎬 The full PlantPulse story, in one video
 
-If it can help your plant, I'd be glad to show you. Send me a message.
+Thank you to everyone who followed this series, commented and shared 🙏
 
-#Maintenance #Manufacturing #CMMS #PlantPulse_cmms
+Here is the whole story in one place: 25 years on the plant floor, the idea, the journey of building it, and what PlantPulse does today.
+
+If you think PlantPulse can help your plant, I'd be happy to show you more. Send me a message 💬
+
+#PlantPulse_cmms #Maintenance #Manufacturing #CMMS
 ```
 
 ### LinkedIn – first comment
@@ -624,9 +776,12 @@ If it can help your plant, I'd be glad to show you. Send me a message.
 
 ### Facebook
 ```
-The whole story in one video 🎬 Thank you for following! If PlantPulse can help your factory, message me 🙏
+🎬 The whole PlantPulse story in one video!
 
-📱 https://play.google.com/store/apps/details?id=io.plantpulse.app
+Thank you all for following, commenting and sharing 🙏 If PlantPulse can help your factory, send me a message 💬
 
-#Maintenance #Manufacturing #CMMS #PlantPulse_cmms
+📱 Download PlantPulse:
+https://play.google.com/store/apps/details?id=io.plantpulse.app
+
+#PlantPulse_cmms #Maintenance #Manufacturing #CMMS
 ```
