@@ -315,6 +315,20 @@ proc("Import past readings (history)", "Reliability engineer", "Condition monito
       "Choose the file, press <b>Preview</b> (readings, points, period, how many critical / warning), then <b>Import</b>."],
      ("note", "Old readings appear in the trend and get a status from today’s limits, but raise no alerts. A point’s last value changes only if the imported reading is newer. Importing the same file twice adds nothing."))
 
+proc("Make the weekly maintenance schedule (proposal)", "Planner (proposal); engineer and maintenance manager can also propose", "Maintenance › Maintenance schedule",
+     ["Choose the week with <b>Previous period</b> / <b>Next period</b> (a plan is a week, Sunday to Saturday, by default; <b>Length (days)</b> allows 1 to 31 days). Choose <b>Plan for</b>: the whole plant or one department.",
+      "Check the <b>roster</b> grid: who is at work each day and on which shift, and who is on leave or overtime. If it is empty, fill the roster under Shifts first.",
+      "Under <b>Line stop windows</b>, add the times production agreed to stop each line (<b>Add stop window</b>, or <b>Copy from the previous period</b>). Work marked “needs the line stopped” is only placed inside a window of its line.",
+      "Set <b>Max overtime per day (h)</b> and press <b>Propose schedule</b>. The optimiser places the approved open work orders in about a second: each job on a person and a day, matching trade, required skills, valid certificates and a supervisor or engineer on shift for LOTO and permits.",
+      "Read the result: <b>Work orders scheduled</b>, <b>Planned hours</b>, <b>Deferred</b>, <b>In overtime</b>, <b>Warnings</b>. Each deferred work order says why (expired certificate, no stop window long enough, longer than a shift, no estimated hours).",
+      "To change it by hand, click a job and choose another day or person; a deferred job can be placed with <b>Place</b>. Hand changes are pinned: <b>Propose again (keeps hand edits)</b> keeps them, and rules they break show as warnings."],
+     ("tip", "Give every work order its <b>estimated hours</b> and required skills: without hours a job cannot be scheduled."),
+     ("note", "Any change after the engineer's approval sends the week back to the engineer."))
+proc("Approve the weekly schedule (two steps)", "Engineer (first), maintenance manager (final)", "Maintenance › Maintenance schedule",
+     ["The <b>engineer</b> opens the week, checks the jobs, the deferred list and the warnings, and presses <b>Approve (engineer)</b> – or <b>Send back</b> with a comment for the planner.",
+      "The <b>maintenance manager</b> then presses <b>Final approval</b>. The week shows <b>Approved</b> and is locked.",
+      "The final approval writes the plan into the work orders: each one gets its planned start and end and the technician, who sees it in <b>My work</b>.",
+      "Only the maintenance manager can <b>Reopen</b> an approved week."])
 part("Assets and labels", "Finding machines, their history, equipment types and printing QR labels.")
 proc("Find an asset and its history", "Everyone", "Assets",
      ["Open <b>Assets</b>. <b>Hierarchy</b> shows the tree (area › line › unit › equipment); <b>List</b> lets you search by code or name.",
@@ -337,7 +351,7 @@ proc("Print QR labels (A4, 24 labels per sheet)", "Planner, supervisor", "Assets
      ("note", "Sheet: 3 × 8 labels of 70 × 37 mm, no margin. Each label shows the QR, the code, the name and the location. At most 2,400 labels (100 sheets) per PDF; narrow the selection if asked."),
      ("tip", "On the Lubrication page, labels can be printed per route; each shows the lubricant, quantity and frequency."))
 
-part("Shifts and roster", "Shift types and the monthly roster from Excel.")
+part("Shifts, roster and skills", "Shift types, the monthly roster from Excel and the skill matrix (levels and certificates).")
 proc("Set up shift types", "Manager, planner", "Shifts and handover › Shift types",
      ["Press <b>New shift type</b> and add each code the roster uses, e.g. <b>D</b> Day 06:00–18:00 12 h, <b>N</b> Night 18:00–06:00 12 h, <b>G</b> General 07:00–17:00 10 h.",
       "Use your real times and hours; the hours count as available manpower."])
@@ -348,6 +362,16 @@ proc("Import the roster from Excel", "Manager, planner", "Shifts and handover �
      ("note", "If the drop-down shows only OFF, L and A, the shift types are not set up yet: add them, then download the template again. Your own grid also works: a row starting with “Name”, then the days (day numbers or dates), several blocks allowed."),
      ("tip", "Names not in the system can be created as technicians by the administrator (tick “Create them as technicians”); they get a login after the administrator sets their e-mail and resets the password."))
 
+proc("Keep the skill matrix", "Engineer (also maintenance manager, administrator)", "Shifts and handover › Skill matrix",
+     ["Open the <b>Skill matrix</b> tab: one row per person, one column per skill. Each cell is the person's level: <b>1</b> basic (under supervision), <b>2</b> independent, <b>3</b> expert (trains others).",
+      "Read the colours: <b>green</b> = certificate valid, <b>amber</b> = expires within 30 days, <b>red</b> = expired or no certificate date. The last row counts the qualified people per skill (level 2 or more, valid): red = nobody, amber = only one person.",
+      "To change a cell, click it, choose the <b>Level</b>, enter <b>Certificate valid until</b> if the skill needs one, and press <b>Save</b>.",
+      "To add a skill press <b>New skill</b>: type the name (the code is made from it if left blank), choose the <b>Category</b> (equipment, technique or safety authorisation), the trade, and tick <b>A certificate with an expiry date is required</b> where it applies."],
+     ("tip", "Check the amber cells every month and book the renewals before they turn red: the schedule and the assignment check use the dates."))
+proc("Set the skills a job needs", "Planner, engineer", "Preventive maintenance › Job plans › Skills; work order › Details",
+     ["On a job plan press <b>Skills</b>, then <b>Add skill</b>: choose the skill and the <b>Minimum level</b>, and save.",
+      "Work orders made from that plan carry these skills. On any work order the required skills can be set the same way.",
+      "When someone is assigned who lacks a skill, the level or a valid certificate, a warning explains why. A supervisor can still override it on purpose; the weekly schedule only places qualified people."])
 part("KPIs, targets and company KPIs", "Calculated KPIs and their targets, failure modes, the plant’s own monthly KPI sheet and the management presentation.")
 proc("View KPIs for a period and department", "Manager, engineer, supervisor", "KPIs and reports › KPIs and reports",
      ["Set <b>From</b> and <b>To</b>. The page opens on the current month; set 1 January for the whole year.",
@@ -465,8 +489,29 @@ proc("Check the backups", "Administrator", "Oracle console › Storage › Bucke
      ("warn", "Never share the bucket upload link (pre-authenticated request). Anyone holding it can write to the bucket."),
      ("note", "Free storage is 10 GB. Check the bucket’s usage every few months and delete old folders if it approaches 8 GB."))
 
+proc("Send your plant's data to PlantPulse (data onboarding)", "Administrator of the plant", "Administration › Data onboarding",
+     ["Press <b>New request</b>. Under <b>What the files hold</b> choose everything the files contain (equipment list, PM, lubrication, spare parts, history …).",
+      "Add the <b>Files</b> in any shape: Excel (.xlsx), CSV (UTF-8), PDF, Word or photos of tables – up to 20 files and 50 MB per request. Save an old .xls as .xlsx first.",
+      "Write a <b>Note</b> that helps: which sheet holds what, the codes you use, what to leave out. Press <b>Send to PlantPulse</b>.",
+      "The request gets a number (DO-0001 …) and PlantPulse is told by e-mail (number and file names only, never the files). Before sending, files can be added or removed; any open request can be cancelled."],
+     ("warn", "Leave out what is not needed, such as salaries or personal phone numbers. Names of people and customers are replaced by codes when the files are prepared."))
+proc("Let PlantPulse support in to prepare the files", "Administrator of the plant", "Administration › Data onboarding › the request",
+     ["On a sent request press <b>Let PlantPulse support in (14 days)</b> and confirm.",
+      "Where the system sends e-mail, PlantPulse support receives a link to choose its password. Where it does not (for example a test copy), a one-time password is shown once: send it to PlantPulse support yourself.",
+      "A yellow bar shows until when support can open the plant. Use <b>Extend support access</b> for 14 more days, or <b>End access now</b> at any time.",
+      "Support signs in as <b>sales@plantpulse-cmms.com</b> and sees only <b>Data onboarding</b>: the requests it works on and their files. It uploads the prepared import files and presses <b>Ready for review</b> – it never imports and sees nothing else."],
+     ("note", "The access ends by itself on its date, and as soon as the last open request is imported or cancelled."))
+proc("Check and import the prepared files", "Administrator of the plant (with the import permissions)", "Administration › Data onboarding › Prepared import files",
+     ["When PlantPulse marks a request <b>Ready for review</b>, a notification and an e-mail arrive.",
+      "The prepared files are listed in import order: equipment first, then spare parts, PM, lubrication, condition monitoring, shutdowns, history and work orders. A file that needs another shows <b>Waits for</b>.",
+      "Press <b>Preview</b> on each file: the same checks as the import pages (rows, correct, with errors, and errors.csv). A file that waits for another shows “not found” rows until that one is imported – that is expected.",
+      "Press <b>Import</b> on each file, or <b>Import all, in order</b>. Nothing of a file is saved while any of its rows has an error.",
+      "Failure codes and customer orders for the cutting plan are imported on their own pages (<b>Open its import page</b>).",
+      "When every file is imported the request shows <b>Imported</b>, support access ends, and the files are deleted 30 days later."])
 part("Troubleshooting", "Quick answers to the most common problems.")
 TROUBLE = [
+    ("A work order stays deferred in the weekly schedule", "Read its reason in Deferred work orders: give it estimated hours, a stop window, a qualified person on the roster or a valid certificate, then Propose again – or place it by hand."),
+    ("PlantPulse support cannot open the plant any more", "Its 14 days ended, or the last open request was closed. Press Let PlantPulse support in on a sent request again."),
     ("A button from this guide is missing", "Refresh the page; on a phone close the app from the recent apps list and open it again. If still missing, your role may not include it."),
     ("Play Protect warning when installing", "Install PlantPulse from Google Play, or from Chrome (menu › Add to Home screen), not from Samsung Internet."),
     ("The phone camera does not open a QR label", "Use Scan QR inside the app, or type the code printed under the QR."),
@@ -506,7 +551,7 @@ story = []
 # Cover
 story += [Spacer(1, 50 * mm), Paragraph("PlantPulse", S["title"]), Spacer(1, 4),
           Paragraph("Maintenance management – work instructions: how to do each task, step by step" + v("<br/>Paper mill edition", "<br/>General industry edition"), S["subtitle"]), Spacer(1, 10 * mm)]
-cover = Table([[Paragraph(v("Plant: PM1 · Maintenance department<br/>", "For any industrial plant: production lines, utilities, workshops, buildings<br/>") + "System: https://app.plantpulse-cmms.com<br/>Version: 15 November 2026 (work orders without internet: create, carry out and conflicts; dashboard colour key and customising, KPI targets, Nelson control charts, condition monitoring alarm levels, company KPIs in the app, root cause analysis, search, management presentation)", S["body"])]], colWidths=[170 * mm])
+cover = Table([[Paragraph(v("Plant: PM1 · Maintenance department<br/>", "For any industrial plant: production lines, utilities, workshops, buildings<br/>") + "System: https://app.plantpulse-cmms.com<br/>Version: 30 November 2026 (new: weekly maintenance schedule with two approvals, skill matrix and required skills, data onboarding with PlantPulse support; earlier: work orders without internet, dashboard colour key, KPI targets, Nelson control charts, condition monitoring alarm levels, company KPIs, root cause analysis, search, management presentation)", S["body"])]], colWidths=[170 * mm])
 cover.setStyle(TableStyle([("LINEBEFORE", (0, 0), (0, -1), 4, AMBER), ("LEFTPADDING", (0, 0), (-1, -1), 12), ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
 story += [cover, Spacer(1, 12 * mm),
           Paragraph("Each procedure says <b>who</b> does it and <b>where</b> in the app, then gives numbered steps. "
@@ -547,7 +592,8 @@ for i, (_, title, intro, procs) in enumerate(P, 1):
                  ("Technician", "Work requests, do the work, lubrication tasks, readings, handovers (no approvals, no KPIs)"),
                  ("Storekeeper", "Spare parts master and stock, reservations, purchase references"),
                  ("Production User", "Work requests only; sees assets, work orders, condition monitoring, KPIs"),
-                 ("Management Viewer", "Sees everything read-only, exports reports")]
+                 ("Management Viewer", "Sees everything read-only, exports reports"),
+                 ("PlantPulse support (data onboarding)", "Only while the plant's administrator lets it in (14 days): sees the data onboarding requests it works on, downloads their files, uploads prepared import files. Never imports, sees nothing else")]
         t = Table([[Paragraph(f"<b>{a}</b>" if i == 0 else a, S["box"]), Paragraph(f"<b>{b}</b>" if i == 0 else b, S["box"])] for i, (a, b) in enumerate(roles)],
                   colWidths=[52 * mm, 118 * mm], repeatRows=1)
         t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), TIP_BG), ("GRID", (0, 0), (-1, -1), 0.5, LINE), ("VALIGN", (0, 0), (-1, -1), "TOP"),
