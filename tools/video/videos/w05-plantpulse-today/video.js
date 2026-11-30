@@ -10,7 +10,7 @@ module.exports = {
   file: "44-whiteboard-5-plantpulse-today",
   intro: "The PlantPulse story · 5",
   title: "The PlantPulse story – 5. PlantPulse today",
-  covers: "Whiteboard: maintenance and production in one place, work orders, preventive maintenance, condition monitoring, RCA, weekly schedule, skills, shutdowns, spare parts, production reports, OEE and KPIs, on computer and phone with or without signal in three languages, the demo and the Android app",
+  covers: "Whiteboard: maintenance and production in one place, work orders, preventive maintenance, condition monitoring, RCA, weekly schedule, skills, shutdowns, spare parts, production reports, OEE and KPIs, data onboarding (any shape, prepared for you, imported by you), on computer and phone with or without signal in three languages, the demo and the Android app",
   keyframes: [["01-today", 0.3], ["01-today", 0.95], ["02-thanks", 0.9]],
   scenes: [
     board("01-today", "1 · PlantPulse today", [
@@ -18,8 +18,9 @@ module.exports = {
       "Work orders, preventive maintenance and lubrication, condition monitoring, and root cause analysis.",
       "The weekly schedule, skills, shutdowns and spare parts.",
       "Daily production reports, OEE, and KPIs against their targets.",
+      "And starting is easy: send your data in any shape, we prepare it, and you check it and import it yourself.",
       "On the computer and on the phone, with or without signal, in English, Arabic and Bengali.",
-    ], ["Maintenance and production – one place", "Work orders · PM · condition · RCA", "Schedule · skills · shutdowns · parts", "Production · OEE · KPIs", "Computer and phone – online or offline"], {
+    ], ["Maintenance and production – one place", "Work orders · PM · condition · RCA", "Schedule · skills · shutdowns · parts", "Production · OEE · KPIs", "Your data – prepared for you, imported by you", "Computer and phone – online or offline"], {
       items: [
         { p: 0, at: 0.2, icon: "gear", x: 640, y: 440, s: 1.2 },
         { p: 0, at: 1.4, icon: "pulse", x: 960, y: 440, s: 1.1, color: "red" },
@@ -32,11 +33,13 @@ module.exports = {
         { p: 3, at: 0, wipe: true },
         ...row(3, [["factory", "daily reports"], ["chart", "OEE", "green"], ["star", "KPI targets", "amber"], ["shield", "safety", "green"]]),
         { p: 4, at: 0, wipe: true },
-        { p: 4, at: 0.3, icon: "laptop", x: 520, y: 430, s: 1.2 },
-        { p: 4, at: 1.6, icon: "phone", x: 960, y: 430, s: 0.95 },
-        { p: 4, at: 2.6, icon: "nosignal", x: 1110, y: 340, s: 0.45, color: "red" },
-        { p: 4, at: 3.4, icon: "globe", x: 1420, y: 430, s: 1.0, color: "blue" },
-        { p: 4, at: 4.4, text: "online · offline · 3 languages", x: 960, y: 690, size: 56, anchor: "middle" },
+        ...row(4, [["papers", "any shape"], ["gear", "prepared for you"], ["search", "you check"], ["check", "you import", "green"]]),
+        { p: 5, at: 0, wipe: true },
+        { p: 5, at: 0.3, icon: "laptop", x: 520, y: 430, s: 1.2 },
+        { p: 5, at: 1.6, icon: "phone", x: 960, y: 430, s: 0.95 },
+        { p: 5, at: 2.6, icon: "nosignal", x: 1110, y: 340, s: 0.45, color: "red" },
+        { p: 5, at: 3.4, icon: "globe", x: 1420, y: 430, s: 1.0, color: "blue" },
+        { p: 5, at: 4.4, text: "online · offline · 3 languages", x: 960, y: 690, size: 56, anchor: "middle" },
       ],
     }),
     board("02-thanks", "2 · Thank you", [
