@@ -125,7 +125,12 @@ validate_caddy() {
 }
 
 update_caddy() {
-  if caddy_current; then echo "Caddy already serves https://$DOMAIN"; return; fi
+  if caddy_current; then  # same address and file: pick up a changed Caddyfile without a restart, after a check
+    validate_caddy || exit 1
+    "${REAL[@]}" exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null \
+      && echo "Caddy serves https://$DOMAIN (configuration reloaded)."
+    return
+  fi
   validate_caddy || exit 1
   log "Restarting Caddy so it serves https://$DOMAIN (the CMMS keeps running; 2-3 seconds without HTTPS)"
   "${REAL[@]}" up -d --no-deps --no-build --force-recreate caddy
