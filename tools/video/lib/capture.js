@@ -196,14 +196,16 @@ class Capture {
   scene(id) { this.rec.begin(id); }
 
   /** Sign in as a demo training account (e.g. "manager" → manager@demo.example.com), in English. */
-  async login(who, device = "desktop") {
+  async login(who, device = "desktop", opts = {}) {
     const ctx = await this.browser.newContext({ ...VIEWPORTS[device], locale: "en-US", timezoneId: "Asia/Riyadh", colorScheme: "light" });
     const page = await ctx.newPage();
     await page.goto(BASE + "/login");
-    await page.locator('input[type="email"]').fill(who + DEMO_DOMAIN);
-    await page.locator('input[name="password"]').fill(this.password);
+    // opts.email / opts.password: an account outside the demo training accounts (e.g. PlantPulse support, let in from
+    // a data onboarding request with a one-time password made during the capture).
+    await page.locator('input[type="email"]').fill(opts.email || who + DEMO_DOMAIN);
+    await page.locator('input[name="password"]').fill(opts.password || this.password);
     await page.locator('button[type="submit"]').click();
-    await page.waitForURL(/\/$/);
+    await page.waitForURL(opts.landing || /\/$/);
     const csrf = (await ctx.cookies()).find((c) => c.name === "cmms_csrf")?.value ?? "";
     await page.request.post(BASE + "/api/v1/auth/locale", { data: { locale: this.lang }, headers: { "X-CSRF-Token": csrf } });
     // Film without the blinking text cursor and without the short "Saved" pop-ups (error messages stay visible).
