@@ -155,13 +155,17 @@ def create_app() -> FastAPI:
     def meta() -> dict:
         """Public facts the sign-in page needs before anyone is logged in."""
         s = get_settings()
-        demo = bool(s.product_domain) and not s.instance_label.strip()  # the real system only, not the demo / test copies
+        label = s.instance_label.strip().upper()
+        live = bool(s.product_domain) and not label  # the real system and the customers, not the demo / test copies
         return {
             "instance_label": s.instance_label,
             "password_reset": s.password_reset_enabled,
-            "try_demo_url": f"https://{s.product_domain}/#try" if demo else None,
-            # The Google Play app opens this real system only, so the demo, test and customer copies do not offer it.
-            "android_app_url": ANDROID_APP_URL if demo else None,
+            "try_demo_url": f"https://{s.product_domain}/#try" if live and not s.customer_instance else None,
+            # The Google Play app serves every company: it starts at the website's /app page, where the user types the
+            # company code once. Its sign-in page links back there ("Change the company code"), also on the demo.
+            "android_app_url": ANDROID_APP_URL if live and (s.app_live or not s.customer_instance) else None,
+            "company_switch_url": f"https://{s.product_domain}/app?change=1"
+            if s.product_domain and (not label or label.startswith("DEMO")) else None,
         }
 
     @app.api_route(f"{API}/health/ready", methods=["GET", "HEAD"], tags=["health"])

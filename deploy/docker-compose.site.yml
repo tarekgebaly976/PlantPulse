@@ -23,9 +23,15 @@ services:
       # Set by scripts/demo.sh: the "Try the demo" form e-mails these to the visitor.
       DEMO_URL: ${DEMO_URL:-}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      # Company codes for the Google Play app's /app page: customers are found by their address file in /customers.
+      PRODUCT_DOMAIN: ${PRODUCT_DOMAIN:-}
+      APP_CODES: ${APP_CODES:-}   # extra codes, e.g. a company on its own address: code=host,code=host (site.sh app-code)
+      CUSTOMERS_DIR: /customers
+      APP_LIVE: ${APP_LIVE:-}   # on once that app version is on Google Play: welcome e-mails then give the company code
       PYTHONDONTWRITEBYTECODE: "1"
     volumes:
       - ../site:/app:ro
+      - ./caddy.d:/customers:ro   # only the names of the customer address files are used (c-<name>.caddy)
       - data:/data   # demo-requests.jsonl: every request, also when e-mail is not configured or fails
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/healthz',timeout=3)"]

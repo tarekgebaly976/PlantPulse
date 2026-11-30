@@ -132,12 +132,24 @@ def test_meta_is_public_and_carries_the_instance_label(world, monkeypatch):
     from app.core.config import get_settings
 
     anon = make_client()
-    assert anon.get("/api/v1/meta").json() == {"instance_label": "", "password_reset": False, "try_demo_url": None, "android_app_url": None}  # no mail in tests
+    none = {"try_demo_url": None, "android_app_url": None, "company_switch_url": None}
+    assert anon.get("/api/v1/meta").json() == {"instance_label": "", "password_reset": False, **none}  # no mail in tests
     monkeypatch.setattr(get_settings(), "product_domain", "plantpulse-cmms.com")
-    assert anon.get("/api/v1/meta").json()["try_demo_url"] == "https://plantpulse-cmms.com/#try"  # sign-in page: "Try the demo"
-    assert anon.get("/api/v1/meta").json()["android_app_url"].endswith("id=io.plantpulse.app")  # and the Google Play app
-    monkeypatch.setattr(get_settings(), "instance_label", "TEST")  # never on the demo or test copies
-    assert anon.get("/api/v1/meta").json() == {"instance_label": "TEST", "password_reset": False, "try_demo_url": None, "android_app_url": None}
+    meta = anon.get("/api/v1/meta").json()
+    assert meta["try_demo_url"] == "https://plantpulse-cmms.com/#try"  # sign-in page: "Try the demo"
+    assert meta["android_app_url"].endswith("id=io.plantpulse.app")  # and the Google Play app
+    assert meta["company_switch_url"] == "https://plantpulse-cmms.com/app?change=1"  # in the app: change the company code
+    monkeypatch.setattr(get_settings(), "customer_instance", True)  # a customer: never the demo; the app once it serves all
+    meta = anon.get("/api/v1/meta").json()
+    assert meta["try_demo_url"] is None and meta["android_app_url"] is None and meta["company_switch_url"]
+    monkeypatch.setattr(get_settings(), "app_live", True)
+    assert anon.get("/api/v1/meta").json()["android_app_url"]
+    monkeypatch.setattr(get_settings(), "customer_instance", False)
+    monkeypatch.setattr(get_settings(), "instance_label", "DEMO")  # the demo: only the way back to the company code
+    assert anon.get("/api/v1/meta").json() == {"instance_label": "DEMO", "password_reset": False, **none,
+                                               "company_switch_url": "https://plantpulse-cmms.com/app?change=1"}
+    monkeypatch.setattr(get_settings(), "instance_label", "TEST")  # nothing on the test copy
+    assert anon.get("/api/v1/meta").json() == {"instance_label": "TEST", "password_reset": False, **none}
 
 
 def test_shared_demo_accounts_are_not_locked_but_guessing_is_capped(world):

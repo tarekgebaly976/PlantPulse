@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#17324D">
+<title>PlantPulse – Company code</title>
+<link rel="manifest" href="/app.webmanifest">
+<link rel="icon" href="/img/app/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/app/icon-192.png">
+<style>
+:root{--navy:#17324D;--amber:#F5A623;--muted:#5b6b7b;--line:#dfe5ec;--err:#c0392b}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(160deg,#17324D 0%,#10263b 100%);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic","Noto Sans Bengali",Tahoma,sans-serif;color:#14212e;padding:20px}
+.card{background:#fff;border-radius:16px;max-width:440px;width:100%;padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;color:var(--navy);margin-bottom:20px}
+.brand svg{width:36px;height:36px;flex:none}
+h1{font-size:1.3rem;color:var(--navy);margin:0 0 6px;line-height:1.35}
+p{margin:0 0 14px;color:var(--muted);line-height:1.6;font-size:.95rem}
+label{display:block;font-weight:600;margin-bottom:6px}
+input{width:100%;font:inherit;font-size:1.15rem;padding:12px 14px;border:1px solid var(--line);border-radius:10px;direction:ltr;text-align:left;text-transform:lowercase}
+input:focus{outline:3px solid var(--amber);outline-offset:1px;border-color:var(--navy)}
+button{width:100%;margin-top:14px;font:inherit;font-weight:700;font-size:1.05rem;background:var(--amber);color:#1b1300;border:0;border-radius:10px;padding:13px;cursor:pointer}
+button[disabled]{opacity:.6;cursor:wait}
+.err{color:var(--err);font-weight:600;margin:10px 0 0;min-height:1.4em;font-size:.95rem}
+.hint{font-size:.85rem;margin-top:16px}
+.langs{display:flex;gap:6px;justify-content:center;margin-top:18px}
+.langs a{color:var(--navy);text-decoration:none;font-size:.85rem;padding:4px 10px;border:1px solid var(--line);border-radius:8px}
+.langs a[aria-current]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.links{text-align:center;font-size:.8rem;margin-top:12px}
+.links a{color:var(--muted)}
+#wait{text-align:center;color:#fff;font-weight:600}
+</style>
+</head>
+<body>
+<p id="wait" hidden>PlantPulse …</p>
+<main class="card" id="card" hidden>
+  <div class="brand"><svg width="36" height="36" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#17324D"/><g id="mark"><circle cx="256" cy="256" r="134" fill="#FFFFFF"/><rect x="232.0" y="86" width="48" height="50" rx="9" fill="#FFFFFF" transform="rotate(0.0 256 256)"/><rect x="232.0" y="86" width="48" height="50" rx="9" fill="#FFFFFF" transform="rotate(45.0 256 256)"/><rect x="232.0" y="86" width="48" height="50" rx="9" fill="#FFFFFF" transform="rotate(90.0 256 256)"/><rect x="232.0" y="86" width="48" height="50" rx="9" fill="#FFFFFF" transform="rotate(135.0 256 256)"/><rect x="232.0" y="86" width="48" height="50" rx="9" fill="#FFFFFF" transform="rotate(180.0 256 256)"/><rect x="232.0" y="86" width="48" height="50" rx="9" fill="#FFFFFF" transform="rotate(225.0 256 256)"/><rect x="232.0" y="86" width="48" height="50" rx="9" fill="#FFFFFF" transform="rotate(270.0 256 256)"/><rect x="232.0" y="86" width="48" height="50" rx="9" fill="#FFFFFF" transform="rotate(315.0 256 256)"/><circle cx="256" cy="256" r="92" fill="#17324D"/><path d="M66 256 H178 L208 186 L246 330 L278 214 L300 256 H446" fill="none" stroke="#F5A623" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g></svg>PlantPulse</div>
+  <h1 data-t="title"></h1>
+  <p data-t="intro"></p>
+  <form id="f" novalidate>
+    <label for="code" data-t="label"></label>
+    <input id="code" name="code" autocomplete="organization" autocapitalize="none" spellcheck="false" maxlength="30" required placeholder="e.g. acme">
+    <p class="err" id="err" role="alert"></p>
+    <button id="go" type="submit" data-t="go"></button>
+  </form>
+  <p class="hint" data-t="hint"></p>
+  <nav class="langs" aria-label="Language">
+    <a href="#" data-lang="en">English</a><a href="#" data-lang="ar">العربية</a><a href="#" data-lang="bn">বাংলা</a>
+  </nav>
+  <p class="links"><a href="/privacy" data-t="privacy"></a> · <a href="/" data-t="site"></a></p>
+</main>
+<script>
+(function () {
+  var T = {
+    en: { title: "Your company code", intro: "Enter it once. Next time the app opens your company's PlantPulse straight away.",
+          label: "Company code", go: "Continue", hint: "Your maintenance manager or PlantPulse administrator gives you the code. Just looking? Use the code demo.",
+          bad: "Use the code exactly as given: small English letters, numbers and -.", unknown: "This company code was not found. Check it with your administrator.",
+          busy: "Too many tries from this network. Wait a few minutes and try again.", offline: "No connection. Connect to the internet and try again.",
+          privacy: "Privacy policy", site: "About PlantPulse" },
+    ar: { title: "كود شركتك", intro: "اكتبه مرة واحدة فقط، وبعدها يفتح التطبيق نظام PlantPulse الخاص بشركتك مباشرة.",
+          label: "كود الشركة", go: "متابعة", hint: "يعطيك الكود مدير الصيانة أو مسؤول PlantPulse في شركتك. تريد التجربة فقط؟ اكتب الكود demo.",
+          bad: "اكتب الكود كما أُعطي لك: حروف إنجليزية صغيرة وأرقام و -.", unknown: "لم نجد هذا الكود. تأكد منه مع مسؤول النظام في شركتك.",
+          busy: "محاولات كثيرة من هذه الشبكة. انتظر بضع دقائق ثم حاول مرة أخرى.", offline: "لا يوجد اتصال. اتصل بالإنترنت ثم حاول مرة أخرى.",
+          privacy: "سياسة الخصوصية", site: "عن PlantPulse" },
+    bn: { title: "আপনার কোম্পানির কোড", intro: "একবারই লিখুন। এরপর অ্যাপটি সরাসরি আপনার কোম্পানির PlantPulse খুলবে।",
+          label: "কোম্পানির কোড", go: "এগিয়ে যান", hint: "কোডটি আপনার মেইনটেন্যান্স ম্যানেজার বা PlantPulse অ্যাডমিনিস্ট্রেটর দেবেন। শুধু দেখতে চান? কোড demo লিখুন।",
+          bad: "কোডটি ঠিক যেভাবে দেওয়া হয়েছে সেভাবে লিখুন: ছোট ইংরেজি অক্ষর, সংখ্যা ও -।", unknown: "এই কোম্পানির কোড পাওয়া যায়নি। আপনার অ্যাডমিনিস্ট্রেটরের সাথে মিলিয়ে নিন।",
+          busy: "এই নেটওয়ার্ক থেকে অনেকবার চেষ্টা করা হয়েছে। কয়েক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।", offline: "ইন্টারনেট সংযোগ নেই। সংযোগ করে আবার চেষ্টা করুন।",
+          privacy: "গোপনীয়তা নীতি", site: "PlantPulse সম্পর্কে" }
+  };
+  var KEY = "plantpulse.company", LANG_KEY = "plantpulse.lang";
+  var q = new URLSearchParams(location.search);
+  function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  if (q.has("change")) store(KEY, null);
+  var saved = null;
+  try { saved = JSON.parse(load(KEY) || "null"); } catch (e) {}
+  if (saved && /^https:\/\/[a-z0-9.-]+\/$/.test(saved.url || "")) {
+    document.getElementById("wait").hidden = false;
+    location.replace(saved.url);  // straight to the company's own PlantPulse, also offline (its pages are cached there)
+    return;
+  }
+
+  var lang = q.get("lang") || load(LANG_KEY) || (navigator.language || "en").slice(0, 2);
+  if (!T[lang]) lang = "en";
+  var input = document.getElementById("code"), err = document.getElementById("err"), go = document.getElementById("go");
+  function apply(l) {
+    lang = l; store(LANG_KEY, l);
+    document.documentElement.lang = l; document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
+    document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = T[l][el.getAttribute("data-t")]; });
+    document.querySelectorAll("[data-lang]").forEach(function (a) {
+      if (a.getAttribute("data-lang") === l) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    });
+    err.textContent = "";
+  }
+  document.querySelectorAll("[data-lang]").forEach(function (a) {
+    a.addEventListener("click", function (e) { e.preventDefault(); apply(a.getAttribute("data-lang")); });
+  });
+  apply(lang);
+  if (q.get("code")) input.value = q.get("code");
+  document.getElementById("card").hidden = false;
+
+  document.getElementById("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var code = input.value.trim().toLowerCase();
+    if (!/^[a-z][a-z0-9-]{0,28}[a-z0-9]$/.test(code)) { err.textContent = T[lang].bad; input.focus(); return; }
+    go.disabled = true; err.textContent = "";
+    fetch("/api/company?code=" + encodeURIComponent(code), { cache: "no-store" }).then(function (r) {
+      if (r.status === 404) throw new Error("unknown");
+      if (r.status === 429) throw new Error("busy");
+      if (!r.ok) throw new Error("offline");
+      return r.json();
+    }).then(function (d) {
+      store(KEY, JSON.stringify({ code: code, url: d.url }));
+      location.replace(d.url);
+    }).catch(function (x) {
+      err.textContent = T[lang][x && T[lang][x.message] ? x.message : "offline"];
+      go.disabled = false;
+    });
+  });
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/app-sw.js", { scope: "/app" }).catch(function () {});
+})();
+</script>
+</body>
+</html>

@@ -18,13 +18,16 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [demoUrl, setDemoUrl] = useState<string | null>(null);
   const [androidUrl, setAndroidUrl] = useState<string | null>(null);
+  const [switchUrl, setSwitchUrl] = useState<string | null>(null);
   useEffect(() => { if (me) router.replace("/"); }, [me, router]);
   useEffect(() => {
-    fetch("/api/v1/meta").then((r) => (r.ok ? r.json() : null)).then((m: { try_demo_url?: string | null; android_app_url?: string | null } | null) => {
+    fetch("/api/v1/meta").then((r) => (r.ok ? r.json() : null)).then((m: { try_demo_url?: string | null; android_app_url?: string | null; company_switch_url?: string | null } | null) => {
       setDemoUrl(m?.try_demo_url ?? null);
       // Only in an Android browser: not inside the installed app (Google Play or home-screen), not on iPhone or a computer.
       const installed = window.matchMedia("(display-mode: standalone)").matches || document.referrer.startsWith("android-app://");
       setAndroidUrl(/Android/i.test(navigator.userAgent) && !installed ? (m?.android_app_url ?? null) : null);
+      // Inside the app only: back to the website's company-code page (the app serves every company).
+      setSwitchUrl(installed ? (m?.company_switch_url ?? null) : null);
     }).catch(() => undefined);
   }, []);
 
@@ -70,6 +73,9 @@ export default function LoginPage() {
             )}
             {androidUrl && (
               <Button component="a" href={androidUrl} target="_blank" rel="noopener" variant="default" fullWidth data-testid="android-app">{t("auth.getAndroidApp")}</Button>
+            )}
+            {switchUrl && (
+              <Anchor href={switchUrl} size="sm" ta="center" data-testid="change-company">{t("auth.changeCompany")}</Anchor>
             )}
             <Text size="xs" c="dimmed">{t("auth.sessionNote")}</Text>
             <Text size="xs" ta="center"><a href="/privacy" style={{ color: "inherit" }}>Privacy policy / سياسة الخصوصية</a></Text>

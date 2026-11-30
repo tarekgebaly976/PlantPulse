@@ -21,7 +21,7 @@ log() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 REAL=(docker compose -f deploy/docker-compose.yml --env-file deploy/.env)
 DENV=deploy/.env.demo
 SENV=deploy/.env.site
-DEMO=(docker compose -p plantpulse-demo -f deploy/docker-compose.demo.yml --env-file "$DENV")
+DEMO=(env "PRODUCT_DOMAIN=$(grep -s '^PRODUCT_DOMAIN=' deploy/.env | tail -n1 | cut -d= -f2-)" docker compose -p plantpulse-demo -f deploy/docker-compose.demo.yml --env-file "$DENV")
 CRONFILE=/etc/cron.d/plantpulse-demo
 DEMO_DOMAIN_ACCOUNTS="manager@demo.example.com planner@demo.example.com tech1@demo.example.com prod.sup@demo.example.com prod.mgr@demo.example.com"
 

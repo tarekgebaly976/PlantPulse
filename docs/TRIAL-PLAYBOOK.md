@@ -56,6 +56,8 @@ ssh ubuntu@84.8.106.22 sudo bash /opt/cmms/scripts/customer.sh welcome NAME
 يصله من `noreply@plantpulse-cmms.com`: الرابط، كلمة السر، وخطوات البداية (تغيير كلمة السر، إضافة المستخدمين،
 استيراد الأصول من Excel). إذا لم يصله: Junk / Quarantine عندهم، أو أرسل له البيانات بنفسك.
 
+**تطبيق Google Play (من الإصدار 3):** يكتب كل مستخدم في التطبيق **كود الشركة** = NAME، مرة واحدة.
+
 ## 4. خلال التجربة
 
 - يصلك تذكير على `plantpulse.cmms@gmail.com` قبل الانتهاء بـ 7 أيام، وبيوم، ويوم الانتهاء – وفيه الأوامر جاهزة.
@@ -143,6 +145,8 @@ ssh ubuntu@84.8.106.22 sudo bash /opt/cmms/scripts/customer.sh welcome NAME
 ```
 Sent from `noreply@plantpulse-cmms.com` with the address, password and first steps. Not arrived? Their Junk /
 Quarantine, or send the details yourself.
+
+**Google Play app (from version 3):** every user types the **company code** = NAME in the app, once.
 
 ## 4. During the trial
 You get reminders at `plantpulse.cmms@gmail.com` 7 days and 1 day before the end and on the day, with the commands.

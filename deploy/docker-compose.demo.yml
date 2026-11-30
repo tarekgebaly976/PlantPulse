@@ -11,6 +11,8 @@ x-demo-env: &demo-env
   CMMS_DATABASE_URL: postgresql+psycopg://cmms_app:${DEMO_APP_DB_PASSWORD}@demo-db:5432/cmms
   CMMS_MIGRATION_DATABASE_URL: postgresql+psycopg://cmms_owner:${DEMO_OWNER_DB_PASSWORD}@demo-db:5432/cmms
   CMMS_COOKIE_SECURE: "true"
+  # Inside the Google Play app (code "demo"): the sign-in page links back to the company-code page (scripts/demo.sh).
+  CMMS_PRODUCT_DOMAIN: ${PRODUCT_DOMAIN:-}
   CMMS_STORAGE_BACKEND: local
   CMMS_STORAGE_LOCAL_PATH: /app/var/storage
   # No mail server: nothing is ever e-mailed from the demo.

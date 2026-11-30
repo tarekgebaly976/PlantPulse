@@ -13,6 +13,12 @@
 #   sudo bash scripts/site.sh gmail sender@gmail.com [receiver@example.com]
 #                                         the same for a Gmail sender with one question only (the App password;
 #                                         or give it on stdin), then sends a test e-mail; handy from a phone
+#   sudo bash scripts/site.sh app-code <code> <host>   company code for the Google Play app (https://<domain>/app) that
+#                                         opens an address not made by customer.sh, e.g. app-code acme app.example.com
+#                                         (customers of customer.sh and "demo" need nothing); app-code <code> --remove;
+#                                         app-codes lists them
+#   sudo bash scripts/site.sh app-live on   once the Google Play app with company codes is published: customers'
+#                                         welcome e-mails then tell them the app and their company code (off: not)
 #   sudo bash scripts/site.sh stop | status | logs
 #
 # Optional: PRODUCT_DOMAIN=other-domain.com sudo bash scripts/site.sh start   (first start only; stored in deploy/.env)
@@ -42,6 +48,8 @@ ensure_domain() {
     echo "Website address saved in deploy/.env: PRODUCT_DOMAIN=$cur"
   fi
   DOMAIN="$cur"
+  # The website needs it too, for the company codes of the Google Play app (/app).
+  if [[ -f "$SENV" && "$(getenv PRODUCT_DOMAIN "$SENV")" != "$cur" ]]; then setenv PRODUCT_DOMAIN "$cur" "$SENV"; fi
 }
 
 ask_smtp() {
@@ -138,6 +146,7 @@ start() {
     echo "  cd /opt/cmms && sudo git pull && sudo bash deploy/install-server.sh"; exit 1; }
   ensure_domain
   ensure_env
+  ensure_domain  # again: a new deploy/.env.site gets PRODUCT_DOMAIN too
   log "Starting the website"
   "${SITE[@]}" up -d
   wait_site
@@ -169,12 +178,38 @@ PY
 case "${1:-start}" in
   start) start ;;
   update)
-    ensure_domain; ensure_env
+    ensure_env; ensure_domain
     log "Updating the website (page and form)"
     "${SITE[@]}" up -d --force-recreate
     wait_site; update_caddy
     echo "Website: https://$DOMAIN" ;;
   requests) requests "${2:-20}" ;;
+  app-code)
+    code="${2:-}"; host="${3:-}"
+    [[ "$code" =~ ^[a-z][a-z0-9-]{0,28}[a-z0-9]$ ]] || { echo "Usage: sudo bash scripts/site.sh app-code <code> <host> | <code> --remove"; exit 2; }
+    [[ "$code" != demo ]] || { echo "'demo' always opens the public demo."; exit 2; }
+    ensure_domain; ensure_env
+    codes="$(getenv APP_CODES "$SENV" | tr ',' '\n' | grep -v "^$code=" | grep -v '^$' | paste -sd, - || true)"
+    if [[ "$host" != --remove ]]; then
+      host="${host#https://}"; host="${host%%/*}"; host="$(echo "$host" | tr 'A-Z' 'a-z')"
+      [[ "$host" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ ]] || { echo "'$3' is not an address like app.example.com"; exit 2; }
+      [[ -f "deploy/caddy.d/c-$code.caddy" ]] && { echo "'$code' is already a customer (https://$code.$DOMAIN); choose another code."; exit 2; }
+      codes="${codes:+$codes,}$code=$host"
+    fi
+    setenv APP_CODES "$codes" "$SENV"
+    "${SITE[@]}" up -d --force-recreate; wait_site
+    [[ "$host" == --remove ]] && echo "Code '$code' removed." || echo "Code '$code' now opens https://$host in the app." ;;
+  app-live)
+    case "${2:-}" in on) v=1 ;; off) v= ;; *) echo "Usage: sudo bash scripts/site.sh app-live on|off"; exit 2 ;; esac
+    ensure_env; ensure_domain; setenv APP_LIVE "$v" "$SENV"
+    "${SITE[@]}" up -d --force-recreate; wait_site
+    echo "Welcome e-mails $([[ -n $v ]] && echo now give || echo do not give) the Google Play app and the company code." ;;
+  app-codes)
+    ensure_domain
+    echo "Company codes in the Google Play app (https://$DOMAIN/app):"
+    echo "  demo -> the public demo"
+    for f in deploy/caddy.d/c-*.caddy; do [[ -f "$f" ]] || continue; n="${f##*/c-}"; n="${n%.caddy}"; echo "  $n -> https://$n.$DOMAIN (customer)"; done
+    getenv APP_CODES "$SENV" | tr ',' '\n' | grep -v '^$' | sed 's/=/ -> https:\/\//; s/^/  /' || true ;;
   test-mail)
     "${SITE[@]}" exec -T site python /app/server.py test-mail \
       && echo "Test e-mail sent to $(getenv CONTACT_TO "$SENV")." \
@@ -249,5 +284,5 @@ case "${1:-start}" in
   stop) "${SITE[@]}" stop; echo "Website stopped (https://$(getenv PRODUCT_DOMAIN deploy/.env) answers 502). Requests are kept." ;;
   status) "${SITE[@]}" ps; echo "Address: https://$(getenv PRODUCT_DOMAIN deploy/.env)" ;;
   logs) "${SITE[@]}" logs --tail 100 site ;;
-  *) echo "Usage: sudo bash scripts/site.sh start|update|requests [n]|test-mail|contact <address>|mail|gmail|resend|stop|status|logs"; exit 2 ;;
+  *) echo "Usage: sudo bash scripts/site.sh start|update|requests [n]|test-mail|contact <address>|mail|gmail|resend|app-code|app-codes|app-live|stop|status|logs"; exit 2 ;;
 esac

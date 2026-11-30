@@ -1,9 +1,49 @@
 # PlantPulse – Google Play listing kit
 
 > **Status 2026-11-25: published.** “PlantPulse CMMS – Maintenance” (`io.plantpulse.app`), production release
-> version 2 is live: https://play.google.com/store/apps/details?id=io.plantpulse.app. The app opens the real system (app.plantpulse-cmms.com) only; the demo,
-> test copy and customer copies are used in the browser. The website and the real system's sign-in page (Android
+> version 2 is live: https://play.google.com/store/apps/details?id=io.plantpulse.app. Version 2 opens the real system (app.plantpulse-cmms.com) only; the demo,
+> test copy and customer copies are used in the browser. **Version 3 (next, section 0) serves every company with a
+> company code.** The website and the real system's sign-in page (Android
 > browsers only) link to the store. The sections below are kept as the record of what was submitted.
+
+## 0. Version 3: one app for every company (prepared 2026-11-30)
+
+The app starts at **https://plantpulse-cmms.com/app** (website, `site/public/app.html`) instead of the real system. The
+first time, the user types the company code; the page asks `GET /api/company?code=…` and remembers the answer on the
+phone, then opens `https://<code>.plantpulse-cmms.com` (a customer of `scripts/customer.sh`), `demo` (the public demo)
+or an extra code from `scripts/site.sh app-code` (e.g. the real system at app.plantpulse-cmms.com). Next time it opens
+the company straight away, also offline (each system caches its own pages). Inside the app the sign-in page shows
+"Another company? Change the company code" (`/app?change=1`). No list of companies is shown anywhere.
+
+Server side, before the new version is uploaded (Cloud Shell):
+1. `sudo git -C /opt/cmms pull`, then `sudo bash /opt/cmms/scripts/site.sh update` (website + Caddy: `/app`, `/privacy`,
+   `/delete-account`, and `/.well-known/assetlinks.json` on the website, the demo and every customer).
+2. A code for the real system: `sudo bash /opt/cmms/scripts/site.sh app-code <code> app.plantpulse-cmms.com`;
+   check all codes: `sudo bash /opt/cmms/scripts/site.sh app-codes`.
+3. The demo and customers get "Change the company code" with their next update (`demo.sh launch-update`,
+   `customer.sh launch-update-all`); the real system with its next release.
+
+Building version 3 (on the PC that holds the signing key of versions 1–2; never in a chat):
+| Setting | Value |
+|---|---|
+| Package ID | `io.plantpulse.app` (unchanged) |
+| Host / start URL | `plantpulse-cmms.com` / `/app` (manifest: https://plantpulse-cmms.com/app.webmanifest) |
+| Version code / name | `3` / `1.1.0` (higher than the live version) |
+| Signing key | the existing upload key (same keystore, alias and passwords as version 2) |
+| Additional trusted origins (full screen there too) | `app.plantpulse-cmms.com`, `demo.plantpulse-cmms.com`, and each customer, e.g. `opi.plantpulse-cmms.com`, `qena.plantpulse-cmms.com` |
+
+A customer added after the build works in the app as well, with a thin address bar on top until the next app version
+lists it. The same `deploy/well-known/assetlinks.json` (upload key + Google Play app signing key) is served on every one
+of these addresses, so it does not change.
+
+Play Console for version 3: **Privacy policy URL** → `https://plantpulse-cmms.com/privacy`; **Data safety → delete
+account URL** → `https://plantpulse-cmms.com/delete-account`; full description: replace "sign in with the account your
+maintenance administrator gives you" by the text in section 1. Release notes: "One app for every company: enter your
+company code once."
+After it is live: `sudo bash /opt/cmms/scripts/site.sh app-live on` (welcome e-mails then give the app and the code),
+then `sudo bash /opt/cmms/scripts/customer.sh launch-update-all` (customers' sign-in pages then offer the app).
+
+---
 
 Everything Play Console asks for, ready to paste. Images are in this folder; all screenshots use the
 DEMO sample organisation (no company data).
@@ -22,7 +62,7 @@ DEMO sample organisation (no company data).
 **Category**: Business (alternative: Productivity) · **Tags**: Business, Productivity
 **Contact e-mail**: a support address you are happy to show publicly (not a personal one if you can avoid it)
 **Website** (optional): `https://plantpulse-cmms.com` (first submitted as `https://84-8-106-22.sslip.io`, which still works)
-**Privacy policy URL**: `https://app.plantpulse-cmms.com/privacy`
+**Privacy policy URL**: `https://app.plantpulse-cmms.com/privacy` (from version 3: `https://plantpulse-cmms.com/privacy`)
 
 ### English (en-US) – default (updated 2026-11-25)
 
@@ -36,6 +76,7 @@ Work orders, PM, offline jobs and weekly schedules for plant maintenance teams
 PlantPulse is a maintenance management system (CMMS) for industrial plants. Work orders, preventive maintenance, lubrication, condition monitoring, spare parts and the weekly maintenance schedule in one app, on the shop floor and in the office.
 
 PlantPulse is for organisations that run it: sign in with the account your maintenance administrator gives you.
+(From version 3: "PlantPulse is for companies that run it: enter your company code once, then sign in with the account your maintenance administrator gives you. Just looking? Use the code demo.")
 
 WORK ORDERS
 • Raise a work request in seconds, with standard symptoms and a photo

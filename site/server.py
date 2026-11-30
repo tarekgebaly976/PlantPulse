@@ -7,6 +7,12 @@ lost when mail fails. Behind Caddy, which sets X-Forwarded-For.
 Environment: CONTACT_TO, SITE_SMTP_HOST, SITE_SMTP_PORT (587), SITE_SMTP_USER, SITE_SMTP_PASSWORD, SITE_SMTP_FROM,
 SITE_DATA_DIR (/data), SITE_PORT (8080), and from scripts/demo.sh DEMO_URL, DEMO_PASSWORD: POST /api/demo-access
 e-mails the visitor the demo sign-in details at once and tells CONTACT_TO who took the demo.
+
+Company codes (the Google Play app opens /app, where a user types the company code once):
+GET /api/company?code=<code> answers {"url": "https://<code>.<PRODUCT_DOMAIN>/"} for a customer of scripts/customer.sh
+(its address file deploy/caddy.d/c-<code>.caddy, mounted read-only at $CUSTOMERS_DIR), "demo" for the public demo
+(DEMO_URL) and extra codes from APP_CODES ("code=host,code=host", scripts/site.sh app-code), else 404. No list of
+customers is ever shown; lookups are rate limited per IP.
 """
 
 from __future__ import annotations
@@ -20,6 +26,7 @@ import ssl
 import sys
 import threading
 import time
+import urllib.parse
 from datetime import datetime, timezone
 from email.message import EmailMessage
 from email.utils import formataddr, make_msgid
@@ -31,6 +38,10 @@ DATA_DIR = Path(os.environ.get("SITE_DATA_DIR", "/data"))
 PORT = int(os.environ.get("SITE_PORT", "8080"))
 MAX_BODY = 16 * 1024
 RATE_LIMIT = 5  # submissions per IP per hour
+LOOKUP_LIMIT = 120  # company-code lookups per IP per hour (a whole plant may set up its phones from one Wi-Fi)
+CODE_RE = re.compile(r"^[a-z][a-z0-9-]{0,28}[a-z0-9]$")
+HOST_RE = re.compile(r"^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$")
+CUSTOMERS_DIR = Path(os.environ.get("CUSTOMERS_DIR", "/customers"))
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 FIELDS = {  # name: (max length, required)
     "name": (120, True),
@@ -44,8 +55,10 @@ FIELDS = {  # name: (max length, required)
 }
 mimetypes.add_type("image/webp", ".webp")
 mimetypes.add_type("image/svg+xml", ".svg")
+mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 _hits: dict[str, list[float]] = {}
+_lookups: dict[str, list[float]] = {}
 _lock = threading.Lock()
 
 
@@ -53,19 +66,38 @@ def log(msg: str) -> None:
     print(f"{datetime.now(timezone.utc).isoformat(timespec='seconds')} {msg}", file=sys.stderr, flush=True)
 
 
-def rate_limited(ip: str) -> bool:
+def rate_limited(ip: str, hits: dict[str, list[float]] | None = None, limit: int = RATE_LIMIT) -> bool:
+    hits = _hits if hits is None else hits
     now = time.time()
     with _lock:
-        recent = [t for t in _hits.get(ip, []) if now - t < 3600]
-        if len(recent) >= RATE_LIMIT:
-            _hits[ip] = recent
+        recent = [t for t in hits.get(ip, []) if now - t < 3600]
+        if len(recent) >= limit:
+            hits[ip] = recent
             return True
         recent.append(now)
-        _hits[ip] = recent
-        if len(_hits) > 10000:  # keep memory bounded
-            for k in list(_hits)[:5000]:
-                _hits.pop(k, None)
+        hits[ip] = recent
+        if len(hits) > 10000:  # keep memory bounded
+            for k in list(hits)[:5000]:
+                hits.pop(k, None)
         return False
+
+
+def company_url(code: str) -> str | None:
+    """The address of the PlantPulse system for a company code, or None (see the module docstring)."""
+    code = (code or "").strip().lower()
+    if not CODE_RE.match(code):
+        return None
+    for pair in os.environ.get("APP_CODES", "").split(","):
+        k, _, host = pair.strip().partition("=")
+        if k.strip().lower() == code and HOST_RE.match(host.strip().lower()):
+            return f"https://{host.strip().lower()}/"
+    demo = os.environ.get("DEMO_URL", "").strip()
+    if code == "demo" and demo.startswith("https://"):
+        return demo.rstrip("/") + "/"
+    domain = os.environ.get("PRODUCT_DOMAIN", "").strip().lower()
+    if domain and HOST_RE.match(domain) and (CUSTOMERS_DIR / f"c-{code}.caddy").is_file():
+        return f"https://{code}.{domain}/"
+    return None
 
 
 def clean(data: dict) -> dict | None:
@@ -289,13 +321,21 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0].split("#", 1)[0]
         if path == "/healthz":
             return self.send(200, b"ok", "text/plain", head=head)
+        if path == "/api/company":
+            if rate_limited(self.client_ip(), _lookups, LOOKUP_LIMIT):
+                return self.json(429, {"error": "too many requests"})
+            query = urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
+            url = company_url((query.get("code") or [""])[0][:40])
+            return self.json(200, {"url": url}) if url else self.json(404, {"error": "unknown company code"})
         if path in ("", "/"):
             path = "/index.html"
+        elif "." not in path.rsplit("/", 1)[-1] and (ROOT / (path.lstrip("/") + ".html")).is_file():
+            path += ".html"  # /app, /privacy, /delete-account
         target = (ROOT / path.lstrip("/")).resolve()
         if ROOT not in target.parents or not target.is_file():
             return self.send(302, b"", "text/plain", {"Location": "/"}, head=head)
         ctype = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
-        if ctype.startswith("text/") or ctype in ("application/javascript", "image/svg+xml"):
+        if ctype.startswith("text/") or ctype in ("application/javascript", "image/svg+xml", "application/manifest+json"):
             ctype += "; charset=utf-8"
         cache = "no-cache" if target.suffix == ".html" else "public, max-age=86400"
         self.send(200, target.read_bytes(), ctype, {"Cache-Control": cache}, head=head)
@@ -355,6 +395,11 @@ class Handler(BaseHTTPRequestHandler):
         return self.json(200, {"ok": True})
 
 
+def app_live() -> bool:
+    """True once the Google Play app version with company codes is published (scripts/site.sh app-live on)."""
+    return os.environ.get("APP_LIVE", "").strip().lower() in ("1", "true", "on", "yes")
+
+
 def send_welcome(c: dict, preview: bool = False) -> None:
     """Welcome e-mail for a new customer's first administrator (scripts/customer.sh new / welcome). Raises on failure.
     c: name, email, company, url, password, lang ("ar" or "en")."""
@@ -375,6 +420,11 @@ def send_welcome(c: dict, preview: bool = False) -> None:
             "  3. أضف المستخدمين، أو استوردهم من قالب Excel.",
             "  4. استورد سجل الأصول وخطط الصيانة من قوالب Excel الموجودة في النظام.",
             "",
+            *([
+                "تطبيق Android لكم ولفريقكم: «PlantPulse CMMS – Maintenance» من Google Play.",
+                f"  عند فتحه أول مرة اكتبوا كود الشركة: {c['name']}",
+                "",
+            ] if app_live() else []),
             "هذا النظام خاص بشركتكم: قاعدة بيانات ومرفقات مستقلة، مع نسخ احتياطي كل ليلة.",
             "لأي سؤال أو مساعدة في إدخال البيانات، فقط رد على هذا الإيميل.",
             "",
@@ -397,6 +447,11 @@ def send_welcome(c: dict, preview: bool = False) -> None:
             "  3. Add your users, or import them from the Excel template.",
             "  4. Import your asset register and PM plans from the Excel templates in the system.",
             "",
+            *([
+                "Android app for you and your team: \"PlantPulse CMMS – Maintenance\" on Google Play.",
+                f"  The first time it opens, enter the company code: {c['name']}",
+                "",
+            ] if app_live() else []),
             "This system is yours alone: its own database and attachments, backed up every night.",
             "Any question, or help loading your data? Just reply to this e-mail.",
             "",

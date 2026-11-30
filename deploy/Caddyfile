@@ -2,6 +2,15 @@
 # For local runs CMMS_DOMAIN=localhost uses Caddy's internal CA (trust it or accept the warning).
 # The site is a snippet so a previous address can keep serving the same app while phones move to the new one
 # (scripts/set-domain.sh writes caddy.d/00-previous-address.caddy).
+(android_app_link) {
+	# Android app link (Google Play app io.plantpulse.app): deploy/well-known/assetlinks.json. Served on every address the
+	# app opens (website /app, real system, demo, customers) so each one shows full screen, without a browser bar.
+	handle /.well-known/assetlinks.json {
+		root * /srv
+		file_server
+	}
+}
+
 (cmms_app) {
 	encode zstd gzip
 	header {
@@ -17,11 +26,7 @@
 	handle /api/* {
 		reverse_proxy api:8000
 	}
-	# Android app link (Google Play app io.plantpulse.app, published 2026-11-25): deploy/well-known/assetlinks.json.
-	handle /.well-known/assetlinks.json {
-		root * /srv
-		file_server
-	}
+	import android_app_link
 	handle {
 		reverse_proxy web:3000
 	}
@@ -72,7 +77,10 @@ test.{$CMMS_DOMAIN:localhost} {
 	request_body {
 		max_size 64KB
 	}
-	reverse_proxy plantpulse-site:8080
+	import android_app_link
+	handle {
+		reverse_proxy plantpulse-site:8080
+	}
 	log {
 		output stdout
 		format json
@@ -97,6 +105,7 @@ demo.{$PRODUCT_DOMAIN:plantpulse.localhost} {
 	request_body {
 		max_size 30MB
 	}
+	import android_app_link
 	handle /api/* {
 		reverse_proxy plantpulse-demo-api:8000
 	}
@@ -118,6 +127,7 @@ demo.{$PRODUCT_DOMAIN:plantpulse.localhost} {
 	request_body {
 		max_size 30MB
 	}
+	import android_app_link
 	handle /api/* {
 		reverse_proxy plantpulse-c-{args[0]}-api:8000
 	}

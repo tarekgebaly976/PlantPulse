@@ -55,6 +55,10 @@ class Settings(BaseSettings):
     public_url: str = ""
     # Product website (e.g. plantpulse-cmms.com): the sign-in page links to its "Try the demo" form. Empty = no link.
     product_domain: str = ""
+    # A customer's own installation (scripts/customer.sh): its sign-in page offers the Google Play app but not the demo.
+    customer_instance: bool = False
+    # The Google Play app serves every company (version 3 is published; scripts/site.sh app-live on): customers too.
+    app_live: bool = False
     # Operations module (paper-mill production reports). Off by default: switched on per installation (the demo first).
     operations_module: bool = False
     # Data onboarding requests (plant's raw data files sent to PlantPulse) are announced to this address; empty = no e-mail.

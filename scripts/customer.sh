@@ -50,7 +50,7 @@ domain() {
   echo "$d"
 }
 cenv() { echo "$CDIR/$1.env"; }
-C() { docker compose -p "plantpulse-c-$1" -f deploy/docker-compose.customer.yml --env-file "$(cenv "$1")" "${@:2}"; }
+C() { PRODUCT_DOMAIN="$(getenv PRODUCT_DOMAIN deploy/.env)" APP_LIVE="$(getenv APP_LIVE deploy/.env.site)" docker compose -p "plantpulse-c-$1" -f deploy/docker-compose.customer.yml --env-file "$(cenv "$1")" "${@:2}"; }
 exists() { [[ -f "$(cenv "$1")" ]]; }
 need() { exists "$1" || { echo "No customer called '$1'. See: sudo bash scripts/customer.sh list"; exit 1; }; }
 
