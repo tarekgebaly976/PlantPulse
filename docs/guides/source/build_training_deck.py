@@ -118,8 +118,8 @@ T = {}
 # =====================================================================================================================
 T["en"] = dict(
     cover=("Training course · every role", "The whole system step by step – from a reported problem to KPIs and root cause analysis – "
-           "with the November 2026 improvements: work orders without internet, KPI targets, Nelson control charts, one colour code, RCA",
-           "Maintenance management for industrial plants · edition of 15 November 2026 · use with the work instructions and the training workbook",
+           "with the November 2026 improvements: work orders without internet, weekly maintenance schedule, skill matrix, data onboarding, KPI targets, Nelson charts, RCA",
+           "Maintenance management for industrial plants · edition of 30 November 2026 · use with the work instructions and the training workbook",
            "Full training course for PlantPulse. Run session A for everyone, then the role sessions. Each session ends with its exercises "
            "from the training workbook (the trainee shows the result) and the quiz. Use the DEMO plant or the test copy, never the real data."),
     plan=("Course plan", "Six sessions, one per role",
@@ -128,17 +128,18 @@ T["en"] = dict(
           [["Session", "Who", "Time", "Contents", "Exercises"],
            ["A. Everyone", "All users, production", "45 min", "Sign in, app on the phone, menu, search, dashboard colours, customise; report a problem, field round, scan QR (1, 2.1–2.3)", "1–4"],
            ["B. Technicians", "Technicians, lubricators", "90 min", "Carry out a work order, LOTO and permit, spare parts, work orders without internet and conflicts, lubrication, readings (2.6–2.8, 2.10–2.11, 3.4–3.5)", "5–8, 18–19"],
-           ["C. Supervisors, planners", "Supervisors, planners", "2 h", "Accept requests, assign, review and close; offline work; PM schedule, deferrals, imports; alarm levels (2.4–2.11, 3.1–3.3, 3.5)", "5–10, 18–19"],
-           ["D. Engineers, reliability", "Engineers, reliability", "2 h", "Control charts and Nelson rules, measurement points, failure modes, RCA, offline work orders (2.10, 3.5–3.9, 6.3, 7)", "9–13, 18"],
-           ["E. Managers", "Manager, management", "90 min", "KPI targets, company KPIs, colour code, management presentation, RCA decisions (6, 7)", "11–16"],
-           ["F. Administrator", "PlantPulse administrator", "60 min", "Users and departments, imports, test copy, server update, backups (9)", "17"]]),
+           ["C. Supervisors, planners", "Supervisors, planners", "2 h", "Accept requests, assign, review and close; offline work; PM schedule, deferrals, imports; alarm levels; weekly maintenance schedule (2.4–2.11, 3.1–3.3, 3.5, 3.10)", "5–10, 18–19"],
+           ["D. Engineers, reliability", "Engineers, reliability", "2 h", "Control charts and Nelson rules, measurement points, failure modes, RCA, offline work orders; skill matrix, schedule approval (2.10, 3.5–3.11, 5.3–5.4, 6.3, 7)", "9–13, 18"],
+           ["E. Managers", "Manager, management", "90 min", "KPI targets, company KPIs, colour code, management presentation, RCA decisions; final approval of the weekly schedule (3.11, 6, 7)", "11–16"],
+           ["F. Administrator", "PlantPulse administrator", "60 min", "Users and departments, imports, data onboarding with PlantPulse support, test copy, server update, backups (9)", "17"]]),
     modules=("The system", "Everything maintenance needs, in one place",
              "A quick map of the modules. Each one is covered in the role sessions. The field round works without internet; everything else needs a connection.",
              [("Requests & work orders", "Problem → approved job → done → closed, with history per machine"), ("Field round (offline)", "QR, requests and work orders on the phone without signal"),
               ("Preventive maintenance", "Plans, job plans and the schedule create the work by themselves"), ("Lubrication", "Points, routes, lubricants and compliance"),
               ("Condition monitoring", "Readings, alarm and warning limits, Nelson control charts"), ("Spare parts", "Parts used per job and machine, stock and purchase references"),
               ("Shifts & handover", "Roster from Excel, shift handover, manpower"), ("Shutdowns", "Work packages, readiness and schedule"),
-              ("KPIs & reports", "Calculated KPIs with targets, company KPIs, management PowerPoint"), ("Root cause analysis", "5 Whys, fishbone, actions and effectiveness check")]),
+              ("KPIs & reports", "Calculated KPIs with targets, company KPIs, management PowerPoint"), ("Root cause analysis", "5 Whys, fishbone, actions and effectiveness check"),
+              ("Maintenance schedule", "The week proposed in seconds, approved by engineer and manager"), ("Skill matrix", "Levels, certificates and the skills each job needs")]),
     flow=("Work order", "How a job flows",
           "Every job follows the same path. Who may move it to each status is set by role (Administration › Workflow). Emergencies may skip approval and start at once. "
           "Safety rules cannot be switched off: no start before LOTO / permit sign-off, no completion while a lock is applied.",
@@ -230,6 +231,18 @@ T["en"] = dict(
         "Approval, actions as work orders and an effectiveness check that reopens the RCA if the failure returns.",
         ["Failure modes: Pareto by mode or code, per asset", "RCA proposed by rules, started by the manager", "1 Problem · 2 Evidence · 3 Fishbone · 4 5 Whys · 5 Root causes · 6 Actions",
          "Root cause taken from the last why", "Approval → action plan → effectiveness check"], "tr-rca.png"),
+    c4=("Session C · new", "The weekly maintenance schedule",
+        "The planner proposes the week; the optimiser places approved work orders on the people the roster has at work, matching trade, required skills, valid certificates "
+        "and a supervisor or engineer on shift for LOTO. Work that needs the line stopped goes only into a stop window. What does not fit is deferred with its reason. "
+        "The engineer approves, then the maintenance manager; the final approval writes assignees and planned dates into the work orders. Work instructions 3.10–3.11.",
+        ["Maintenance › Maintenance schedule: week, whole plant or one department", "Roster grid and line stop windows (copy from last week)", "Propose schedule: placed in about a second",
+         "Scheduled, planned hours, deferred with reasons, overtime, warnings", "Move or place a job by hand – kept when proposed again", "Engineer approves → manager's final approval → written to the work orders"], "tr-schedule.png"),
+    d4=("Session D · new", "Skill matrix and required skills",
+        "The engineer keeps the skill matrix under Shifts: one row per person, one column per skill, levels 1 to 3 and certificate dates. Green valid, amber within 30 days, red expired. "
+        "The last row counts qualified people per skill: red nobody, amber only one. Job plans carry required skills; assigning someone without them gives a warning, "
+        "and the weekly schedule places only qualified people. Work instructions 5.3–5.4.",
+        ["Shifts › Skill matrix: people × skills, levels 1–3", "Certificate colours: green valid · amber ≤ 30 days · red expired", "Last row: qualified per skill – red nobody, amber one",
+         "New skill: name, category, certificate needed", "Job plan › Skills: skill and minimum level", "Warning on assignment; the schedule uses only qualified people"], "tr-skills.png"),
     e1=("Session E · managers", "KPI targets and company KPIs",
         "Set target on any KPI card, for the plant or a department chosen at the top. Close = missed by up to 10 %. The same targets drive the dashboard tiles and the presentation. "
         "Company KPIs: Add KPI and Enter month in the app, coloured months and a control chart with the target line.",
@@ -245,6 +258,12 @@ T["en"] = dict(
         "Try imports and changes on the test copy first. The server update command takes a backup first; run it again if the window closes.",
         ["Users: role, departments, trade; reset password", "Import users from Excel (preview first)", "Roles & permissions, workflow steps", "Departments and failure codes (Excel)",
          "Test copy before changing the real plant", "Server update and daily backups"], "tr-admin.png"),
+    f2=("Session F · new", "Data onboarding: your data into PlantPulse",
+        "The administrator sends the plant's data in any shape (Excel, CSV, PDF, photos) from Administration › Data onboarding. PlantPulse is told by e-mail. "
+        "The administrator lets PlantPulse support in for 14 days: support sees only that page, uploads the prepared import files and marks them ready – it never imports. "
+        "The plant previews each file with the app's own checks and imports it, in order. Support access ends by itself; files are deleted 30 days after closing. Work instructions 9.7–9.9.",
+        ["New request: what the files hold, files in any shape, a note", "Let PlantPulse support in (14 days) – extend or end any time", "Support uploads prepared files and presses Ready for review",
+         "Preview each file: same checks as the import pages", "Import, or Import all, in order – files wait for the ones they need", "Nothing enters the system until the plant presses Import"], "tr-onboarding.png"),
     assess=("Training", "How each session is assessed",
             "Each exercise has a Check the trainee shows before moving on. The quiz has 18 questions, pass mark 14. Sign the attendance sheet at the end. Materials: work instructions (EN / AR, two editions) and the training workbook.",
             [("19 exercises", "• On the DEMO plant or the test copy\n• Each with a Check shown to the trainer\n• 18–19: offline work order and conflict", TEAL),
@@ -264,8 +283,8 @@ T["en"] = dict(
 # =====================================================================================================================
 T["ar"] = dict(
     cover=("دورة التدريب · لكل الأدوار", "النظام كاملًا خطوة بخطوة – من الإبلاغ عن مشكلة حتى المؤشرات وتحليل السبب الجذري – "
-           "مع تحسينات نوفمبر 2026: أوامر العمل بدون إنترنت، مستهدفات المؤشرات، خرائط تحكم نيلسون، مفتاح ألوان واحد، تحليل السبب الجذري",
-           "إدارة الصيانة للمصانع · إصدار 15 نوفمبر 2026 · تُستخدم مع تعليمات العمل وكتيّب التدريب",
+           "مع تحسينات نوفمبر 2026: أوامر العمل بدون إنترنت، جدول الصيانة الأسبوعي، مصفوفة المهارات، تجهيز البيانات، مستهدفات المؤشرات، خرائط نيلسون، تحليل السبب الجذري",
+           "إدارة الصيانة للمصانع · إصدار 30 نوفمبر 2026 · تُستخدم مع تعليمات العمل وكتيّب التدريب",
            "دورة التدريب الكاملة على PlantPulse. ابدأ بالجلسة (أ) للجميع ثم جلسات الأدوار. كل جلسة تنتهي بتمارينها من كتيّب التدريب (يعرض المتدرب النتيجة) وبالاختبار. "
            "استخدم مصنع DEMO أو النسخة التجريبية، وليس بيانات المصنع الحقيقية."),
     plan=("خطة الدورة", "ست جلسات، جلسة لكل دور",
@@ -273,9 +292,9 @@ T["ar"] = dict(
           [["الجلسة", "الفئة", "المدة", "المحتوى", "التمارين"],
            ["أ. الجميع", "كل المستخدمين، الإنتاج", "45 دقيقة", "الدخول، التطبيق على الجوال، القائمة، البحث، ألوان لوحة المعلومات وتخصيصها؛ الإبلاغ عن مشكلة، جولة الموقع، مسح QR (1، 2.1–2.3)", "1–4"],
            ["ب. الفنيون", "الفنيون، فنيو التزييت", "90 دقيقة", "تنفيذ أمر العمل، العزل والتصريح، قطع الغيار، أوامر العمل بدون إنترنت والتعارض، التزييت، القراءات (2.6–2.8، 2.10–2.11، 3.4–3.5)", "5–8، 18–19"],
-           ["ج. المشرفون والمخطِّطون", "المشرفون، المخطِّطون", "ساعتان", "قبول الطلبات، التكليف، المراجعة والإغلاق؛ العمل بدون إنترنت؛ جدول الوقائية والتأجيل والاستيراد؛ مستويات الإنذار (2.4–2.11، 3.1–3.3، 3.5)", "5–10، 18–19"],
-           ["د. المهندسون والاعتمادية", "المهندسون، الاعتمادية", "ساعتان", "خرائط التحكم وقواعد نيلسون، نقاط القياس، أنماط الأعطال، تحليل السبب الجذري، أوامر العمل بدون إنترنت (2.10، 3.5–3.9، 6.3، 7)", "9–13، 18"],
-           ["هـ. المديرون", "مدير الصيانة، الإدارة", "90 دقيقة", "مستهدفات المؤشرات، مؤشرات الشركة، مفتاح الألوان، العرض التقديمي للإدارة، قرارات التحليل (6، 7)", "11–16"],
+           ["ج. المشرفون والمخطِّطون", "المشرفون، المخطِّطون", "ساعتان", "قبول الطلبات، التكليف، المراجعة والإغلاق؛ العمل بدون إنترنت؛ جدول الوقائية والتأجيل والاستيراد؛ مستويات الإنذار؛ جدول الصيانة الأسبوعي (2.4–2.11، 3.1–3.3، 3.5، 3.10)", "5–10، 18–19"],
+           ["د. المهندسون والاعتمادية", "المهندسون، الاعتمادية", "ساعتان", "خرائط التحكم وقواعد نيلسون، نقاط القياس، أنماط الأعطال، تحليل السبب الجذري، أوامر العمل بدون إنترنت؛ مصفوفة المهارات واعتماد الجدول (2.10، 3.5–3.11، 5.3–5.4، 6.3، 7)", "9–13، 18"],
+           ["هـ. المديرون", "مدير الصيانة، الإدارة", "90 دقيقة", "مستهدفات المؤشرات، مؤشرات الشركة، مفتاح الألوان، العرض التقديمي للإدارة، قرارات التحليل؛ الاعتماد النهائي للجدول الأسبوعي (3.11، 6، 7)", "11–16"],
            ["و. مسؤول النظام", "مسؤول PlantPulse", "60 دقيقة", "المستخدمون والأقسام، الاستيراد، النسخة التجريبية، تحديث الخادم، النسخ الاحتياطية (9)", "17"]]),
     modules=("النظام", "كل ما تحتاجه الصيانة في مكان واحد",
              "خريطة سريعة للوحدات، وكل واحدة تُشرح في جلسات الأدوار. جولة الموقع تعمل بدون إنترنت، وكل ما عداها يحتاج اتصالًا.",
@@ -283,7 +302,8 @@ T["ar"] = dict(
               ("الصيانة الوقائية", "الخطط وخطط العمل والجدول تنشئ الأعمال تلقائيًا"), ("التزييت", "النقاط والمسارات والزيوت والالتزام"),
               ("مراقبة الحالة", "القراءات، حدود الإنذار والتحذير، خرائط تحكم نيلسون"), ("قطع الغيار", "القطع المستخدمة لكل عمل وماكينة، المخزون ومراجع الشراء"),
               ("المناوبات والتسليم", "جدول الورديات من Excel، تسليم الوردية، القوى العاملة"), ("التوقفات", "حزم العمل والجاهزية والجدول"),
-              ("المؤشرات والتقارير", "مؤشرات محسوبة بمستهدفات، مؤشرات الشركة، عرض PowerPoint للإدارة"), ("تحليل السبب الجذري", "لماذا × 5، عظم السمكة، الإجراءات والتحقق من الفعالية")]),
+              ("المؤشرات والتقارير", "مؤشرات محسوبة بمستهدفات، مؤشرات الشركة، عرض PowerPoint للإدارة"), ("تحليل السبب الجذري", "لماذا × 5، عظم السمكة، الإجراءات والتحقق من الفعالية"),
+              ("جدول الصيانة", "الأسبوع مقترح في ثوانٍ، ويعتمده المهندس ثم المدير"), ("مصفوفة المهارات", "المستويات والشهادات والمهارات التي يحتاجها كل عمل")]),
     flow=("أمر العمل", "مسار العمل",
           "كل عمل يتبع نفس المسار. من يحق له النقل لكل حالة يُحدد حسب الدور (الإدارة › سير العمل). الأعطال الطارئة يمكن أن تتجاوز الموافقة وتبدأ فورًا. "
           "قواعد السلامة لا يمكن إيقافها: لا بدء قبل اعتماد العزل / التصريح، ولا إكمال وقفل ما زال مركبًا.",
@@ -374,6 +394,18 @@ T["ar"] = dict(
         "اعتماد، وإجراءات كأوامر عمل، وتحقق من الفعالية يعيد فتح التحليل إذا عاد العطل.",
         ["أنماط الأعطال: باريتو حسب النمط أو الرمز، لكل أصل", "التحليل يُقترح بالقواعد ويبدأه المدير", "1 المشكلة · 2 الأدلة · 3 عظم السمكة · 4 لماذا × 5 · 5 الأسباب الجذرية · 6 الإجراءات",
          "السبب الجذري من آخر لماذا", "اعتماد ← خطة عمل ← تحقق من الفعالية"], "tr-rca.png"),
+    c4=("الجلسة ج · جديد", "جدول الصيانة الأسبوعي",
+        "المخطِّط يقترح الأسبوع؛ والمُحسِّن يوزع أوامر العمل المعتمدة على من يعمل حسب جدول المناوبات، مع مطابقة الحرفة والمهارات المطلوبة وسريان الشهادات "
+        "ووجود مشرف أو مهندس في الوردية للعزل. العمل الذي يحتاج توقف الخط يدخل نافذة توقف فقط، وما لا يتسع يؤجَّل مع سببه. "
+        "يعتمده المهندس ثم مدير الصيانة؛ والاعتماد النهائي يكتب المكلَّفين والمواعيد المخططة في أوامر العمل. تعليمات العمل 3.10–3.11.",
+        ["الصيانة › جدول الصيانة: الأسبوع، كل المصنع أو قسم", "شبكة المناوبات ونوافذ توقف الخطوط (نسخ من الأسبوع السابق)", "اقترح الجدول: يُوزَّع في ثانية تقريبًا",
+         "المجدول، الساعات، المؤجل بأسبابه، الإضافي، التحذيرات", "نقل أو جدولة عمل يدويًا – يبقى عند إعادة الاقتراح", "اعتماد المهندس ← الاعتماد النهائي للمدير ← يُكتب في أوامر العمل"], "tr-schedule.png"),
+    d4=("الجلسة د · جديد", "مصفوفة المهارات والمهارات المطلوبة",
+        "المهندس يتابع مصفوفة المهارات في المناوبات: صف لكل شخص وعمود لكل مهارة، بمستويات 1 إلى 3 وتواريخ الشهادات. الأخضر سارية، البرتقالي خلال 30 يومًا، الأحمر منتهية. "
+        "الصف الأخير يعدّ المؤهلين: أحمر لا أحد، برتقالي شخص واحد. خطط العمل تحمل المهارات المطلوبة؛ وتكليف من لا يملكها يعطي تحذيرًا، "
+        "والجدول الأسبوعي يضع المؤهلين فقط. تعليمات العمل 5.3–5.4.",
+        ["المناوبات › مصفوفة المهارات: الأشخاص × المهارات، مستويات 1–3", "ألوان الشهادات: أخضر سارية · برتقالي ≤ 30 يومًا · أحمر منتهية", "الصف الأخير: المؤهلون لكل مهارة – أحمر لا أحد، برتقالي واحد",
+         "مهارة جديدة: الاسم، النوع، تحتاج شهادة", "خطة العمل › المهارات: المهارة وأقل مستوى", "تحذير عند التكليف؛ والجدول يستخدم المؤهلين فقط"], "tr-skills.png"),
     e1=("الجلسة هـ · المديرون", "مستهدفات المؤشرات ومؤشرات الشركة",
         "«تحديد المستهدف» على أي بطاقة مؤشر، للمصنع أو لقسم يُختار في الأعلى. قريب = لم يتحقق بفارق 10% أو أقل. نفس المستهدفات تغذي مربعات لوحة المعلومات والعرض التقديمي. "
         "مؤشرات الشركة: إضافة مؤشر وإدخال شهر في التطبيق، شهور ملونة وخريطة تحكم مع خط المستهدف.",
@@ -389,6 +421,12 @@ T["ar"] = dict(
         "جرّب الاستيراد والتغييرات على النسخة التجريبية أولًا. أمر تحديث الخادم يأخذ نسخة احتياطية أولًا؛ أعد تشغيله إذا أُغلقت النافذة.",
         ["المستخدمون: الدور، الأقسام، الحرفة؛ إعادة تعيين كلمة المرور", "استيراد المستخدمين من Excel (معاينة أولًا)", "الأدوار والصلاحيات، خطوات سير العمل", "الأقسام ورموز الأعطال (Excel)",
          "النسخة التجريبية قبل تغيير المصنع الحقيقي", "تحديث الخادم والنسخ الاحتياطية اليومية"], "tr-admin.png"),
+    f2=("الجلسة و · جديد", "تجهيز البيانات: بياناتك داخل PlantPulse",
+        "مسؤول النظام يرسل بيانات المصنع بأي شكل (Excel أو CSV أو PDF أو صور) من الإدارة › تجهيز البيانات، ويصل PlantPulse بريد بذلك. "
+        "ثم يسمح لدعم PlantPulse بالدخول 14 يومًا: الدعم يرى هذه الصفحة فقط، ويرفع ملفات الاستيراد الجاهزة ويعلّمها جاهزة – ولا يستورد أبدًا. "
+        "المصنع يعاين كل ملف بفحص التطبيق نفسه ويستورده بالترتيب. دخول الدعم ينتهي تلقائيًا، والملفات تُحذف بعد 30 يومًا من الإغلاق. تعليمات العمل 9.7–9.9.",
+        ["طلب جديد: محتوى الملفات، ملفات بأي شكل، ملاحظة", "اسمح لدعم PlantPulse بالدخول (14 يوم) – مدّ أو اقفل في أي وقت", "الدعم يرفع الملفات الجاهزة ويضغط جاهز للمراجعة",
+         "معاينة كل ملف: نفس فحص صفحات الاستيراد", "استيراد، أو استورد الكل بالترتيب – الملف ينتظر ما يحتاجه", "لا يدخل شيء النظام قبل أن يضغط المصنع استيراد"], "tr-onboarding.png"),
     assess=("التدريب", "كيف تُقيَّم كل جلسة",
             "لكل تمرين خانة «تحقق» يعرضها المتدرب قبل الانتقال. الاختبار 18 سؤالًا ودرجة النجاح 14. وقّع جدول الحضور في النهاية. المواد: تعليمات العمل (عربي / إنجليزي، نسختان) وكتيّب التدريب.",
             [("19 تمرينًا", "• على مصنع DEMO أو النسخة التجريبية\n• لكل تمرين «تحقق» يُعرض على المدرب\n• 18–19: أمر عمل بدون إنترنت وتعارض", TEAL),
@@ -411,7 +449,7 @@ cover(*C["cover"])
 k, t, n, rows = C["plan"]
 sl = slide(k, t, n)
 table(sl, rows, [2.3, 2.1, 1.0, 5.6, 1.1], Inches(1.85), size=12)
-modules(*C["modules"])
+modules(*C["modules"], cols=6)
 k, t, n, steps, notes2 = C["flow"]
 sl = slide(k, t, n)
 flow(sl, steps, Inches(2.0))
@@ -432,11 +470,12 @@ k, t, n, items = C["b6"]
 cards(k, t, n, items, h=Inches(3.2), bsize=18)
 k, t, n, items = C["c1"]
 cards(k, t, n, items, cols=4, h=Inches(3.4), bsize=16)
-for key in ("c2", "c3", "d1", "d2", "d3", "e1"):
+for key in ("c2", "c3", "c4", "d1", "d2", "d3", "d4", "e1"):
     wide_pic(*C[key])
 k, t, n, items = C["e2"]
 cards(k, t, n, items, h=Inches(3.6), bsize=17)
 wide_pic(*C["f1"])
+wide_pic(*C["f2"])
 k, t, n, items = C["assess"]
 cards(k, t, n, items, h=Inches(3.4), bsize=18)
 k, t, n, bl = C["rules"]

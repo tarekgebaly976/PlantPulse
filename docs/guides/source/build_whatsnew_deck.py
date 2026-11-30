@@ -94,18 +94,19 @@ text(sl, M, Inches(4.2), Inches(11), Inches(1.2),
 text(sl, M, Inches(5.9), Inches(11), Inches(0.5), "Maintenance management for industrial plants · updated 15 November 2026", 14, color=RGBColor.from_string("9FB3B8"))
 
 # 2 overview
-sl = slide("Overview", "What is new", "Nine changes. The newest first: work orders on the phone without internet. The next slides show each one with the screen and the benefit.")
-items = [("Offline work orders", "Create, start, checklist, readings, hours, parts – sent when back online"), ("One colour code", "Red act now · amber attention · green all clear · grey information"), ("Customise dashboard", "Each person chooses sections, counters and KPIs; same on phone and PC"),
+sl = slide("Overview", "What is new", "Twelve changes. The newest first: data onboarding, the weekly maintenance schedule and the skill matrix, then work orders on the phone without internet. The next slides show each one with the screen and the benefit.")
+items = [("Data onboarding", "Send your data in any shape; PlantPulse prepares it, you preview and import"), ("Weekly schedule", "The week proposed in seconds, approved by engineer and manager"),
+         ("Skill matrix", "Levels, certificates and the skills each job needs"), ("Offline work orders", "Create, start, checklist, readings, hours, parts – sent when back online"), ("One colour code", "Red act now · amber attention · green all clear · grey information"), ("Customise dashboard", "Each person chooses sections, counters and KPIs; same on phone and PC"),
          ("KPI targets", "Set a target on any KPI, for the plant or a department"), ("Result vs target", "KPI tiles: result, target, Met / Close / Missed"),
          ("Nelson control charts", "8 rules with probable cause on readings and KPIs"), ("Clear alarm levels", "“Alarm limit” / “Warning limit” instead of “Critical”; counts match lists"),
          ("Company KPIs in the app", "Add a KPI and enter months without Excel"), ("RCA, search, presentation", "Root cause analysis, one search box, PowerPoint per period")]
-cw, ch = (W - 2 * M - Inches(0.5)) / 3, Inches(1.5)
+cw, ch = (W - 2 * M - Inches(0.5)) / 3, Inches(1.13)
 for i, (a, b) in enumerate(items):
     x = M + (cw + Inches(0.25)) * (i % 3)
-    y = Inches(1.85) + (ch + Inches(0.18)) * (i // 3)
-    rect(sl, x, y, cw, ch, AMBER if i == 0 else NAVY)
-    text(sl, x + Inches(0.25), y + Inches(0.12), cw - Inches(0.5), Inches(0.5), a, 18, True, NAVY if i == 0 else AMBER)
-    text(sl, x + Inches(0.25), y + Inches(0.6), cw - Inches(0.5), ch - Inches(0.65), b, 13, color=NAVY if i == 0 else RGBColor.from_string("DCE6E8"))
+    y = Inches(1.8) + (ch + Inches(0.12)) * (i // 3)
+    rect(sl, x, y, cw, ch, AMBER if i < 3 else NAVY)
+    text(sl, x + Inches(0.25), y + Inches(0.08), cw - Inches(0.5), Inches(0.45), a, 17, True, NAVY if i < 3 else AMBER)
+    text(sl, x + Inches(0.25), y + Inches(0.5), cw - Inches(0.5), ch - Inches(0.55), b, 12, color=NAVY if i < 3 else RGBColor.from_string("DCE6E8"))
 
 # 3 offline work orders
 sl = slide("Field round · new", "Work orders without internet",
@@ -228,13 +229,41 @@ card(sl, M, Inches(1.95), Inches(5.8), Inches(4.4), "Search everywhere",
 card(sl, M + Inches(6.1), Inches(1.95), Inches(6.0), Inches(4.4), "Management presentation",
      "• Period and department → PowerPoint in one click\n• Scorecard: this period, previous, target, status\n• Trends, bad actors, cost vs budget, RCAs\n• Condition monitoring: alarm levels, Nelson signals\n• Native charts – edit before the meeting", accent=AMBER, bsize=16)
 
+# new · data onboarding
+sl = slide("Getting started · new", "Data onboarding: your data into PlantPulse",
+           "Entering the plant's data is the hardest part of starting. Now the administrator sends it in any shape – Excel, CSV, PDF, photos – from Administration › Data onboarding, "
+           "and lets PlantPulse support in for 14 days. Support sees only that page, uploads the prepared import files and marks them ready; it never imports. "
+           "The plant previews each file with the app's own import checks and imports it, in order. Support access ends by itself and the files are deleted 30 days after closing.")
+picture(sl, "tr-onboarding.png", M, Inches(1.85), w=Inches(7.6))
+card(sl, Inches(8.5), Inches(1.85), Inches(4.25), Inches(4.9), "Three steps",
+     "• Plant: New request – files in any shape\n• Plant: Let PlantPulse support in (14 days)\n• Support: prepared files → Ready for review\n• Plant: Preview, then Import all, in order\n"
+     "• Nothing enters until the plant imports\n• Files deleted 30 days after closing", accent=AMBER, bsize=16)
+
+# new · weekly schedule
+sl = slide("Planning · new", "The weekly maintenance schedule",
+           "The planner proposes the week and the optimiser places the approved work on the people the roster has at work – matching trade, skills, valid certificates and LOTO sign-off – "
+           "in about a second. Work that needs a line stopped goes into a stop window; what does not fit is deferred with its reason. The engineer approves, then the maintenance manager, "
+           "and the final approval writes assignees and planned dates into the work orders.")
+picture(sl, "tr-schedule.png", M, Inches(1.85), w=Inches(7.6))
+card(sl, Inches(8.5), Inches(1.85), Inches(4.25), Inches(4.9), "From roster to work orders",
+     "• Roster and line stop windows\n• Propose schedule – about a second\n• Deferred work says why\n• Hand edits kept when proposed again\n• Engineer → manager approval\n• Assignees and dates written to work orders", bsize=16)
+
+# new · skill matrix
+sl = slide("People · new", "Skill matrix and required skills",
+           "Who can do which job, at what level, and whose certificate is still valid. Green valid, amber within 30 days, red expired; the last row shows where the plant depends on one person. "
+           "Job plans carry the skills they need: assigning someone without them gives a warning, and the weekly schedule places only qualified people.")
+picture(sl, "tr-skills.png", M, Inches(1.85), w=Inches(7.6))
+card(sl, Inches(8.5), Inches(1.85), Inches(4.25), Inches(4.9), "Skills that count",
+     "• Levels 1 basic · 2 independent · 3 expert\n• Certificate dates and colours\n• Qualified count per skill\n• Required skills on job plans and work orders\n• Warning on assignment\n• Used by the weekly schedule", accent=GREEN, bsize=16)
+
 # 10 next steps
 sl = slide("Next steps", "To get the full benefit",
            "Phones carry work orders only after an Update in the field round while connected. Targets are the one thing the system cannot know by itself: the manager sets them once. Then train each group with the workbook (sessions A to F, exercises 18 and 19 for offline work). "
-           "Google Play: closed testing ends around 22 November; then the production application is submitted.", dark=True)
+           "PlantPulse is on Google Play. Send your data through Data onboarding and let PlantPulse support in to prepare it.", dark=True)
 nxt = ["Prepare phones before going where there is no signal: Field round › Update", "Manager sets targets for the main KPIs (PM compliance, MTBF, MTTR, availability, backlog)", "Each person customises the dashboard for their job",
        "Train with the workbook: sessions A–F, exercises and quiz", "Reliability engineer reviews points with Nelson signals every week",
-       "Use the management presentation in the monthly meeting", "PlantPulse on Google Play after closed testing (about 22 November)"]
+       "Use the management presentation in the monthly meeting", "Fill the skill matrix, then plan next week with the maintenance schedule",
+       "Send your data through Administration › Data onboarding"]
 text(sl, M, Inches(1.85), W - 2 * M, Inches(4.9), nxt, 20, color=WHITE, bullets=True)
 
 prs.save(OUT)
