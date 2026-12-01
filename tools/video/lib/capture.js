@@ -222,6 +222,33 @@ class Capture {
     return s;
   }
 
+  /** A browser that is not signed in (e.g. the company code page or the sign-in page itself).
+   *  url: a full address (the website) or a path of the app; opts.app: behave as the installed Google Play app
+   *  (the page sees display-mode standalone, so the sign-in page shows "Change the company code");
+   *  opts.route(page): set up request routes before the first page loads. */
+  async anon(url, device = "desktop", opts = {}) {
+    const ctx = await this.browser.newContext({ ...VIEWPORTS[device], locale: this.lang === "ar" ? "ar" : "en-US", timezoneId: "Asia/Riyadh", colorScheme: "light" });
+    await ctx.addInitScript((app) => {
+      const css = "*{caret-color:transparent !important}";
+      document.addEventListener("DOMContentLoaded", () => { const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); });
+      if (app) {
+        const mm = window.matchMedia.bind(window);
+        window.matchMedia = (q) => (/display-mode:\s*standalone/.test(q)
+          ? { matches: true, media: q, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return false; } }
+          : mm(q));
+      }
+    }, !!opts.app);
+    const page = await ctx.newPage();
+    if (opts.route) await opts.route(page);
+    await page.goto(/^https?:/.test(url) ? url : BASE + url);
+    if (this.lang === "ar") patchForArabic(page);
+    const s = new Session(this.rec, page, device);
+    s.ctx = ctx;
+    this.sessions.push(s);
+    await s.settle(1200);
+    return s;
+  }
+
   /** Plant switcher in the top bar (DMO = general demo plant, DPM = demo paper mill with the production module). */
   async plant(s, code) {
     const sel = s.page.getByRole("textbox", { name: "Plant" }).or(s.page.getByLabel("Plant", { exact: true })).first();
