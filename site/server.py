@@ -220,7 +220,8 @@ def _demo_lines(ar: bool) -> list[str]:
     ]
 
 
-def _send_to_visitor(req: dict, subject: str, body: list[str]) -> None:
+def _send_to_visitor(req: dict, subject: str, body: list[str], copy_to_team: bool = False) -> None:
+    """copy_to_team: a blind copy (Bcc) to CONTACT_TO, so the team keeps what the customer received."""
     msg = EmailMessage()
     msg["Subject"] = subject
     msg["From"] = formataddr(("PlantPulse", sender_address()))
@@ -228,6 +229,8 @@ def _send_to_visitor(req: dict, subject: str, body: list[str]) -> None:
     contact = os.environ.get("CONTACT_TO", "")
     if contact:
         msg["Reply-To"] = contact
+        if copy_to_team and contact.strip().lower() != req["email"].strip().lower():
+            msg["Bcc"] = contact  # smtplib's send_message delivers it and removes the header, so the customer never sees it
     msg["Message-ID"] = make_msgid(domain="plantpulse-cmms.com")
     msg.set_content("\n".join(body))
     smtp_send(msg)
@@ -461,12 +464,13 @@ def send_welcome(c: dict, preview: bool = False) -> None:
         print(f"From:     PlantPulse <{sender_address()}>")
         print(f"To:       {c['email']}")
         print(f"Reply-To: {os.environ.get('CONTACT_TO', '')}")
+        print(f"Bcc:      {os.environ.get('CONTACT_TO', '')} (copy for you; the customer does not see it)")
         print(f"Subject:  {subject}")
         print("-" * 60)
         print("\n".join(body))
         print("-" * 60)
         return
-    _send_to_visitor({"name": c["company"], "email": c["email"]}, subject, body)
+    _send_to_visitor({"name": c["company"], "email": c["email"]}, subject, body, copy_to_team=True)
 
 
 def main() -> None:
