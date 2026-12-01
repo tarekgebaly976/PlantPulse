@@ -1,10 +1,13 @@
 # PlantPulse – Google Play listing kit
 
-> **Status 2026-11-25: published.** “PlantPulse CMMS – Maintenance” (`io.plantpulse.app`), production release
-> version 2 is live: https://play.google.com/store/apps/details?id=io.plantpulse.app. Version 2 opens the real system (app.plantpulse-cmms.com) only; the demo,
-> test copy and customer copies are used in the browser. **Version 3 (next, section 0) serves every company with a
-> company code.** The website and the real system's sign-in page (Android
-> browsers only) link to the store. The sections below are kept as the record of what was submitted.
+> **Status 2026-12-01: version 3 live.** “PlantPulse CMMS – Maintenance” (`io.plantpulse.app`):
+> https://play.google.com/store/apps/details?id=io.plantpulse.app. It starts at https://plantpulse-cmms.com/app, where
+> the user types the company code once (section 0). Checked on a phone: `opi` and `demo` open full screen (the additional
+> trusted origins are in the build); `obeikan` answers the real system (checked in a browser after commit 9cba4b0,
+> which stopped customers' containers from answering for app.plantpulse-cmms.com). Server: `site.sh app-live on`, `customer.sh launch-update-all`
+> and `demo.sh launch-update` done. Play Console (sent for review 2026-12-01): privacy URL and delete-account URL on
+> the website, English full description with the company code, and the Arabic store listing (name, short and full
+> description; it had never been entered before). The sections below are kept as the record of what was submitted.
 
 ## 0. Version 3: one app for every company (prepared 2026-11-30)
 
@@ -62,7 +65,7 @@ DEMO sample organisation (no company data).
 **Category**: Business (alternative: Productivity) · **Tags**: Business, Productivity
 **Contact e-mail**: a support address you are happy to show publicly (not a personal one if you can avoid it)
 **Website** (optional): `https://plantpulse-cmms.com` (first submitted as `https://84-8-106-22.sslip.io`, which still works)
-**Privacy policy URL**: `https://app.plantpulse-cmms.com/privacy` (from version 3: `https://plantpulse-cmms.com/privacy`)
+**Privacy policy URL**: `https://plantpulse-cmms.com/privacy` (since version 3; before: `https://app.plantpulse-cmms.com/privacy`)
 
 ### English (en-US) – default (updated 2026-11-25)
 
@@ -75,8 +78,7 @@ Work orders, PM, offline jobs and weekly schedules for plant maintenance teams
 ```
 PlantPulse is a maintenance management system (CMMS) for industrial plants. Work orders, preventive maintenance, lubrication, condition monitoring, spare parts and the weekly maintenance schedule in one app, on the shop floor and in the office.
 
-PlantPulse is for organisations that run it: sign in with the account your maintenance administrator gives you.
-(From version 3: "PlantPulse is for companies that run it: enter your company code once, then sign in with the account your maintenance administrator gives you. Just looking? Use the code demo.")
+PlantPulse is for companies that run it: enter your company code once, then sign in with the account your maintenance administrator gives you. Just looking? Use the code demo.
 
 WORK ORDERS
 • Raise a work request in seconds, with standard symptoms and a photo
@@ -123,7 +125,7 @@ BUILT FOR REAL PLANTS
 Your organisation's data stays on its own server and is sent only over encrypted connections.
 ```
 
-### Arabic (ar) (updated 2026-11-25)
+### Arabic (ar) (entered in Play Console 2026-12-01)
 
 **App name**: `PlantPulse – الصيانة`
 
@@ -136,7 +138,7 @@ Your organisation's data stays on its own server and is sent only over encrypted
 ```
 PlantPulse نظام لإدارة الصيانة (CMMS) للمنشآت الصناعية. أوامر العمل والصيانة الوقائية والتزييت ومراقبة الحالة وقطع الغيار والجدول الأسبوعي للصيانة في تطبيق واحد، في أرض المصنع وفي المكتب.
 
-التطبيق مخصص للمنشآت التي تستخدمه: سجّل الدخول بالحساب الذي يعطيك إياه مسؤول الصيانة.
+التطبيق مخصص للشركات التي تستخدمه: أدخل كود الشركة مرة واحدة، ثم سجّل الدخول بالحساب الذي يعطيك إياه مسؤول الصيانة. تريد التجربة فقط؟ استخدم الكود demo.
 
 أوامر العمل
 • طلب عمل خلال ثوانٍ مع أعراض قياسية وصورة
@@ -188,7 +190,7 @@ PlantPulse نظام لإدارة الصيانة (CMMS) للمنشآت الصنا
 ## 2. App content (Policy → App content)
 
 ### Privacy policy
-`https://app.plantpulse-cmms.com/privacy` (first submitted as `https://84-8-106-22.sslip.io/privacy`)
+`https://plantpulse-cmms.com/privacy` (since 2026-12-01; before `https://app.plantpulse-cmms.com/privacy`, first `https://84-8-106-22.sslip.io/privacy`)
 
 ### Ads
 **No, my app does not contain ads.**
