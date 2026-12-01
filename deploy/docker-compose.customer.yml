@@ -19,6 +19,7 @@ x-app-env: &app-env
   CMMS_PRODUCT_DOMAIN: ${PRODUCT_DOMAIN:-}
   CMMS_CUSTOMER_INSTANCE: "true"
   CMMS_APP_LIVE: ${APP_LIVE:-false}   # the Google Play app link, once the app serves every company (site.sh app-live)
+  CMMS_OPERATIONS_MODULE: ${OPERATIONS_MODULE:-false}   # production module: off unless customer.sh operations <name> on
   CMMS_SMTP_HOST: ${SMTP_HOST:-}
   CMMS_SMTP_PORT: ${SMTP_PORT:-587}
   CMMS_SMTP_USER: ${SMTP_USER:-}

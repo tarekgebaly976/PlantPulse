@@ -23,6 +23,8 @@
 #   sudo bash scripts/customer.sh progress
 #   sudo bash scripts/customer.sh mail-sync                 after changing the website's mail sender (site.sh resend):
 #                                                           give every customer the same settings
+#   sudo bash scripts/customer.sh operations <name> on|off  production module (production reports, daily logs,
+#                                                           cutting plan) for that customer only; off by default
 #   sudo bash scripts/customer.sh stop <name>               pause: the customer sees a "paused" page, data kept
 #   sudo bash scripts/customer.sh start <name>              back on
 #   sudo bash scripts/customer.sh extend <name> <days>      longer trial (also restarts a paused trial)
@@ -470,6 +472,14 @@ case "${1:-list}" in
     while [[ $# -gt 0 ]]; do case "$1" in --lang) l="${2:-}"; shift 2 ;; --preview) pv=1; shift ;; *) shift ;; esac; done
     remind "$n" "$l" "$pv" ;;
   trial-check) trial_check ;;
+  operations)
+    need "${2:-}"
+    case "${3:-}" in on) val=true ;; off) val=false ;; *) echo "Usage: sudo bash scripts/customer.sh operations <name> on|off"; exit 2 ;; esac
+    f="$(cenv "$2")"; setval "$f" OPERATIONS_MODULE "$val"
+    if [[ "$(getenv STATUS "$f")" == paused ]]; then echo "$2 is paused: production module $3 from its next start."; exit 0; fi
+    log "Production module for $2: $3 (no other customer and not the real system)"
+    C "$2" up -d --remove-orphans; wait_api "$2"
+    [[ "$val" == true ]] && echo "Sign in again; the menu shows Production. Set it up under Production -> Production setup." || echo "Production module off for $2." ;;
   logs) need "${2:-}"; C "$2" logs --tail 60 ;;
-  *) sed -n '2,25p' "$0"; exit 2 ;;
+  *) sed -n '2,36p' "$0"; exit 2 ;;
 esac
