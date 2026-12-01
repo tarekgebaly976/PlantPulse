@@ -2,6 +2,9 @@
 # (deploy/customers/<name>.env), sharing nothing with other customers except the server and Caddy, which reaches it
 # over the "edge" network as plantpulse-c-<name>-api / -web. All customers run the plantpulse-app-* images, built by
 # scripts/customer.sh build (or update-all).
+# The app services are called capi / cweb, never api / web: Docker gives every service its name as an address on each
+# network it joins, so a customer's "api" on "edge" would answer for the real system's api:8000 / web:3000 in Caddy.
+# For the same reason cweb reaches its own API only by the customer's unique name, never by a shared service name.
 # Managed by scripts/customer.sh (new | list | update | backup | restore | remove | update-all); do not start by hand.
 
 x-app-env: &app-env
@@ -49,7 +52,7 @@ services:
       db: { condition: service_healthy }
     restart: "no"
 
-  api:
+  capi:
     image: plantpulse-app-api
     restart: unless-stopped
     environment: *app-env
@@ -74,12 +77,12 @@ services:
       migrate: { condition: service_completed_successfully }
     mem_limit: 512m
 
-  web:
+  cweb:
     image: plantpulse-app-web
     restart: unless-stopped
     environment:
-      BACKEND_URL: http://api:8000
-    depends_on: [api]
+      BACKEND_URL: http://plantpulse-c-${CUSTOMER}-api:8000
+    depends_on: [capi]
     mem_limit: 512m
     networks:
       default: {}

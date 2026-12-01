@@ -62,7 +62,7 @@ valid_name() {
 
 wait_api() {
   for _ in $(seq 1 90); do
-    C "$1" exec -T api python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready',timeout=3)" 2>/dev/null && return 0
+    C "$1" exec -T capi python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready',timeout=3)" 2>/dev/null && return 0
     sleep 4
   done
   echo "$1 did not become ready; see: sudo bash scripts/customer.sh logs $1"; return 1
@@ -155,7 +155,7 @@ pause() {
 
 resume() {
   need "$1"
-  C "$1" up -d; wait_api "$1"
+  C "$1" up -d --remove-orphans; wait_api "$1"
   caddy_set "$1" customer || true
   setval "$(cenv "$1")" STATUS running
   echo "$1 running: https://$(getenv CUSTOMER_DOMAIN "$(cenv "$1")")"
@@ -281,7 +281,7 @@ new() {
   wait_api "$name"
   log "Creating the organisation, plant and first administrator"
   local code; code="$(echo "$name" | tr -d '-' | tr 'a-z' 'A-Z' | cut -c1-32)"
-  C "$name" exec -T -e "CMMS_ADMIN_PASSWORD=$pw" api python -m app.cli bootstrap --org-code "$code" --org-name "$org" \
+  C "$name" exec -T -e "CMMS_ADMIN_PASSWORD=$pw" capi python -m app.cli bootstrap --org-code "$code" --org-name "$org" \
     --plant-code "$pcode" --plant-name "$plant" --admin-email "$email" --timezone "$tz" --currency "$cur" --departments "$depts"
   log "Publishing https://$name.$dom"
   caddy_add "$name" || true
@@ -375,13 +375,13 @@ restore() {
   fi
   log "Safety backup of the current data first"; backup "$name"
   log "Restoring $name from $file"
-  C "$name" stop api worker web
+  C "$name" stop capi worker cweb
   C "$name" exec -T db pg_restore -U cmms_owner -d cmms --clean --if-exists --no-owner --role=cmms_owner < "$file"
   local tgz="${file%.dump}.storage.tgz"
   if [[ -f "$tgz" ]]; then
     docker run --rm -i -v "plantpulse-c-${name}_storage:/s" --entrypoint sh postgres:16.10-alpine -c 'rm -rf /s/* && tar xzf - -C /s' < "$tgz"
   fi
-  C "$name" up -d --force-recreate; wait_api "$name"
+  C "$name" up -d --force-recreate --remove-orphans; wait_api "$name"
   echo "$name restored from $file."
 }
 
@@ -389,7 +389,7 @@ update_one() {
   need "$1"
   if [[ "$(getenv STATUS "$(cenv "$1")")" == paused ]]; then echo "$1 is paused: left as is (it gets the new version on start)."; return 0; fi
   log "Moving $1 to version $(version)"
-  C "$1" up -d --force-recreate; wait_api "$1"
+  C "$1" up -d --force-recreate --remove-orphans; wait_api "$1"
 }
 
 remove() {
@@ -414,7 +414,7 @@ mail_sync() {  # copy the website's mail sender (deploy/.env.site) to one custom
     sed -i "/^SMTP_$k=/d" "$f"; echo "SMTP_$k=$(getenv "SITE_SMTP_$k" deploy/.env.site)" >> "$f"
   done
   after="$(grep '^SMTP_' "$f" | sort)"
-  if [[ "$before" != "$after" ]]; then C "$1" up -d api worker >/dev/null 2>&1; echo "$1: mail settings updated."; else echo "$1: already up to date."; fi
+  if [[ "$before" != "$after" ]]; then C "$1" up -d capi worker >/dev/null 2>&1; echo "$1: mail settings updated."; else echo "$1: already up to date."; fi
 }
 
 each() {  # each <function>: run for every customer, continue on errors
@@ -434,7 +434,7 @@ case "${1:-list}" in
   reset-password)
     need "${2:-}"; [[ "${3:-}" == *@* ]] || { echo "Usage: sudo bash scripts/customer.sh reset-password <name> <e-mail>"; exit 2; }
     pw="$(new_password)"
-    C "$2" exec -T -e "CMMS_NEW_PASSWORD=$pw" api python -m app.cli reset-password --email "$3"
+    C "$2" exec -T -e "CMMS_NEW_PASSWORD=$pw" capi python -m app.cli reset-password --email "$3"
     echo "New password for $3 at https://$(getenv CUSTOMER_DOMAIN "$(cenv "$2")"):  $pw" ;;
   backup) backup "${2:-}" ;;
   mail-sync) [[ -n "$(getenv SITE_SMTP_HOST deploy/.env.site)" ]] || { echo "The website has no mail sender set."; exit 1; }; each mail_sync ;;
