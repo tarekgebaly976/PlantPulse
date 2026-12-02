@@ -145,7 +145,7 @@ export const ar: Dict = {
     installDate: "تاريخ التركيب", opHours: "ساعات التشغيل", bom: "قائمة المواد / قطع الغيار", meters: "العدادات", addReading: "إضافة قراءة",
     reliability: "الموثوقية (12 شهرًا)", qr: "ملصق QR", children: "الأصول الفرعية", importTitle: "استيراد الأصول", template: "تنزيل القالب",
     preview: "معاينة", commit: "استيراد", errorsReport: "تنزيل تقرير الأخطاء", valid: "صالحة", invalid: "بها أخطاء" },
-  pm: { plans: "خطط الصيانة الوقائية", jobPlans: "خطط العمل", occurrences: "الجدول", approvals: "الاعتمادات", newPlan: "خطة صيانة جديدة", newJobPlan: "خطة عمل جديدة",
+  pm: { planChecklist: "قائمة الفحص – خطة العمل {{code}}", crewSize: "عدد الأفراد", nextDates: "المواعيد القادمة", noNextDates: "لا توجد مواعيد في فترة التخطيط بعد", openWo: "أمر العمل", plans: "خطط الصيانة الوقائية", jobPlans: "خطط العمل", occurrences: "الجدول", approvals: "الاعتمادات", newPlan: "خطة صيانة جديدة", newJobPlan: "خطة عمل جديدة",
     trigger: "المُحفّز", frequency: "التكرار", every: "كل", basis: "أساس الجدولة", fixed: "ثابت (من تاريخ البداية)", floating: "متغير (من تاريخ الإنجاز)",
     startDate: "تاريخ الاستحقاق الأول", meter: "العداد", meterInterval: "فاصل العداد", horizon: "الأفق (أيام)", lead: "توليد أمر العمل قبل الاستحقاق بـ (أيام)",
     tolerance: "سماحية الالتزام (أيام)", nextDue: "الاستحقاق التالي", lastDone: "آخر إنجاز", runScheduler: "تشغيل الجدولة الآن",

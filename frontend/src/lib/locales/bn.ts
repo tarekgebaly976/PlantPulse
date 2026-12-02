@@ -146,7 +146,7 @@ export const bn: Dict = {
     installDate: "স্থাপনের তারিখ", opHours: "চলার ঘণ্টা", bom: "BOM / স্পেয়ার পার্টস", meters: "মিটার", addReading: "রিডিং যোগ করুন",
     reliability: "নির্ভরযোগ্যতা (১২ মাস)", qr: "QR লেবেল", children: "নিচের স্তরের যন্ত্র", importTitle: "যন্ত্র ইমপোর্ট", template: "টেমপ্লেট ডাউনলোড",
     preview: "প্রিভিউ", commit: "ইমপোর্ট", errorsReport: "ত্রুটির রিপোর্ট ডাউনলোড", valid: "সঠিক", invalid: "ত্রুটিসহ" },
-  pm: { plans: "PM পরিকল্পনা", jobPlans: "কাজের পরিকল্পনা", occurrences: "সময়সূচি", approvals: "অনুমোদন", newPlan: "নতুন PM পরিকল্পনা", newJobPlan: "নতুন কাজের পরিকল্পনা",
+  pm: { planChecklist: "চেকলিস্ট – কাজের পরিকল্পনা {{code}}", crewSize: "কর্মী সংখ্যা", nextDates: "পরবর্তী তারিখ", noNextDates: "পরিকল্পনার সময়ের মধ্যে এখনও কোনো তারিখ নেই", openWo: "ওয়ার্ক অর্ডার", plans: "PM পরিকল্পনা", jobPlans: "কাজের পরিকল্পনা", occurrences: "সময়সূচি", approvals: "অনুমোদন", newPlan: "নতুন PM পরিকল্পনা", newJobPlan: "নতুন কাজের পরিকল্পনা",
     trigger: "ট্রিগার", frequency: "ফ্রিকোয়েন্সি", every: "প্রতি", basis: "সময়সূচির ভিত্তি", fixed: "নির্দিষ্ট (শুরুর তারিখ থেকে)", floating: "চলমান (সম্পন্নের তারিখ থেকে)",
     startDate: "প্রথম নির্ধারিত তারিখ", meter: "মিটার", meterInterval: "মিটার ব্যবধান", horizon: "সময়সীমা (দিন)", lead: "নির্ধারিত তারিখের কত দিন আগে WO তৈরি হবে",
     tolerance: "সম্মতির সহনশীলতা (দিন)", nextDue: "পরবর্তী তারিখ", lastDone: "শেষ সম্পন্ন", runScheduler: "এখনই শিডিউলার চালান",

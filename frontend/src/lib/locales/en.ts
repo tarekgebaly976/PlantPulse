@@ -142,7 +142,7 @@ export const en = {
     installDate: "Installation date", opHours: "Operating hours", bom: "BOM / spare parts", meters: "Meters", addReading: "Add reading",
     reliability: "Reliability (12 months)", qr: "QR label", children: "Child assets", importTitle: "Import assets", template: "Download template",
     preview: "Preview", commit: "Import", errorsReport: "Download error report", valid: "valid", invalid: "with errors" },
-  pm: { plans: "PM plans", jobPlans: "Job plans", occurrences: "Schedule", approvals: "Approvals", newPlan: "New PM plan", newJobPlan: "New job plan",
+  pm: { planChecklist: "Checklist – job plan {{code}}", crewSize: "Crew", nextDates: "Next dates", noNextDates: "No dates in the planning horizon yet", openWo: "Work order", plans: "PM plans", jobPlans: "Job plans", occurrences: "Schedule", approvals: "Approvals", newPlan: "New PM plan", newJobPlan: "New job plan",
     trigger: "Trigger", frequency: "Frequency", every: "Every", basis: "Schedule basis", fixed: "Fixed (from anchor)", floating: "Floating (from completion)",
     startDate: "First due date", meter: "Meter", meterInterval: "Meter interval", horizon: "Horizon (days)", lead: "Generate WO days before due",
     tolerance: "Compliance tolerance (days)", nextDue: "Next due", lastDone: "Last completed", runScheduler: "Run scheduler now",

@@ -3,8 +3,8 @@
 import { ActionIcon, Alert, Button, Checkbox, Group, NumberInput, SegmentedControl, Select, SimpleGrid, Stack, Switch, Table, Tabs, Text, TextInput, Textarea } from "@mantine/core";
 import { Modal } from "@/components/Modal";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Guard } from "@/components/AppFrame";
 import { PlanImport } from "@/components/PlanImport";
@@ -196,10 +196,75 @@ function Waiting({ amap, search }: { amap: Map<string, string>; search?: string 
   );
 }
 
+interface JobPlanDetail extends JobPlan { description: string | null; crew_size: number; safety_precautions: string | null;
+  tasks: { seq: number; description: string; kind: string; unit: string | null; max_value: number | null }[] }
+
+/** One PM plan: what it is, its checklist (the job plan's tasks) and its next dates with their work orders. Read only. */
+function PlanDetail({ plan, asset, onClose }: { plan: Plan | null; asset?: string; onClose: () => void }) {
+  const { t } = useTranslation();
+  const jp = useQ<JobPlanDetail>(plan ? `/pm/job-plans/${plan.job_plan_id}` : null);
+  const next = useQ<Page<Occ>>(plan ? "/pm/occurrences" : null, plan ? { plan_id: plan.id, limit: 10, status: ["scheduled", "generated", "deferred", "deferral_requested", "cancellation_requested"] } : undefined);
+  const j = jp.data;
+  const row = (label: string, value: React.ReactNode) => <div><Text size="xs" c="dimmed">{label}</Text><Text size="sm">{value || "—"}</Text></div>;
+  return (
+    <Modal opened={!!plan} onClose={onClose} title={plan ? `${plan.code} — ${plan.name}` : ""} size="xl">
+      {plan && (
+        <Stack gap="md">
+          <SimpleGrid cols={{ base: 2, sm: 4 }}>
+            {row(t("common.asset"), asset)}
+            {row(t("pm.frequency"), plan.trigger === "calendar" ? `${plan.frequency_interval} ${plan.frequency_unit} · ${plan.schedule_basis}` : `${plan.meter_interval} (meter)`)}
+            {row(t("pm.lastDone"), fmtDate(plan.last_completed_date))}
+            {row(t("pm.nextDue"), fmtDate(plan.next_due_date))}
+            {row(t("pm.trade"), j?.trade)}
+            {row(t("wo.estHours"), j ? String(j.estimated_hours) : "")}
+            {row(t("pm.crewSize"), j ? String(j.crew_size) : "")}
+            {row(t("wo.safety"), j ? [j.requires_loto && "LOTO", j.requires_permit && "Permit", j.requires_testing && "Test", j.requires_stop && t("wo.lineStopShort")].filter(Boolean).join(", ") : "")}
+          </SimpleGrid>
+          {j?.safety_precautions && <Alert color="orange" p="xs">{j.safety_precautions}</Alert>}
+          <div>
+            <Text fw={600} mb={4}>{t("pm.planChecklist", { code: j?.code ?? "" })}</Text>
+            <Table striped withTableBorder data-testid="plan-checklist">
+              <Table.Tbody>
+                {(j?.tasks ?? []).map((x) => (
+                  <Table.Tr key={x.seq}><Table.Td w={40}>{x.seq}</Table.Td><Table.Td>{x.description}</Table.Td><Table.Td w={90}><Text size="xs" c="dimmed">{x.kind}{x.unit ? ` · ${x.unit}` : ""}</Text></Table.Td></Table.Tr>
+                ))}
+              </Table.Tbody>
+            </Table>
+            {j?.description && <Text size="sm" mt="xs" style={{ whiteSpace: "pre-line" }}>{j.description}</Text>}
+          </div>
+          <div>
+            <Text fw={600} mb={4}>{t("pm.nextDates")}</Text>
+            {next.data && next.data.items.length === 0 ? <Text size="sm" c="dimmed">{t("pm.noNextDates")}</Text> : (
+              <Table withTableBorder data-testid="plan-next">
+                <Table.Tbody>
+                  {(next.data?.items ?? []).map((o) => (
+                    <Table.Tr key={o.id}><Table.Td>{fmtDate(o.due_date)}</Table.Td><Table.Td><StatusBadge value={o.status} /></Table.Td>
+                      <Table.Td>{o.work_order_id && <Link href={`/work-orders/${o.work_order_id}`}>{t("pm.openWo")} →</Link>}</Table.Td></Table.Tr>
+                  ))}
+                </Table.Tbody>
+              </Table>
+            )}
+          </div>
+        </Stack>
+      )}
+    </Modal>
+  );
+}
+
 function PM() {
   const { t } = useTranslation();
   const sp = useSearchParams();
+  const router = useRouter();
   const { can } = useSession();
+  // The open plan is in the address (?plan=…), so the browser's Back button closes it and stays on the list.
+  const openPlan = sp.get("plan");
+  const pushed = useRef(false);
+  const setOpenPlan = (id: string | null) => {
+    const q = new URLSearchParams(sp.toString());
+    if (id) { q.set("plan", id); router.push(`/pm?${q}`, { scroll: false }); pushed.current = true; }
+    else if (pushed.current) { pushed.current = false; router.back(); }
+    else { q.delete("plan"); router.replace(q.size ? `/pm?${q}` : "/pm", { scroll: false }); }
+  };
   const [jp, setJp] = useState(false);
   const [np, setNp] = useState(false);
   const [imp, setImp] = useState(false);
@@ -253,7 +318,7 @@ function PM() {
             <Switch label={t("removal.showInactive")} checked={showOff} onChange={(e) => { setShowOff(e.currentTarget.checked); setPlanOff(0); }} />
             {can("pm.manage") && <RemovePlans path="/pm/plans/remove" ids={picked} onDone={() => setPicked([])} />}
           </Group>
-          <DataTable rows={plans.data?.items} selected={picked} onSelect={can("pm.manage") ? setPicked : undefined} columns={[
+          <DataTable rows={plans.data?.items} onRow={(p) => setOpenPlan(p.id)} selected={picked} onSelect={can("pm.manage") ? setPicked : undefined} columns={[
             { key: "c", label: t("common.code"), render: (p) => p.code }, { key: "n", label: t("common.name"), render: (p) => p.name },
             { key: "a", label: t("common.asset"), render: (p) => amap.get(p.asset_id) },
             { key: "f", label: t("pm.frequency"), render: (p) => (p.trigger === "calendar" ? `${p.frequency_interval} ${p.frequency_unit} · ${p.schedule_basis}` : `${p.meter_interval} (meter)`) },
@@ -278,6 +343,8 @@ function PM() {
       <Modal opened={!!jpSkills} onClose={() => setJpSkills(null)} title={jpSkills ? `${jpSkills.code} · ${t("skill.required")}` : ""}>
         {jpSkills && <RequiredSkills path={`/pm/job-plans/${jpSkills.id}/skills`} canEdit={can("pm.manage") || can("skill.manage")} />}
       </Modal>
+      <PlanDetail plan={openPlan ? plans.data?.items.find((p) => p.id === openPlan) ?? null : null}
+        asset={openPlan ? amap.get(plans.data?.items.find((p) => p.id === openPlan)?.asset_id ?? "") : undefined} onClose={() => setOpenPlan(null)} />
       <NewPlan opened={np} onClose={() => setNp(false)} jobPlans={jobs.data ?? []} />
     </>
   );
