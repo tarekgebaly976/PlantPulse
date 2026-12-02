@@ -4,7 +4,7 @@ import { Alert, Badge, Button, Checkbox, CloseButton, FileInput, Group, NumberIn
 import { Modal } from "@/components/Modal";
 import { useDebouncedValue, useMediaQuery } from "@mantine/hooks";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Guard } from "@/components/AppFrame";
 import { CM_COLOR, ConditionLegend, ControlChart, LevelBadge, type CPoint, type SpecLine } from "@/components/KpiControlChart";
@@ -17,6 +17,10 @@ import { fmtDate, fmtNum, useAssetCodes, useMut, useQ } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import { SearchBox, useSearch } from "@/components/Search";
 import type { Asset, Page } from "@/lib/types";
+
+/** A point with limits but no reading yet is "No reading yet", not "No limits". */
+export const levelOf = (p: MPoint) =>
+  p.last_status === "unknown" && p.last_value === null && [p.warning_low, p.warning_high, p.alarm_low, p.alarm_high].some((x) => x !== null) ? "no_reading" : p.last_status;
 
 export interface MPoint { id: string; code: string; name: string; asset_id: string; technique: string; unit: string; baseline: number | null; warning_low: number | null;
   warning_high: number | null; alarm_low: number | null; alarm_high: number | null; last_status: string; last_value: number | null; last_reading_at: string | null; auto_create_wo: boolean; priority: number }
@@ -146,7 +150,24 @@ function PdM() {
   const sp = useSearchParams();
   const router = useRouter();
   const { can } = useSession();
-  const [sel, setSel] = useState<string | null>(sp.get("point"));
+  // The open point is in the address (?point=…), so the browser's Back button closes the panel and returns to the list
+  // instead of leaving the page; a link to /pdm?point=… still opens that point.
+  const sel = sp.get("point");
+  const pushed = useRef(false);
+  const setSel = (id: string | null) => {
+    const q = new URLSearchParams(sp.toString());
+    if (id) {
+      q.set("point", id);
+      if (sel) router.replace(`/pdm?${q}`, { scroll: false });
+      else { router.push(`/pdm?${q}`, { scroll: false }); pushed.current = true; }
+    } else if (pushed.current) {
+      pushed.current = false;
+      router.back();
+    } else {
+      q.delete("point");
+      router.replace(q.size ? `/pdm?${q}` : "/pdm", { scroll: false });
+    }
+  };
   const [offset, setOffset] = useState(0);
   const [openOnly, setOpenOnly] = useState(true);
   const [add, setAdd] = useState(false);
@@ -209,7 +230,7 @@ function PdM() {
             <DataTable rows={points.data} onRow={(p) => setSel(p.id)} selected={picked} onSelect={can("pdm.manage") ? setPicked : undefined} columns={[
               { key: "c", label: t("common.code"), render: (p) => <Group gap={6} wrap="nowrap"><PrioBadge p={p.priority} /><b>{p.code}</b></Group> }, { key: "a", label: t("common.asset"), render: (p) => amap.get(p.asset_id) },
               { key: "t", label: t("pdm.technique"), render: (p) => p.technique }, { key: "v", label: t("pdm.lastValue"), render: (p) => `${fmtNum(p.last_value)} ${p.unit}` },
-              { key: "s", label: t("common.status"), render: (p) => <LevelBadge value={p.last_status} /> },
+              { key: "s", label: t("common.status"), render: (p) => <LevelBadge value={levelOf(p)} /> },
               { key: "n", label: t("pdm.nelson"), render: (p) => { const r = signals.data?.[p.id]; return r ? <Badge color="red" variant="light" size="sm" title={r.map((x) => `${x}: ${t(`kpi.nelson${x}`)}`).join("\n")}>{t("kpi.rule")} {r.join(",")}</Badge> : null; } }]} />
             {wide && detail ? (
               <Paper withBorder p="md" pos="relative">
