@@ -9,9 +9,9 @@ import { useTranslation } from "react-i18next";
 import { Guard } from "@/components/AppFrame";
 import { PlanImport } from "@/components/PlanImport";
 import { RemovePlans } from "@/components/RemovePlans";
-import { AssetPicker, DataTable, PageHeader, Pager, StatusBadge, TradeInput, TapCheckbox } from "@/components/ui";
+import { AssetPicker, DataTable, PageHeader, Pager, StatusBadge, TradeInput, TapCheckbox, AssetCell } from "@/components/ui";
 import { download, post, put } from "@/lib/api";
-import { fmtDate, useAssetCodes, useMut, useQ } from "@/lib/hooks";
+import { fmtDate, useAssetCodes, useMut, useQ, useAssetLabels } from "@/lib/hooks";
 import { RequiredSkills } from "@/components/Skills";
 import { useSession } from "@/lib/session";
 import { SearchBox, textMatch, useSearch } from "@/components/Search";
@@ -200,7 +200,7 @@ interface JobPlanDetail extends JobPlan { description: string | null; crew_size:
   tasks: { seq: number; description: string; kind: string; unit: string | null; max_value: number | null }[] }
 
 /** One PM plan: what it is, its checklist (the job plan's tasks) and its next dates with their work orders. Read only. */
-function PlanDetail({ plan, asset, onClose }: { plan: Plan | null; asset?: string; onClose: () => void }) {
+function PlanDetail({ plan, asset, onClose }: { plan: Plan | null; asset?: React.ReactNode; onClose: () => void }) {
   const { t } = useTranslation();
   const jp = useQ<JobPlanDetail>(plan ? `/pm/job-plans/${plan.job_plan_id}` : null);
   const next = useQ<Page<Occ>>(plan ? "/pm/occurrences" : null, plan ? { plan_id: plan.id, limit: 10, status: ["scheduled", "generated", "deferred", "deferral_requested", "cancellation_requested"] } : undefined);
@@ -282,6 +282,7 @@ function PM() {
   const occ = useQ<Page<Occ>>("/pm/occurrences", { limit: 100, offset: occOff, q: sq, status: ["scheduled", "generated", "deferred", "deferral_requested", "cancellation_requested"] });
   const approvals = useQ<Page<Occ>>("/pm/occurrences", { limit: 200, q: sq, status: ["deferral_requested", "cancellation_requested"] });
   const amap = useAssetCodes([...(plans.data?.items ?? []), ...(occ.data?.items ?? []), ...(approvals.data?.items ?? [])].map((x) => x.asset_id));
+  const alab = useAssetLabels((plans.data?.items ?? []).map((x) => x.asset_id));
   const run = useMut(() => post<{ work_orders_created: number; occurrences_created: number }>("/pm/scheduler/run", {}), { success: false,
     onDone: (r) => setRunRes(`${r.occurrences_created} occurrences, ${r.work_orders_created} work orders created`) });
   const occCols = [
@@ -320,7 +321,7 @@ function PM() {
           </Group>
           <DataTable rows={plans.data?.items} onRow={(p) => setOpenPlan(p.id)} selected={picked} onSelect={can("pm.manage") ? setPicked : undefined} columns={[
             { key: "c", label: t("common.code"), render: (p) => p.code }, { key: "n", label: t("common.name"), render: (p) => p.name },
-            { key: "a", label: t("common.asset"), render: (p) => amap.get(p.asset_id) },
+            { key: "a", label: t("common.asset"), render: (p) => <AssetCell id={p.asset_id} label={alab.get(p.asset_id)} /> },
             { key: "f", label: t("pm.frequency"), render: (p) => (p.trigger === "calendar" ? `${p.frequency_interval} ${p.frequency_unit} · ${p.schedule_basis}` : `${p.meter_interval} (meter)`) },
             { key: "l", label: t("pm.lastDone"), render: (p) => fmtDate(p.last_completed_date) },
             { key: "d", label: t("pm.nextDue"), render: (p) => fmtDate(p.next_due_date) },
@@ -344,7 +345,7 @@ function PM() {
         {jpSkills && <RequiredSkills path={`/pm/job-plans/${jpSkills.id}/skills`} canEdit={can("pm.manage") || can("skill.manage")} />}
       </Modal>
       <PlanDetail plan={openPlan ? plans.data?.items.find((p) => p.id === openPlan) ?? null : null}
-        asset={openPlan ? amap.get(plans.data?.items.find((p) => p.id === openPlan)?.asset_id ?? "") : undefined} onClose={() => setOpenPlan(null)} />
+        asset={(() => { const a = openPlan ? plans.data?.items.find((p) => p.id === openPlan)?.asset_id : undefined; return a ? <AssetCell id={a} label={alab.get(a)} /> : undefined; })()} onClose={() => setOpenPlan(null)} />
       <NewPlan opened={np} onClose={() => setNp(false)} jobPlans={jobs.data ?? []} />
     </>
   );

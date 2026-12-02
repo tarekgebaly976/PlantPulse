@@ -265,6 +265,24 @@ def asset_codes(body: CodesIn, ctx: Ctx = Depends(require("asset.view")), db: Se
     return {str(i): c for i, c in rows}
 
 
+@router.post("/names")
+def asset_names(body: CodesIn, ctx: Ctx = Depends(require("asset.view")), db: Session = Depends(get_db, scope="function")) -> dict:
+    """Code, name and area (the top of its tree, e.g. the production line or section) per asset id, so lists of plans and
+    points show where a machine is, not only its number."""
+    rows = db.execute(
+        select(Asset.id, Asset.code, Asset.name, Asset.path).where(Asset.plant_id == ctx.plant_id, Asset.id.in_(set(body.ids)))
+    ).all()
+    top = {r.id: (r.path.strip("/").split("/") or [""])[0] for r in rows}
+    tops = {uuid.UUID(t) for t in top.values() if t}
+    names = dict(db.execute(select(Asset.id, Asset.name).where(Asset.plant_id == ctx.plant_id, Asset.id.in_(tops))).all()) if tops else {}
+    out = {}
+    for r in rows:
+        t = top[r.id]
+        area = None if not t or t == str(r.id) else names.get(uuid.UUID(t))
+        out[str(r.id)] = {"code": r.code, "name": r.name, "area": area}
+    return out
+
+
 @router.post("", response_model=AssetOut, status_code=201)
 def create_asset(body: AssetIn, ctx: Ctx = Depends(require("asset.edit")), db: Session = Depends(get_db, scope="function")) -> Asset:
     if not ctx.dept_ok(body.department_id):

@@ -30,6 +30,21 @@ export function useAssetCodes(ids: (string | null | undefined)[]): Map<string, s
   return new Map(Object.entries(q.data ?? {}));
 }
 
+export interface AssetLabel { code: string; name: string; area: string | null }
+
+/** Code, name and area (top of its tree, e.g. the section) per asset id, for lists that should say where a machine is. */
+export function useAssetLabels(ids: (string | null | undefined)[]): Map<string, AssetLabel> {
+  const { plant } = useSession();
+  const uniq = [...new Set(ids.filter((x): x is string => !!x))].sort();
+  const q = useQuery<Record<string, AssetLabel>>({
+    queryKey: [plant?.plant_id, "/assets/names", uniq],
+    queryFn: () => post<Record<string, AssetLabel>>("/assets/names", { ids: uniq }),
+    enabled: !!plant && uniq.length > 0,
+    staleTime: 300_000,
+  });
+  return new Map(Object.entries(q.data ?? {}));
+}
+
 export function useMut<TArgs, TRes = unknown>(fn: (a: TArgs) => Promise<TRes>, opts?: { success?: string | false; onDone?: (r: TRes) => void }) {
   const qc = useQueryClient();
   const { t } = useTranslation();

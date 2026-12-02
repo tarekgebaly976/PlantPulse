@@ -6,7 +6,8 @@ Matching ignores case. Arabic letters that are often typed differently (أ إ آ
 import re
 from typing import Any
 
-from sqlalchemy import ColumnElement, and_, func, or_, select
+from sqlalchemy import ColumnElement, String, and_, cast, exists, func, or_, select
+from sqlalchemy.orm import aliased
 
 from app.models.assets import Asset
 
@@ -64,9 +65,14 @@ def where_text(stmt: Any, q: str | None, *cols: Any, asset_col: Any = None, plan
         cond = match(q, *cols)
         return stmt.where(cond) if cond is not None else stmt
     per_word = []
+    above = aliased(Asset)
     for w in ws:
-        in_asset = asset_col.in_(
-            select(Asset.id).where(Asset.plant_id == plant_id, or_(_like(Asset.code, w), _like(Asset.name, w), _like(Asset.name_ar, w)))
+        # The equipment itself, or any asset above it (e.g. its area or line: "PRE DRYER" finds the plans of its machines).
+        hit = or_(_like(Asset.code, w), _like(Asset.name, w), _like(Asset.name_ar, w))
+        hit_above = or_(_like(above.code, w), _like(above.name, w), _like(above.name_ar, w))
+        under = exists(
+            select(above.id).where(above.plant_id == plant_id, hit_above, Asset.path.like(func.concat("%/", cast(above.id, String), "/%")))
         )
+        in_asset = asset_col.in_(select(Asset.id).where(Asset.plant_id == plant_id, or_(hit, under)))
         per_word.append(or_(*[_like(c, w) for c in cols], in_asset))
     return stmt.where(and_(*per_word))

@@ -9,9 +9,9 @@ import { Guard } from "@/components/AppFrame";
 import { LabelPrint } from "@/components/LabelPrint";
 import { PlanImport } from "@/components/PlanImport";
 import { RemovePlans } from "@/components/RemovePlans";
-import { AssetPicker, DataTable, DeptSelect, PageHeader, StatusBadge, UserPicker } from "@/components/ui";
+import { AssetPicker, DataTable, DeptSelect, PageHeader, StatusBadge, UserPicker, AssetCell } from "@/components/ui";
 import { post } from "@/lib/api";
-import { fmtDate, fmtNum, useAssetCodes, useMut, useQ } from "@/lib/hooks";
+import { fmtDate, fmtNum, useAssetCodes, useMut, useQ, useAssetLabels } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import { SearchBox, textMatch, useSearch } from "@/components/Search";
 import type { Asset, Page } from "@/lib/types";
@@ -31,6 +31,7 @@ function Lube() {
   const tasks = useQ<Task[]>("/lubrication/tasks");
   const cons = useQ<{ lubricant: string; product: string; unit: string; quantity: number; tasks: number }[]>("/lubrication/consumption");
   const amap = useAssetCodes((points.data ?? []).map((p) => p.asset_id));
+  const alab = useAssetLabels((points.data ?? []).map((p) => p.asset_id));
   const lmap = new Map((lubs.data ?? []).map((l) => [l.id, `${l.code} ${l.product}`]));
   const rmap = new Map((routes.data ?? []).map((r) => [r.id, r.code]));
   const gen = useMut((id: string) => post<{ number: string | null; message: string | null }>(`/lubrication/routes/${id}/generate`, {}), { success: false,
@@ -52,7 +53,7 @@ function Lube() {
   const today = new Date().toISOString().slice(0, 10);
   const [search, setSearch] = useSearch();
   const pointById = new Map((points.data ?? []).map((p) => [p.code, p]));
-  const fPoints = (points.data ?? []).filter((p) => textMatch(search, p.code, p.component, p.method, amap.get(p.asset_id), lmap.get(p.lubricant_id), p.route_id ? rmap.get(p.route_id) : ""));
+  const fPoints = (points.data ?? []).filter((p) => textMatch(search, p.code, p.component, p.method, amap.get(p.asset_id), alab.get(p.asset_id)?.name, alab.get(p.asset_id)?.area, lmap.get(p.lubricant_id), p.route_id ? rmap.get(p.route_id) : ""));
   const fRoutes = (routes.data ?? []).filter((r) => textMatch(search, r.code, r.name));
   const fTasks = (tasks.data ?? []).filter((x) => { const pt = pointById.get(x.point_code); return textMatch(search, x.point_code, x.status, pt?.component, pt ? amap.get(pt.asset_id) : ""); });
   const fLubs = (lubs.data ?? []).filter((l) => textMatch(search, l.code, l.manufacturer, l.product, l.kind, l.viscosity_grade, l.specification));
@@ -79,7 +80,7 @@ function Lube() {
         <Tabs.Panel value="points" pt="md">
           {can("lube.manage") && <Group mb="sm"><RemovePlans path="/lubrication/points/remove" ids={picked} onDone={() => setPicked([])} /></Group>}
           <DataTable rows={points.data && fPoints} selected={picked} onSelect={can("lube.manage") ? setPicked : undefined} columns={[
-            { key: "c", label: t("common.code"), render: (p) => p.code }, { key: "a", label: t("common.asset"), render: (p) => <Link href={`/assets/${p.asset_id}`}>{amap.get(p.asset_id)}</Link> },
+            { key: "c", label: t("common.code"), render: (p) => p.code }, { key: "a", label: t("common.asset"), render: (p) => <AssetCell id={p.asset_id} label={alab.get(p.asset_id)} /> },
             { key: "m", label: "Component", render: (p) => p.component }, { key: "l", label: t("lube.lubricant"), render: (p) => lmap.get(p.lubricant_id) },
             { key: "q", label: t("common.quantity"), render: (p) => `${fmtNum(p.quantity)} ${p.unit}` },
             { key: "f", label: t("lube.freqDays"), render: (p) => p.frequency_days ?? `${p.hours_interval} h` }, { key: "r", label: t("lube.routes"), render: (p) => (p.route_id ? rmap.get(p.route_id) : "") },

@@ -7,7 +7,7 @@ import { IconChevronDown, IconChevronRight, IconInbox, IconSitemap } from "@tabl
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { useQ } from "@/lib/hooks";
+import { useQ, type AssetLabel } from "@/lib/hooks";
 import type { AssetNode, Department, Member, Page } from "@/lib/types";
 
 /** Status colours carry one meaning each: grey = not started / paused / not needed, yellow = waiting for someone,
@@ -343,4 +343,16 @@ export function DeptTree({ dept, onPick }: { dept: Department; onPick?: OnPick }
 export function AssetTree({ onPick }: { onPick?: (a: AssetNode) => void }) {
   const depts = useQ<Department[]>("/departments");
   return <>{(depts.data ?? []).map((d) => <DeptTree key={d.id} dept={d} onPick={onPick} />)}</>;
+}
+
+/** Equipment in a list: its number (link to the asset page), its name and its area, so the place is clear without opening it. */
+export function AssetCell({ id, label }: { id: string; label?: AssetLabel }) {
+  if (!label) return null;
+  return (
+    <div style={{ minWidth: 0 }}>
+      <Link href={`/assets/${id}`} onClick={(e) => e.stopPropagation()}>{label.code}</Link>
+      <Text size="xs" lh={1.3}>{label.name}</Text>
+      {label.area && <Text size="xs" c="dimmed" lh={1.3}>📍 {label.area}</Text>}
+    </div>
+  );
 }

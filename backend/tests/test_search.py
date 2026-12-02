@@ -58,3 +58,19 @@ def test_list_search_words_and_new_filters(world):
     assert sup.ok("get", "/work-requests", params={"q": "MIX-7"})["items"][0]["id"] == req["id"]
     assert sup.ok("get", "/work-requests", params={"q": "nothing-like-this"})["total"] == 0
     assert wo["number"]
+
+
+def test_area_names_and_search_through_the_area(world):
+    """Lists show a machine's name and area; searching the area finds the work of the machines under it."""
+    planner = world.api("planner")
+    line = planner.ok("post", "/assets", {"code": "SEC-32-11", "name": "PRE DRYER SECTION", "department_id": str(world.depts["PM"].id),
+                                          "level": "production_line", "criticality": "B"}, status=201)  # fmt: skip
+    roll = mk_asset(planner, world, "32-101", level="unit", parent=line["id"])
+    other = mk_asset(planner, world, "OTHER-LINE")
+    names = planner.ok("post", "/assets/names", {"ids": [roll["id"], line["id"], other["id"]]})
+    assert names[roll["id"]] == {"code": "32-101", "name": "32-101", "area": "PRE DRYER SECTION"}
+    assert names[line["id"]]["area"] is None and names[other["id"]]["area"] is None
+    wo = planner.ok("post", "/work-orders", {"asset_id": roll["id"], "type": "corrective", "title": "Bearing noise"}, status=201)
+    planner.ok("post", "/work-orders", {"asset_id": other["id"], "type": "corrective", "title": "Bearing noise"}, status=201)
+    found = planner.ok("get", "/work-orders", params={"q": "dryer bearing"})["items"]
+    assert [w["id"] for w in found] == [wo["id"]]

@@ -11,9 +11,9 @@ import { CM_COLOR, ConditionLegend, ControlChart, LevelBadge, type CPoint, type 
 import { NewAsset } from "@/components/NewAsset";
 import { PlanImport } from "@/components/PlanImport";
 import { RemovePlans } from "@/components/RemovePlans";
-import { AssetPicker, DataTable, PageHeader, Pager, StatusBadge } from "@/components/ui";
+import { AssetPicker, DataTable, PageHeader, Pager, StatusBadge, AssetCell } from "@/components/ui";
 import { api, download, post, put } from "@/lib/api";
-import { fmtDate, fmtNum, useAssetCodes, useMut, useQ } from "@/lib/hooks";
+import { fmtDate, fmtNum, useAssetCodes, useMut, useQ, useAssetLabels } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import { SearchBox, useSearch } from "@/components/Search";
 import type { Asset, Page } from "@/lib/types";
@@ -190,6 +190,7 @@ function PdM() {
   const [severity, setSeverity] = useState(sp.get("severity") ?? "all");
   const alerts = useQ<Page<CAlert>>("/pdm/alerts", { open_only: openOnly, limit: 50, offset, q: aqd || undefined, severity: severity === "all" ? undefined : severity });
   const amap = useAssetCodes([...(points.data ?? []), ...(alerts.data?.items ?? [])].map((x) => x.asset_id));
+  const alab = useAssetLabels((points.data ?? []).map((x) => x.asset_id));
   const pmap = new Map((points.data ?? []).map((p) => [p.id, p]));
   const n = (v: number | string) => (v === "" ? null : Number(v));
   const create = useMut(() => post("/pdm/points", { ...f, warning_high: n(f.warning_high), alarm_high: n(f.alarm_high), warning_low: n(f.warning_low), alarm_low: n(f.alarm_low),
@@ -228,7 +229,7 @@ function PdM() {
           {(all.data?.length ?? 0) >= 2000 && <Alert color="blue" mb="sm">{t("pdm.capped")}</Alert>}
           <SimpleGrid cols={1} style={wide && point ? { gridTemplateColumns: "minmax(0, 5fr) minmax(0, 7fr)" } : undefined}>
             <DataTable rows={points.data} onRow={(p) => setSel(p.id)} selected={picked} onSelect={can("pdm.manage") ? setPicked : undefined} columns={[
-              { key: "c", label: t("common.code"), render: (p) => <Group gap={6} wrap="nowrap"><PrioBadge p={p.priority} /><b>{p.code}</b></Group> }, { key: "a", label: t("common.asset"), render: (p) => amap.get(p.asset_id) },
+              { key: "c", label: t("common.code"), render: (p) => <Group gap={6} wrap="nowrap"><PrioBadge p={p.priority} /><b>{p.code}</b></Group> }, { key: "a", label: t("common.asset"), render: (p) => <AssetCell id={p.asset_id} label={alab.get(p.asset_id)} /> },
               { key: "t", label: t("pdm.technique"), render: (p) => p.technique }, { key: "v", label: t("pdm.lastValue"), render: (p) => `${fmtNum(p.last_value)} ${p.unit}` },
               { key: "s", label: t("common.status"), render: (p) => <LevelBadge value={levelOf(p)} /> },
               { key: "n", label: t("pdm.nelson"), render: (p) => { const r = signals.data?.[p.id]; return r ? <Badge color="red" variant="light" size="sm" title={r.map((x) => `${x}: ${t(`kpi.nelson${x}`)}`).join("\n")}>{t("kpi.rule")} {r.join(",")}</Badge> : null; } }]} />
