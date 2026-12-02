@@ -47,8 +47,11 @@ export function qs(q?: Query): string {
   return s ? `?${s}` : "";
 }
 
+/** The interface language, so the server answers in it (its messages; English where it has no translation). */
+const lang = (): string => (typeof document !== "undefined" && document.documentElement.lang) || "en";
+
 export async function api<T = unknown>(method: string, path: string, body?: unknown, query?: Query): Promise<T> {
-  const headers: Record<string, string> = { Accept: "application/json" };
+  const headers: Record<string, string> = { Accept: "application/json", "X-Lang": lang() };
   if (currentPlant) headers["X-Plant-Id"] = currentPlant;
   if (method !== "GET") headers["X-CSRF-Token"] = csrfToken ?? readCookie("cmms_csrf") ?? "";
   let payload: BodyInit | undefined;
@@ -77,7 +80,7 @@ export const del = <T>(path: string) => api<T>("DELETE", path);
 
 /** Authenticated download (blob) for exports/reports/attachments, preserving cookies and plant header. */
 export async function download(path: string, query?: Query, filename?: string): Promise<void> {
-  const res = await fetch(`/api/v1${path}${qs(query)}`, { headers: currentPlant ? { "X-Plant-Id": currentPlant } : {}, credentials: "same-origin" });
+  const res = await fetch(`/api/v1${path}${qs(query)}`, { headers: { "X-Lang": lang(), ...(currentPlant ? { "X-Plant-Id": currentPlant } : {}) }, credentials: "same-origin" });
   if (!res.ok) {
     const detail = await res.json().then((j: { detail?: unknown }) => (typeof j.detail === "string" ? j.detail : null)).catch(() => null);
     throw new ApiError(res.status, detail ?? `Download failed (${res.status})`);
@@ -93,7 +96,7 @@ export async function download(path: string, query?: Query, filename?: string): 
 
 /** POST a form and save the response body as a file (e.g. import error reports). */
 export async function downloadPost(path: string, body: FormData, filename: string): Promise<void> {
-  const headers: Record<string, string> = { "X-CSRF-Token": csrfToken ?? readCookie("cmms_csrf") ?? "" };
+  const headers: Record<string, string> = { "X-CSRF-Token": csrfToken ?? readCookie("cmms_csrf") ?? "", "X-Lang": lang() };
   if (currentPlant) headers["X-Plant-Id"] = currentPlant;
   const res = await fetch(`/api/v1${path}`, { method: "POST", body, headers, credentials: "same-origin" });
   if (!res.ok) throw new ApiError(res.status, `Download failed (${res.status})`);
@@ -107,7 +110,7 @@ export async function downloadPost(path: string, body: FormData, filename: strin
 
 /** Fetch an authenticated binary (e.g. QR PNG) as an object URL for <img>. */
 export async function blobUrl(path: string): Promise<string> {
-  const res = await fetch(`/api/v1${path}`, { headers: currentPlant ? { "X-Plant-Id": currentPlant } : {}, credentials: "same-origin" });
+  const res = await fetch(`/api/v1${path}`, { headers: { "X-Lang": lang(), ...(currentPlant ? { "X-Plant-Id": currentPlant } : {}) }, credentials: "same-origin" });
   if (!res.ok) throw new ApiError(res.status, `Load failed (${res.status})`);
   return URL.createObjectURL(await res.blob());
 }

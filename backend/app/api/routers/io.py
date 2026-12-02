@@ -3,7 +3,7 @@ import io
 import uuid
 from datetime import date
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import Response, StreamingResponse
 from openpyxl import Workbook
 from sqlalchemy import select
@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import Ctx, require
 from app.core.db import get_db
+from app.core.i18n import lang_of, tr_tree
 from app.models.assets import Asset
 from app.models.tenancy import Department
 from app.models.workorders import WorkOrder
@@ -59,9 +60,12 @@ def template(kind: str, ctx: Ctx = Depends(require("asset.view"))) -> Response:
 
 @router.post("/imports/assets/preview")
 def preview_assets(
-    file: UploadFile = File(...), ctx: Ctx = Depends(require("asset.import")), db: Session = Depends(get_db, scope="function")
+    request: Request,
+    file: UploadFile = File(...),
+    ctx: Ctx = Depends(require("asset.import")),
+    db: Session = Depends(get_db, scope="function"),
 ) -> dict:
-    return _strip(imp.validate_assets(db, ctx.plant, _read(file)))
+    return tr_tree(_strip(imp.validate_assets(db, ctx.plant, _read(file))), lang_of(request.headers.get("x-lang")))
 
 
 @router.post("/imports/assets/commit")
@@ -77,9 +81,12 @@ def commit_assets(
 
 @router.post("/imports/parts/preview")
 def preview_parts(
-    file: UploadFile = File(...), ctx: Ctx = Depends(require("inventory.manage")), db: Session = Depends(get_db, scope="function")
+    request: Request,
+    file: UploadFile = File(...),
+    ctx: Ctx = Depends(require("inventory.manage")),
+    db: Session = Depends(get_db, scope="function"),
 ) -> dict:
-    return _strip(imp.validate_parts(db, ctx.plant, _read(file)))
+    return tr_tree(_strip(imp.validate_parts(db, ctx.plant, _read(file))), lang_of(request.headers.get("x-lang")))
 
 
 @router.post("/imports/parts/commit")
@@ -145,6 +152,7 @@ def _replace(kind: str, replace: bool, db: Session, ctx: Ctx, rows: list[dict]) 
 
 @router.post("/imports/{kind}/preview")
 def preview_plans(
+    request: Request,
     kind: str,
     file: UploadFile = File(...),
     replace: bool = Form(False),
@@ -159,7 +167,7 @@ def preview_plans(
         out = summary(_validate(kind, validate, db, ctx, rows))
     finally:
         sp.rollback()
-    return out | ({"replaced": replaced} if replaced is not None else {})
+    return tr_tree(out, lang_of(request.headers.get("x-lang"))) | ({"replaced": replaced} if replaced is not None else {})
 
 
 @router.post("/imports/{kind}/commit")

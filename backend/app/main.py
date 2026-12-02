@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.routers import (
     admin,
@@ -41,6 +42,7 @@ from app.api.routers import (
 from app.core.config import get_settings
 from app.core.db import SessionLocal, engine
 from app.core.errors import DomainError
+from app.core.i18n import lang_of, tr, tr_tree
 from app.core.logging import configure_logging
 from app.services.common import sync_rbac
 
@@ -103,13 +105,19 @@ def create_app() -> FastAPI:
             strict = path in (f"{API}/auth/login", f"{API}/auth/forgot-password", f"{API}/auth/reset-password")
             lim = login_limiter if strict else limiter
             if not lim.allow(ip):
-                return JSONResponse({"detail": "Rate limit exceeded"}, status_code=429, headers={"Retry-After": "60"})
+                return JSONResponse(
+                    {"detail": tr("Rate limit exceeded", lang_of(request.headers.get("x-lang")))},
+                    status_code=429,
+                    headers={"Retry-After": "60"},
+                )
         start = time.perf_counter()
         try:
             response = await call_next(request)
         except Exception:
             log.exception("unhandled error", extra={"request_id": rid, "path": path, "method": request.method})
-            response = JSONResponse({"detail": "Internal server error", "request_id": rid}, status_code=500)
+            response = JSONResponse(
+                {"detail": tr("Internal server error", lang_of(request.headers.get("x-lang"))), "request_id": rid}, status_code=500
+            )
         dur = round((time.perf_counter() - start) * 1000, 1)
         response.headers["X-Request-Id"] = rid
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
@@ -127,20 +135,29 @@ def create_app() -> FastAPI:
             )
         return response
 
+    # Messages in the app's language (X-Lang header; app/core/i18n.py). English when there is no translation.
+    def lang(request: Request) -> str:
+        return lang_of(request.headers.get("x-lang"))
+
     @app.exception_handler(DomainError)
-    async def domain_error(_: Request, e: DomainError) -> JSONResponse:
-        return JSONResponse({"detail": e.message, "code": e.code}, status_code=e.status_code)
+    async def domain_error(request: Request, e: DomainError) -> JSONResponse:
+        return JSONResponse({"detail": tr(e.message, lang(request)), "code": e.code}, status_code=e.status_code)
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, e: StarletteHTTPException) -> JSONResponse:
+        return JSONResponse({"detail": tr_tree({"detail": e.detail}, lang(request))["detail"]}, status_code=e.status_code,
+                            headers=getattr(e, "headers", None))  # fmt: skip
 
     @app.exception_handler(StaleDataError)
-    async def stale(_: Request, e: StaleDataError) -> JSONResponse:
-        return JSONResponse({"detail": "Record was modified concurrently; reload and retry", "code": "stale"}, status_code=409)
+    async def stale(request: Request, e: StaleDataError) -> JSONResponse:
+        msg = tr("Record was modified concurrently; reload and retry", lang(request))
+        return JSONResponse({"detail": msg, "code": "stale"}, status_code=409)
 
     @app.exception_handler(IntegrityError)
-    async def integrity(_: Request, e: IntegrityError) -> JSONResponse:
+    async def integrity(request: Request, e: IntegrityError) -> JSONResponse:
         log.warning("integrity error: %s", str(e.orig)[:300])
-        return JSONResponse(
-            {"detail": "Conflicts with existing data (duplicate or invalid reference)", "code": "integrity"}, status_code=409
-        )
+        msg = tr("Conflicts with existing data (duplicate or invalid reference)", lang(request))
+        return JSONResponse({"detail": msg, "code": "integrity"}, status_code=409)
 
     @app.exception_handler(RequestValidationError)
     async def validation(_: Request, e: RequestValidationError) -> JSONResponse:
@@ -165,7 +182,8 @@ def create_app() -> FastAPI:
             # company code once. Its sign-in page links back there ("Change the company code"), also on the demo.
             "android_app_url": ANDROID_APP_URL if live and (s.app_live or not s.customer_instance) else None,
             "company_switch_url": f"https://{s.product_domain}/app?change=1"
-            if s.product_domain and (not label or label.startswith("DEMO")) else None,
+            if s.product_domain and (not label or label.startswith("DEMO"))
+            else None,
         }
 
     @app.api_route(f"{API}/health/ready", methods=["GET", "HEAD"], tags=["health"])
