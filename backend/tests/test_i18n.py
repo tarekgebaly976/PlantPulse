@@ -32,3 +32,13 @@ def test_errors_and_import_checks_follow_the_app_language(world):
     assert msgs[2] == "لم يتم العثور على المعدة رقم NOPE." and "التكرار (frequency)" in msgs[3]
     r = api.post("/imports/pm_plans/commit", files=_xlsx(bad), headers=AR_HDR)
     assert r.status_code == 422 and r.json()["detail"]["message"] == "الملف يحتوي على أخطاء، ولم يتم استيراد أي بيانات."
+
+
+def test_texts_the_system_wrote_are_shown_in_the_app_language(world):
+    api = world.api("planner")
+    line = mk_asset(api, world, "AR-LINE2")
+    mk_asset(api, world, "AR-PRESS", level="unit", parent=line["id"])
+    api.ok("post", "/imports/pm_plans/commit", files=_xlsx([HEADER, ["AR-PRESS", "yearly", "Change bearings", "Mechanical", 60, 2, "yes", "", ""]]))
+    jp = next(j for j in api.get("/pm/job-plans").json() if j["code"].startswith("AR-PRESS"))
+    assert api.get(f"/pm/job-plans/{jp['id']}").json()["safety_precautions"] == "Machine shutdown required (offline task)."
+    assert api.get(f"/pm/job-plans/{jp['id']}", headers=AR_HDR).json()["safety_precautions"] == "يتطلب تنفيذ هذه المهمة إيقاف الماكينة."

@@ -1,7 +1,7 @@
 import uuid
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
 from pydantic import Field, model_validator
 from sqlalchemy import select
@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import Ctx, require
 from app.api.pagination import PageQ, paginate
 from app.core.db import get_db
+from app.core.i18n import lang_of, tr
 from app.models.assets import Asset, Meter
 from app.models.enums import (
     ChecklistKind,
@@ -89,7 +90,9 @@ def list_job_plans(ctx: Ctx = Depends(require("pm.view")), db: Session = Depends
 
 
 @router.get("/job-plans/{jp_id}")
-def get_job_plan(jp_id: uuid.UUID, ctx: Ctx = Depends(require("pm.view")), db: Session = Depends(get_db, scope="function")) -> dict:
+def get_job_plan(
+    jp_id: uuid.UUID, request: Request, ctx: Ctx = Depends(require("pm.view")), db: Session = Depends(get_db, scope="function")
+) -> dict:
     jp = db.get(JobPlan, jp_id)
     if jp is None or jp.plant_id != ctx.plant_id:
         raise HTTPException(404, "Job plan not found")
@@ -97,8 +100,11 @@ def get_job_plan(jp_id: uuid.UUID, ctx: Ctx = Depends(require("pm.view")), db: S
     mats = db.execute(
         select(JobPlanMaterial, Part).join(Part, Part.id == JobPlanMaterial.part_id).where(JobPlanMaterial.job_plan_id == jp.id)
     ).all()
+    lang = lang_of(request.headers.get("x-lang"))  # texts the system wrote, in the app's language
+    head = JobPlanOut.model_validate(jp).model_dump()
+    head["safety_precautions"] = tr(head["safety_precautions"], lang) if head.get("safety_precautions") else head.get("safety_precautions")
     return {
-        **JobPlanOut.model_validate(jp).model_dump(),
+        **head,
         "tasks": [
             {
                 "seq": t.seq,

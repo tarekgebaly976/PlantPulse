@@ -1,7 +1,7 @@
 import uuid
 from datetime import UTC, date, datetime, timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -10,6 +10,7 @@ from app.api.deps import Ctx, require
 from app.api.pagination import PageQ, paginate
 from app.core.db import get_db
 from app.core.errors import DomainError
+from app.core.i18n import lang_of, tr
 from app.models.assets import Asset, FailureCode
 from app.models.enums import OPEN_WO_STATUSES, FailureCodeKind, Priority, RequestStatus, WOStatus, WOType
 from app.models.identity import User
@@ -550,8 +551,23 @@ def get_work_order(wo_id: uuid.UUID, ctx: Ctx = Depends(require("wo.view")), db:
 
 
 @router.get("/work-orders/{wo_id}/detail")
-def wo_detail(wo_id: uuid.UUID, ctx: Ctx = Depends(require("wo.view")), db: Session = Depends(get_db, scope="function")) -> dict:
-    """Everything a technician needs on one screen."""
+def wo_detail(
+    wo_id: uuid.UUID, request: Request, ctx: Ctx = Depends(require("wo.view")), db: Session = Depends(get_db, scope="function")
+) -> dict:
+    """Everything a technician needs on one screen. Texts the system wrote are shown in the app's language."""
+    out = _wo_detail(wo_id, ctx, db)
+    lang = lang_of(request.headers.get("x-lang"))
+    w = out["work_order"]
+    for k in ("safety_requirements", "description"):
+        if isinstance(w.get(k), str):
+            w[k] = tr(w[k], lang)
+    for h in out.get("history", []):
+        if isinstance(h.get("comment"), str):
+            h["comment"] = tr(h["comment"], lang)
+    return out
+
+
+def _wo_detail(wo_id: uuid.UUID, ctx: Ctx, db: Session) -> dict:
     wo = get_wo(db, ctx, wo_id)
     asset = db.get(Asset, wo.asset_id)
     users = {u.id: u.full_name for u in db.execute(select(User).where(User.organization_id == ctx.plant.organization_id)).scalars()}

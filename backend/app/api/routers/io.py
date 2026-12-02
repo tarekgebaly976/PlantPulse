@@ -482,9 +482,9 @@ def export_kpis(
 
 @router.get("/reports/work-orders/{wo_id}.pdf")
 def wo_pdf(wo_id: uuid.UUID, ctx: Ctx = Depends(require("wo.view")), db: Session = Depends(get_db, scope="function")) -> StreamingResponse:
-    from app.api.routers.workorders import wo_detail
+    from app.api.routers.workorders import _wo_detail
 
-    detail = wo_detail(wo_id, ctx, db)
+    detail = _wo_detail(wo_id, ctx, db)
     pdf = reports.work_order_pdf(ctx.plant, detail)
     return StreamingResponse(
         io.BytesIO(pdf),
