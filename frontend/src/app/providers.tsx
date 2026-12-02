@@ -29,6 +29,11 @@ const theme = createTheme({
     Card: { defaultProps: { shadow: "xs", radius: "md" } },
     Paper: { defaultProps: { radius: "md" } },
     Badge: { defaultProps: { radius: "sm" } },
+    // Drop-down lists: taller (about 10 options) and the scrollbar shown whenever there is more to see, so a long list
+    // (e.g. work order statuses) is obviously scrollable with the mouse, not only with the arrow keys.
+    ...Object.fromEntries(["Select", "MultiSelect", "Autocomplete", "TagsInput"].map((c) => [c, {
+      defaultProps: { maxDropdownHeight: 400, scrollAreaProps: { type: "auto", scrollbarSize: 10, offsetScrollbars: "y" } },
+    }])),
   },
 });
 

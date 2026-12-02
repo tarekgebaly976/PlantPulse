@@ -81,7 +81,8 @@ function List() {
         {result ? <Stack>
           <Alert color={result.skipped.length ? "orange" : "teal"}>{t("planning.result", { d: result.done.length, s: result.skipped.length })}</Alert>
           {result.skipped.slice(0, 50).map((x, i) => <Text key={i} size="sm">{x.number ?? "—"}: {x.reason}</Text>)}
-          <Button onClick={() => setFinish(false)}>{t("common.close")}</Button>
+          {/* Focused when the result shows, so Enter (or Esc) closes it without the mouse. */}
+          <Button autoFocus onClick={() => setFinish(false)}>{t("common.close")}</Button>
         </Stack> : <Stack>
           <Text size="sm" c="dimmed">{t("planning.bulkHint")}</Text>
           <SegmentedControl value={action} onChange={setAction} data={[{ value: "close", label: t("planning.close") }, { value: "cancel", label: t("planning.cancel") }]} />
