@@ -190,7 +190,7 @@ function PdM() {
   const [severity, setSeverity] = useState(sp.get("severity") ?? "all");
   const alerts = useQ<Page<CAlert>>("/pdm/alerts", { open_only: openOnly, limit: 50, offset, q: aqd || undefined, severity: severity === "all" ? undefined : severity });
   const amap = useAssetCodes([...(points.data ?? []), ...(alerts.data?.items ?? [])].map((x) => x.asset_id));
-  const alab = useAssetLabels((points.data ?? []).map((x) => x.asset_id));
+  const alab = useAssetLabels([...(points.data ?? []), ...(alerts.data?.items ?? [])].map((x) => x.asset_id));
   const pmap = new Map((points.data ?? []).map((p) => [p.id, p]));
   const n = (v: number | string) => (v === "" ? null : Number(v));
   const create = useMut(() => post("/pdm/points", { ...f, warning_high: n(f.warning_high), alarm_high: n(f.alarm_high), warning_low: n(f.warning_low), alarm_low: n(f.alarm_low),
@@ -251,7 +251,7 @@ function PdM() {
           <Text size="xs" c="dimmed" mb="xs">{t("pdm.levelHint")}</Text>
           <DataTable rows={alerts.data?.items} onRow={(a) => router.push(`/pdm/alerts/${a.id}`)} columns={[
             { key: "d", label: t("common.createdAt"), render: (a) => fmtDate(a.created_at, undefined, true) },
-            { key: "p", label: t("pdm.point"), render: (a) => { const pt = pmap.get(a.point_id); return pt ? <><b>{pt.code}</b><Text size="xs" c="dimmed" lineClamp={1}>{pt.name}</Text></> : null; } }, { key: "a", label: t("common.asset"), render: (a) => amap.get(a.asset_id) },
+            { key: "p", label: t("pdm.point"), render: (a) => { const pt = pmap.get(a.point_id); return pt ? <><b>{pt.code}</b><Text size="xs" c="dimmed" lineClamp={1}>{pt.name}</Text></> : null; } }, { key: "a", label: t("common.asset"), render: (a) => <AssetCell id={a.asset_id} label={alab.get(a.asset_id)} /> },
             { key: "sv", label: t("pdm.level"), render: (a) => <LevelBadge value={a.severity} /> }, { key: "s", label: t("common.status"), render: (a) => <StatusBadge value={a.status} /> },
             { key: "m", label: t("common.description"), render: (a) => a.message }]} />
           <Pager page={alerts.data} setPage={(p) => setOffset((p - 1) * 50)} />

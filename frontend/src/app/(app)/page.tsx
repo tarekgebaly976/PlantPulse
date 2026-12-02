@@ -11,8 +11,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Loading, PageHeader, StatusBadge } from "@/components/ui";
-import { fmtDate, fmtNum, useAssetCodes, useMut, useQ } from "@/lib/hooks";
+import { Loading, PageHeader, StatusBadge, assetLine } from "@/components/ui";
+import { fmtDate, fmtNum, useMut, useQ, useAssetLabels } from "@/lib/hooks";
 import type { Page, WorkOrder } from "@/lib/types";
 import { useSession } from "@/lib/session";
 import { latestMonth, status, STATUS_COLOR, type KpiCard, type Status } from "@/lib/kpiStatus";
@@ -132,7 +132,7 @@ function Attention({ today, defaultMine }: { today: string; defaultMine: boolean
   const { t } = useTranslation();
   const [scope, setScope] = useState<"mine" | "all">(defaultMine ? "mine" : "all");
   const q = useQ<Page<WorkOrder>>("/work-orders", { open_only: true, assigned_to_me: scope === "mine", sort: "priority", limit: 8 });
-  const amap = useAssetCodes((q.data?.items ?? []).map((w) => w.asset_id));
+  const alab = useAssetLabels((q.data?.items ?? []).map((w) => w.asset_id));
   const rows = q.data?.items;
   return (
     <Card withBorder padding="md" h="100%">
@@ -161,7 +161,7 @@ function Attention({ today, defaultMine }: { today: string; defaultMine: boolean
                     </Group>
                     <Group gap={6} wrap="wrap">
                       <Text size="xs" c="dimmed" className="mono">{w.number}</Text>
-                      <Text size="xs" c="dimmed">· {amap.get(w.asset_id) ?? "…"}</Text>
+                      <Text size="xs" c="dimmed">· {assetLine(alab.get(w.asset_id))}</Text>
                       <StatusBadge value={w.status} size="xs" />
                     </Group>
                   </Stack>

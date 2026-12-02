@@ -173,7 +173,7 @@ function Waiting({ amap, search }: { amap: Map<string, string>; search?: string 
   const [sel, setSel] = useState<string[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
   const q = useQ<Page<Occ>>("/pm/occurrences", { waiting: true, limit: 100, offset: off, q: search });
-  const codes = useAssetCodes((q.data?.items ?? []).map((o) => o.asset_id));
+  const codes = useAssetLabels((q.data?.items ?? []).map((o) => o.asset_id));
   const rel = useMut(() => post<{ work_orders: string[] }>("/pm/occurrences/release", { occurrence_ids: sel }), { success: false,
     onDone: (r) => { setMsg(t("planning.released", { n: r.work_orders.length })); setSel([]); } });
   const items = q.data?.items ?? [];
@@ -188,7 +188,7 @@ function Waiting({ amap, search }: { amap: Map<string, string>; search?: string 
           onChange={(e) => { const ids = items.map((o) => o.id); setSel(e.currentTarget.checked ? [...new Set([...sel, ...ids])] : sel.filter((x) => !ids.includes(x))); }} />,
           render: (o: Occ) => <TapCheckbox aria-label="select" checked={sel.includes(o.id)} onChange={(e) => setSel(e.currentTarget.checked ? [...sel, o.id] : sel.filter((x) => x !== o.id))} /> }] : []),
         { key: "p", label: t("pm.plans"), render: (o) => o.plan_code },
-        { key: "a", label: t("common.asset"), render: (o) => (o.asset_id ? codes.get(o.asset_id) ?? amap.get(o.asset_id) : "") },
+        { key: "a", label: t("common.asset"), render: (o) => (o.asset_id ? <AssetCell id={o.asset_id} label={codes.get(o.asset_id)} /> : "") },
         { key: "d", label: t("common.dueDate"), render: (o) => o.due_date },
         { key: "s", label: t("common.status"), render: (o) => <StatusBadge value={o.status} /> }]} />
       <Pager page={q.data} setPage={(p) => setOff((p - 1) * 100)} />
@@ -282,12 +282,12 @@ function PM() {
   const occ = useQ<Page<Occ>>("/pm/occurrences", { limit: 100, offset: occOff, q: sq, status: ["scheduled", "generated", "deferred", "deferral_requested", "cancellation_requested"] });
   const approvals = useQ<Page<Occ>>("/pm/occurrences", { limit: 200, q: sq, status: ["deferral_requested", "cancellation_requested"] });
   const amap = useAssetCodes([...(plans.data?.items ?? []), ...(occ.data?.items ?? []), ...(approvals.data?.items ?? [])].map((x) => x.asset_id));
-  const alab = useAssetLabels((plans.data?.items ?? []).map((x) => x.asset_id));
+  const alab = useAssetLabels([...(plans.data?.items ?? []), ...(occ.data?.items ?? []), ...(approvals.data?.items ?? [])].map((x) => x.asset_id));
   const run = useMut(() => post<{ work_orders_created: number; occurrences_created: number }>("/pm/scheduler/run", {}), { success: false,
     onDone: (r) => setRunRes(`${r.occurrences_created} occurrences, ${r.work_orders_created} work orders created`) });
   const occCols = [
     { key: "p", label: t("pm.plans"), render: (o: Occ) => o.plan_code },
-    { key: "as", label: t("common.asset"), render: (o: Occ) => (o.asset_id ? amap.get(o.asset_id) : "") },
+    { key: "as", label: t("common.asset"), render: (o: Occ) => (o.asset_id ? <AssetCell id={o.asset_id} label={alab.get(o.asset_id)} /> : "") },
     { key: "d", label: t("common.dueDate"), render: (o: Occ) => <>{o.due_date}{o.due_date !== o.original_due_date && ` (${o.original_due_date})`}</> },
     { key: "s", label: t("common.status"), render: (o: Occ) => <StatusBadge value={o.status} /> },
     { key: "r", label: t("common.reason"), render: (o: Occ) => o.request_reason ? `${o.request_reason}${o.requested_new_date ? ` → ${o.requested_new_date}` : ""}` : "" },

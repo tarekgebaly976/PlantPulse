@@ -345,6 +345,9 @@ export function AssetTree({ onPick }: { onPick?: (a: AssetNode) => void }) {
   return <>{(depts.data ?? []).map((d) => <DeptTree key={d.id} dept={d} onPick={onPick} />)}</>;
 }
 
+/** Equipment as one line of text: "32-501 · HEAD BOX RAISE/LOWER UNIT · 📍 HEAD BOX". */
+export const assetLine = (l?: AssetLabel) => (l ? [l.code, l.name !== l.code ? l.name : null, l.area ? `📍 ${l.area}` : null].filter(Boolean).join(" · ") : "…");
+
 /** Equipment in a list: its number (link to the asset page), its name and its area, so the place is clear without opening it. */
 export function AssetCell({ id, label }: { id: string; label?: AssetLabel }) {
   if (!label) return null;

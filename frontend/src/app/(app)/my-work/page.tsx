@@ -6,8 +6,8 @@ import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { SearchBox, textMatch } from "@/components/Search";
-import { Loading, PageHeader, StatusBadge } from "@/components/ui";
-import { fmtDate, useAssetCodes, useQ } from "@/lib/hooks";
+import { Loading, PageHeader, StatusBadge, assetLine } from "@/components/ui";
+import { fmtDate, useQ, useAssetLabels } from "@/lib/hooks";
 import type { Page, WorkOrder } from "@/lib/types";
 
 const PRIO: Record<string, string> = { P1: "red", P2: "orange", P3: "blue", P4: "gray" };
@@ -16,10 +16,10 @@ export default function MyWork() {
   const { t } = useTranslation();
   const [scope, setScope] = useState("open");
   const q = useQ<Page<WorkOrder>>("/work-orders", { assigned_to_me: true, open_only: scope === "open", limit: 100, sort: "due_date" });
-  const amap = useAssetCodes((q.data?.items ?? []).map((w) => w.asset_id));
+  const alab = useAssetLabels((q.data?.items ?? []).map((w) => w.asset_id));
   const today = new Date().toISOString().slice(0, 10);
   const [search, setSearch] = useState("");
-  const items = (q.data?.items ?? []).filter((w) => textMatch(search, w.number, w.title, amap.get(w.asset_id), w.status));
+  const items = (q.data?.items ?? []).filter((w) => textMatch(search, w.number, w.title, assetLine(alab.get(w.asset_id)), w.status));
   return (
     <>
       <PageHeader title={t("nav.myWork")}>
@@ -50,7 +50,7 @@ export default function MyWork() {
                   <Text fw={700}>{w.title}</Text>
                 </Group>
                 <Group gap="md" mt={6}>
-                  <Group gap={4}><IconMapPin size={15} color="var(--mantine-color-dimmed)" /><Text size="sm" c="dimmed">{amap.get(w.asset_id) ?? "…"}</Text></Group>
+                  <Group gap={4}><IconMapPin size={15} color="var(--mantine-color-dimmed)" /><Text size="sm" c="dimmed">{assetLine(alab.get(w.asset_id))}</Text></Group>
                   <Group gap={4}><IconCalendar size={15} color={late ? "var(--mantine-color-red-6)" : "var(--mantine-color-dimmed)"} />
                     <Text size="sm" c={late ? "red.7" : "dimmed"} fw={late ? 700 : 400}>{fmtDate(w.due_date)}</Text></Group>
                   <Text size="sm" c="dimmed">{t(`woType.${w.type}`)}</Text>

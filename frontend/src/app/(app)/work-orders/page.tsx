@@ -8,9 +8,9 @@ import { Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Guard } from "@/components/AppFrame";
 import { PlanImport } from "@/components/PlanImport";
-import { DataTable, PageHeader, Pager, StatusBadge, UserPicker, TapCheckbox } from "@/components/ui";
+import { DataTable, PageHeader, Pager, StatusBadge, UserPicker, TapCheckbox, AssetCell } from "@/components/ui";
 import { download, post } from "@/lib/api";
-import { fmtDate, fmtMoney, useAssetCodes, useMut, useQ } from "@/lib/hooks";
+import { fmtDate, fmtMoney, useMut, useQ, useAssetLabels } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import { SearchBox, useSearch } from "@/components/Search";
 import type { Asset, Page, WorkOrder } from "@/lib/types";
@@ -33,7 +33,7 @@ function List() {
   const [bulk, setBulk] = useState(false);
   const [tech, setTech] = useState<string | null>(null);
   const data = useQ<Page<WorkOrder>>("/work-orders", { q: dq || undefined, status, type, open_only: openOnly, overdue, limit: 50, offset });
-  const amap = useAssetCodes((data.data?.items ?? []).map((w) => w.asset_id));
+  const alab = useAssetLabels((data.data?.items ?? []).map((w) => w.asset_id));
   const [finish, setFinish] = useState(false);
   const [imp, setImp] = useState(false);
   const [action, setAction] = useState("close");
@@ -68,7 +68,7 @@ function List() {
             onChange={(e) => setSel(e.currentTarget.checked ? [...sel, w.id] : sel.filter((x) => x !== w.id))} />) }] : []),
         { key: "n", label: t("wo.number"), render: (w) => <span className="mono">{w.number}</span> },
         { key: "t", label: t("wo.title"), render: (w) => w.title },
-        { key: "a", label: t("common.asset"), render: (w) => amap.get(w.asset_id) ?? "…" },
+        { key: "a", label: t("common.asset"), render: (w) => <AssetCell id={w.asset_id} label={alab.get(w.asset_id)} /> },
         { key: "ty", label: t("common.type"), render: (w) => t(`woType.${w.type}`) },
         { key: "p", label: t("common.priority"), render: (w) => <StatusBadge value={w.priority} /> },
         { key: "s", label: t("common.status"), render: (w) => <StatusBadge value={w.status} /> },

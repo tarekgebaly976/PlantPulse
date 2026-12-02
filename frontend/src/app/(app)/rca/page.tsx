@@ -141,7 +141,7 @@ function List() {
       <DataTable rows={q.data?.items} onRow={(r) => router.push(`/rca/${r.id}`)} columns={[
         { key: "n", label: t("rca.cols.number"), render: (r) => <><span className="nowrap">{r.number}</span>{r.recurrence_count > 0 && <Badge ms={6} size="xs" color="red">↻ {r.recurrence_count}</Badge>}</> },
         { key: "t", label: t("common.description"), render: (r) => <Stack gap={2}><Text size="sm">{r.title}</Text><ReasonBadges reasons={r.trigger_reasons} /></Stack> },
-        { key: "a", label: t("common.asset"), render: (r) => r.asset ? <>{r.asset.code} <StatusBadge value={r.asset.criticality} size="xs" /></> : "—" },
+        { key: "a", label: t("common.asset"), render: (r) => r.asset ? <div><span>{r.asset.code} <StatusBadge value={r.asset.criticality} size="xs" /></span><Text size="xs" lh={1.3}>{r.asset.name}</Text></div> : "—" },
         { key: "f", label: t("rca.cols.failureMode"), render: (r) => r.failure_mode ? `${r.failure_mode.code} ${r.failure_mode.description}` : "—", hideOnMobile: true },
         { key: "d", label: t("rca.cols.downtime"), render: (r) => fmtNum(r.downtime_hours), hideOnMobile: true },
         { key: "l", label: t("rca.cols.leader"), render: (r) => r.leader ?? "—" },
