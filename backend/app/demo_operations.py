@@ -453,6 +453,9 @@ def build(db: Session, password: str, now: datetime | None = None) -> str:
     _cutting(db, plant, m, ref, current)
     db.flush()
     alert_svc.evaluate(db, plant)
+    from app.demo_qr import stabilize_demo_qr
+
+    stabilize_demo_qr(db)  # the operations plant's equipment too
     return (f"{PLANT_CODE}: operations sample plant with paper machine PM1, {n} daily reports, {logs} utility / stock preparation logs "
             f"and sheeting line SH1 ({k} reports)")  # fmt: skip
 

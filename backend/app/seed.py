@@ -424,6 +424,9 @@ def seed_demo(password: str, profile: str = "paper") -> None:
         from app.services.kpi_targets import add_demo_targets
 
         add_demo_targets(db, plant)
+        from app.demo_qr import stabilize_demo_qr
+
+        stabilize_demo_qr(db)  # same QR codes after every nightly reset (training slides, printed labels)
     print(
         f"Demo activity: {activity['history']} past work orders, {activity['open']} open, {activity['requests']} new requests, "
         f"{activity['lube_overdue']} overdue lubrication tasks; weekly schedule: {sched['skills']} skills, {sched['roster']} roster days, {sched['work_orders']} work orders for next week"
