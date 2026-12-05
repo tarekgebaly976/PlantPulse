@@ -1,7 +1,9 @@
 # PlantPulse – خطة التدريب التفاعلي على الهاتف
 
-العرض: `PlantPulse_Interactive_Training_AR.pptx` (32 شريحة بالعربية، ومعها ملاحظات للمدرّب).
-يُبنى بالأمر: `python docs/guides/source/build_interactive_training_deck.py docs/guides/PlantPulse_Interactive_Training_AR.pptx`
+العرض: `PlantPulse_Interactive_Training_AR.pptx` بالعربية، و`PlantPulse_Interactive_Training.pptx` بالإنجليزية. كل منهما 32 شريحة بنفس الأجزاء والخطوات، ومعهما ملاحظات للمدرّب.
+يُبنى العرضان من نفس السكريبت:
+`python docs/guides/source/build_interactive_training_deck.py docs/guides/PlantPulse_Interactive_Training_AR.pptx ar`
+`python docs/guides/source/build_interactive_training_deck.py docs/guides/PlantPulse_Interactive_Training.pptx en`
 
 ## الفكرة
 كل متدرب يمسك هاتفه وينفّذ كل خطوة بنفسه في النظام التجريبي العام (https://demo.plantpulse-cmms.com)، ويأخذ دورًا حقيقيًا: فني، مشرف، مخطط، مهندس، مدير…
