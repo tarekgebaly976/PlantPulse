@@ -25,6 +25,7 @@ input{width:100%;font:inherit;font-size:1.15rem;padding:12px 14px;border:1px sol
 input:focus{outline:3px solid var(--amber);outline-offset:1px;border-color:var(--navy)}
 button{width:100%;margin-top:14px;font:inherit;font-weight:700;font-size:1.05rem;background:var(--amber);color:#1b1300;border:0;border-radius:10px;padding:13px;cursor:pointer}
 button[disabled]{opacity:.6;cursor:wait}
+.demo{background:#fff;color:var(--navy);border:1px solid var(--navy);font-weight:600;font-size:.95rem;padding:11px}
 .err{color:var(--err);font-weight:600;margin:10px 0 0;min-height:1.4em;font-size:.95rem}
 .hint{font-size:.85rem;margin-top:16px}
 .langs{display:flex;gap:6px;justify-content:center;margin-top:18px}
@@ -47,6 +48,7 @@ button[disabled]{opacity:.6;cursor:wait}
     <p class="err" id="err" role="alert"></p>
     <button id="go" type="submit" data-t="go"></button>
   </form>
+  <button id="demo" class="demo" type="button" data-t="demo"></button>
   <p class="hint" data-t="hint"></p>
   <nav class="langs" aria-label="Language">
     <a href="#" data-lang="en">English</a><a href="#" data-lang="ar">العربية</a><a href="#" data-lang="bn">বাংলা</a>
@@ -57,17 +59,17 @@ button[disabled]{opacity:.6;cursor:wait}
 (function () {
   var T = {
     en: { title: "Your company code", intro: "Enter it once. Next time the app opens your company's PlantPulse straight away.",
-          label: "Company code", go: "Continue", hint: "Your maintenance manager or PlantPulse administrator gives you the code. Just looking? Use the code demo.",
+          label: "Company code", go: "Continue", hint: "Your maintenance manager or PlantPulse administrator gives you the code.", demo: "Just looking? Try the demo",
           bad: "Use the code exactly as given: small English letters, numbers and -.", unknown: "This company code was not found. Check it with your administrator.",
           busy: "Too many tries from this network. Wait a few minutes and try again.", offline: "No connection. Connect to the internet and try again.",
           privacy: "Privacy policy", site: "About PlantPulse" },
     ar: { title: "كود شركتك", intro: "اكتبه مرة واحدة فقط، وبعدها يفتح التطبيق نظام PlantPulse الخاص بشركتك مباشرة.",
-          label: "كود الشركة", go: "متابعة", hint: "يعطيك الكود مدير الصيانة أو مسؤول PlantPulse في شركتك. تريد التجربة فقط؟ اكتب الكود demo.",
+          label: "كود الشركة", go: "متابعة", hint: "يعطيك الكود مدير الصيانة أو مسؤول PlantPulse في شركتك.", demo: "تريد التجربة فقط؟ جرّب النظام التجريبي",
           bad: "اكتب الكود كما أُعطي لك: حروف إنجليزية صغيرة وأرقام و -.", unknown: "لم نجد هذا الكود. تأكد منه مع مسؤول النظام في شركتك.",
           busy: "محاولات كثيرة من هذه الشبكة. انتظر بضع دقائق ثم حاول مرة أخرى.", offline: "لا يوجد اتصال. اتصل بالإنترنت ثم حاول مرة أخرى.",
           privacy: "سياسة الخصوصية", site: "عن PlantPulse" },
     bn: { title: "আপনার কোম্পানির কোড", intro: "একবারই লিখুন। এরপর অ্যাপটি সরাসরি আপনার কোম্পানির PlantPulse খুলবে।",
-          label: "কোম্পানির কোড", go: "এগিয়ে যান", hint: "কোডটি আপনার মেইনটেন্যান্স ম্যানেজার বা PlantPulse অ্যাডমিনিস্ট্রেটর দেবেন। শুধু দেখতে চান? কোড demo লিখুন।",
+          label: "কোম্পানির কোড", go: "এগিয়ে যান", hint: "কোডটি আপনার মেইনটেন্যান্স ম্যানেজার বা PlantPulse অ্যাডমিনিস্ট্রেটর দেবেন।", demo: "শুধু দেখতে চান? ডেমো ব্যবহার করে দেখুন",
           bad: "কোডটি ঠিক যেভাবে দেওয়া হয়েছে সেভাবে লিখুন: ছোট ইংরেজি অক্ষর, সংখ্যা ও -।", unknown: "এই কোম্পানির কোড পাওয়া যায়নি। আপনার অ্যাডমিনিস্ট্রেটরের সাথে মিলিয়ে নিন।",
           busy: "এই নেটওয়ার্ক থেকে অনেকবার চেষ্টা করা হয়েছে। কয়েক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।", offline: "ইন্টারনেট সংযোগ নেই। সংযোগ করে আবার চেষ্টা করুন।",
           privacy: "গোপনীয়তা নীতি", site: "PlantPulse সম্পর্কে" }
@@ -88,7 +90,8 @@ button[disabled]{opacity:.6;cursor:wait}
 
   var lang = q.get("lang") || load(LANG_KEY) || (navigator.language || "en").slice(0, 2);
   if (!T[lang]) lang = "en";
-  var input = document.getElementById("code"), err = document.getElementById("err"), go = document.getElementById("go");
+  var input = document.getElementById("code"), err = document.getElementById("err"), go = document.getElementById("go"),
+      demo = document.getElementById("demo");
   function apply(l) {
     lang = l; store(LANG_KEY, l);
     document.documentElement.lang = l; document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
@@ -105,11 +108,8 @@ button[disabled]{opacity:.6;cursor:wait}
   if (q.get("code")) input.value = q.get("code");
   document.getElementById("card").hidden = false;
 
-  document.getElementById("f").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var code = input.value.trim().toLowerCase();
-    if (!/^[a-z][a-z0-9-]{0,28}[a-z0-9]$/.test(code)) { err.textContent = T[lang].bad; input.focus(); return; }
-    go.disabled = true; err.textContent = "";
+  function open(code) {
+    go.disabled = demo.disabled = true; err.textContent = "";
     fetch("/api/company?code=" + encodeURIComponent(code), { cache: "no-store" }).then(function (r) {
       if (r.status === 404) throw new Error("unknown");
       if (r.status === 429) throw new Error("busy");
@@ -120,9 +120,17 @@ button[disabled]{opacity:.6;cursor:wait}
       location.replace(d.url);
     }).catch(function (x) {
       err.textContent = T[lang][x && T[lang][x.message] ? x.message : "offline"];
-      go.disabled = false;
+      go.disabled = demo.disabled = false;
     });
+  }
+  document.getElementById("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var code = input.value.trim().toLowerCase();
+    if (!/^[a-z][a-z0-9-]{0,28}[a-z0-9]$/.test(code)) { err.textContent = T[lang].bad; input.focus(); return; }
+    open(code);
   });
+  // Someone who found the app in the store and has no company code: the public demo, without typing "demo".
+  demo.addEventListener("click", function () { input.value = "demo"; open("demo"); });
 
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/app-sw.js", { scope: "/app" }).catch(function () {});
 })();
