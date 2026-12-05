@@ -31,7 +31,7 @@ Checklist with owner and target month (Arabic): [ACTION_PLAN_2026-11.md](ACTION_
 | 14 | ✅ **Done 2026-11-25**: published on Google Play as “PlantPulse CMMS – Maintenance” (`io.plantpulse.app`, version 2), https://play.google.com/store/apps/details?id=io.plantpulse.app | Phone install from the store |
 | 15 | Offline technician mode (queue + conflict check) | Plants with weak Wi-Fi on the shop floor |
 | 16 | SSO (Azure AD / Google) + MFA for admins | Asked for by larger companies' IT |
-| 17 | Arabic for server messages and PDF reports | Full Arabic experience |
+| 17 | Arabic for server messages and PDF reports. Server messages ✅ **done 2026-12-03** (`8de68f1`, `2e08818`: 541 messages follow the app's language). **Still open:** the work-order and KPI PDFs are English only, and Arabic text typed by users (titles, findings) does not show in them | Full Arabic experience |
 | 18 | Planner calendar with drag-and-drop | Planning comfort |
 | 19 | Customer self-service: own domain (`cmms.customer.com`), logo on reports | Larger customers |
 | 20 | Usage dashboard for the owner (users, work orders per customer) | Know which customers are active; renewals |
