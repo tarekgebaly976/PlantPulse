@@ -1,5 +1,7 @@
 # PlantPulse – hands-on training: administration & shifts, and data import
 
+Arabic version: `PlantPulse_Admin_Import_Training_Plan_AR.md`.
+
 Two decks, each in English and Arabic, built by one script (same slides in both languages):
 
 | Deck | English | Arabic | Slides |

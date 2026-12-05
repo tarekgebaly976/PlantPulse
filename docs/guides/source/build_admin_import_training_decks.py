@@ -119,7 +119,7 @@ if DECK == "admin":
              ("سير العمل", "من يحرّك أمر العمل من حالة إلى أخرى"),
              ("المصنع", "الاسم، المنطقة الزمنية، العملة، ساعات العمل اليومية"),
              ("Daily summary", "ملخص يومي بالبريد لكل مستلم حسب أقسامه"),
-             ("استيراد / تهيئة البيانات", "سجل أوامر العمل وقطع الغيار، وإرسال البيانات إلى PlantPulse"),
+             ("استيراد / تجهيز البيانات", "سجل أوامر العمل وقطع الغيار، وإرسال البيانات إلى PlantPulse"),
              ("رموز التكامل / سجل التدقيق / الأعمال", "ربط الأنظمة الأخرى، من فعل ماذا، الأعمال الخلفية")],
             [("Users", "New user, edit, temporary password, disable, remove, import from Excel"),
              ("Departments / Failure codes", "The plant's departments; symptom, problem, cause and remedy codes"),
@@ -352,7 +352,7 @@ else:
               ["3. الخطط", "الصيانة الوقائية، التزييت، القياسات والقراءات السابقة", "35 دقيقة"],
               ["استراحة", "", "10 دقائق"],
               ["4. التاريخ والعمل", "تاريخ أوامر العمل وقطع الغيار، خطة العمل، الإيقاف، المستخدمون، جدول المناوبات", "35 دقيقة"],
-              ["5. بعد الاستيراد وتهيئة البيانات", "التحقق، ملصقات QR، إرسال البيانات إلى PlantPulse", "20 دقيقة"],
+              ["5. بعد الاستيراد وتجهيز البيانات", "التحقق، ملصقات QR، إرسال البيانات إلى PlantPulse", "20 دقيقة"],
               ["6. الختام", "مراجعة وأسئلة", "5 دقائق"]],
              [["Part", "Contents", "Time"],
               ["1. Golden rules", "Template, preview, errors, all or nothing, order; find-the-errors exercise", "25 min"],
@@ -504,7 +504,7 @@ else:
              "Pick shifts for your three new users from the drop-downs", "Preview, Import, then open the Roster tab"]),
           L("المستخدمون الجدد لهم ورديات في الجدول", "The new users have shifts in the roster"))
 
-    K5 = L("الجزء الخامس · بعد الاستيراد وتهيئة البيانات", "Part 5 · After import; data onboarding")
+    K5 = L("الجزء الخامس · بعد الاستيراد وتجهيز البيانات", "Part 5 · After import; data onboarding")
     panel(K5, L("11. التحقق وملصقات QR", "11. Checks and QR labels"),
           L("بعد الاستيراد: نتحقق من الشجرة والخطط، ثم نطبع ملصقات QR للمعدات الجديدة. ورقة A4 فيها 24 ملصقًا (3 × 8، 70 × 37 مم). "
             "أول مرة: اطبع على ورق عادي بالحجم الفعلي 100% وقارن.",
@@ -528,14 +528,14 @@ else:
             ["\"Export plans (Excel)\" and look at the columns", "In file 03, change a task's duration_min", "Import plan with Replace: the preview says how many plans are deleted or deactivated",
              "Import and check the plan"]),
           L("الخطة محدّثة بدون تكرار", "The plan is updated, not doubled"))
-    panel(K5, L("13. أرسل بياناتك إلى PlantPulse (تهيئة البيانات)", "13. Send your data to PlantPulse (data onboarding)"),
+    panel(K5, L("13. أرسل بياناتك إلى PlantPulse (تجهيز البيانات)", "13. Send your data to PlantPulse (data onboarding)"),
           L("للمصنع الحقيقي: البيانات بأي شكل (Excel، CSV، PDF، Word، صور جداول) حتى 20 ملفًا و50 ميجابايت. PlantPulse يجهّز ملفات الاستيراد، "
             "وأنتم تعاينون وتستوردون بأنفسكم: لا يُدخل شيء بدونكم. في النظام التجريبي نشاهد الشاشة فقط.",
             "For the real plant: data in any shape (Excel, CSV, PDF, Word, photos of tables), up to 20 files and 50 MB. PlantPulse prepares the import files; "
             "you preview and import them yourselves – nothing goes in without you. In the demo we only look at the screen."),
-          L("أين في التطبيق", "Where in the app"), L("الإدارة ← تهيئة البيانات", "Administration › Data onboarding"), L("من ينفّذ", "Who"),
+          L("أين في التطبيق", "Where in the app"), L("الإدارة ← تجهيز البيانات", "Administration › Data onboarding"), L("من ينفّذ", "Who"),
           L("مسؤول النظام في المصنع", "The plant's administrator"),
-          L(["«طلب جديد»: ماذا تحتوي الملفات، الملفات، ملاحظة، ثم الإرسال", "«السماح لدعم PlantPulse بالدخول (14 يومًا)»: يرى تهيئة البيانات فقط",
+          L(["«طلب جديد»: ماذا تحتوي الملفات، الملفات، ملاحظة، ثم الإرسال", "«السماح لدعم PlantPulse بالدخول (14 يومًا)»: يرى تجهيز البيانات فقط",
              "عند «جاهز للمراجعة»: الملفات المجهزة بالترتيب، معاينة لكل ملف", "«استيراد الكل بالترتيب»؛ ينتهي دخول الدعم تلقائيًا"],
             ["\"New request\": what the files hold, the files, a note, then Send", "\"Let PlantPulse support in (14 days)\": it sees Data onboarding only",
              "At \"Ready for review\": the prepared files in order, Preview each", "\"Import all, in order\"; support access ends by itself"]),
