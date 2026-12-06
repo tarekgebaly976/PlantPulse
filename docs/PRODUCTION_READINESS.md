@@ -43,8 +43,9 @@ real-device mobile testing, SSO or MFA for privileged users, and a penetration t
 1. **Offline work is limited to the field round**: QR labels, work requests, work orders created and carried out work
    without internet; LOTO / permit sign-off, approvals, review, closing, stock issues and condition-monitoring
    rounds still need a connection.
-2. Backend messages (validation errors, KPI "unavailable" reasons, notifications) and PDF reports are English only;
-   PDFs do not shape Arabic text.
+2. Arabic: backend messages follow the app's language (since 2026-12-03), and so do the work-order and KPI PDFs
+   (since 2026-12-06; IBM Plex Sans Arabic, joined letters, right-to-left). Arabic texts users type (titles, findings,
+   asset names on QR labels) print in every PDF. Messages without a translation yet stay English.
 3. Some configuration is API-only (shift definitions, numbering prefixes); no UI form yet.
 4. No ERP/Infor, SSO, MFA, or SMS integration. E-mail requires SMTP configuration.
 5. Condition monitoring is rule-based (limits); no ML/failure prediction (by design until data exists).
@@ -59,7 +60,7 @@ real-device mobile testing, SSO or MFA for privileged users, and a penetration t
 2. OIDC SSO (Azure AD / Google) + MFA for admins and approvers; nonce-based CSP; WAF.
 3. Offline technician mode: done (field round with QR and work requests; work orders created and carried out offline
    with a conflict check per line). Next: condition-monitoring rounds and photos on work orders offline.
-4. Arabic for server-generated messages and PDFs (RTL font shaping).
+4. Arabic for server-generated messages and PDFs (RTL font shaping): done 2026-12-06.
 5. Planner calendar/Gantt with drag-and-drop scheduling and capacity view; UI for shift definitions/numbering.
 6. OPC UA / MQTT gateway reference implementation; vibration spectrum attachments.
 7. ERP integration (purchase requisitions/receipts) once the ERP interface is specified.

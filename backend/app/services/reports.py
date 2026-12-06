@@ -4,131 +4,267 @@ from datetime import datetime
 from openpyxl import Workbook
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import mm
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import SimpleDocTemplate, Spacer, Table, TableStyle
 from sqlalchemy.orm import Session
 
+from app.core.i18n import tr
 from app.core.kpi_definitions import KPI_DEFINITIONS
 from app.models.tenancy import Plant
 from app.services import kpi as kpisvc
+from app.services import pdf_text
 
-_styles = getSampleStyleSheet()
+# Fixed words of the PDFs in Arabic (Modern Standard Arabic, the app's own words where the app has them).
+AR_WORDS = {
+    "Work Order": "أمر العمل",
+    "generated": "أُنشئ في",
+    "Field": "البند",
+    "Value": "القيمة",
+    "Title": "العنوان",
+    "Type / Priority": "النوع / الأولوية",
+    "Status": "الحالة",
+    "Asset": "المعدة",
+    "Due": "تاريخ الاستحقاق",
+    "Planned": "المخطط",
+    "Actual": "الفعلي",
+    "Safety": "السلامة",
+    "Testing": "الاختبار",
+    "Findings": "الملاحظات",
+    "Root cause": "السبب الجذري",
+    "Corrective action": "الإجراء التصحيحي",
+    "Cost": "التكلفة",
+    "Checklist": "قائمة الفحص",
+    "Task": "المهمة",
+    "Done": "تم",
+    "OK": "سليم",
+    "Reading": "القراءة",
+    "Labor": "العمالة",
+    "Date": "التاريخ",
+    "Technician": "الفني",
+    "Hours": "الساعات",
+    "Materials": "المواد وقطع الغيار",
+    "Part": "قطعة الغيار",
+    "Type": "النوع",
+    "Qty": "الكمية",
+    "Unit cost": "تكلفة الوحدة",
+    "Total": "الإجمالي",
+    "Approval history": "سجل الاعتمادات",
+    "When": "الوقت",
+    "From": "من",
+    "To": "إلى",
+    "By": "بواسطة",
+    "Comment": "تعليق",
+    "Maintenance KPI report": "تقرير مؤشرات أداء الصيانة",
+    "KPI": "المؤشر",
+    "n/a": "غير متاح",
+    "Yes": "نعم",
+    "No": "لا",
+    "signed by": "وقّع",
+    "Permit": "تصريح العمل",
+    "required": "مطلوب",
+    "passed": "ناجح",
+}
+# The app's words for work order types and statuses (frontend/src/lib/locales/ar.ts) and stock movements.
+AR_VALUES = {
+    "preventive": "وقائية",
+    "predictive": "تنبؤية",
+    "corrective": "تصحيحية",
+    "emergency": "عطل طارئ",
+    "inspection": "فحص",
+    "improvement": "تحسين",
+    "shutdown": "توقف مخطط",
+    "lubrication": "تزييت",
+    "triage": "فرز",
+    "awaiting_approval": "بانتظار الاعتماد",
+    "approved": "معتمد",
+    "planned": "مخطط",
+    "scheduled": "مجدول",
+    "in_progress": "قيد التنفيذ",
+    "on_hold": "معلق",
+    "awaiting_review": "بانتظار المراجعة / الاختبار",
+    "completed": "مكتمل",
+    "closed": "مغلق فنيًا",
+    "cancelled": "ملغى",
+    "receipt": "استلام",
+    "issue": "صرف",
+    "return": "إرجاع",
+    "adjustment": "تسوية",
+    "transfer_out": "تحويل صادر",
+    "transfer_in": "تحويل وارد",
+}
+AR_KPI = {
+    "pm_compliance": "الالتزام بالصيانة الوقائية",
+    "schedule_compliance": "الالتزام بالجدول",
+    "planned_maintenance_pct": "نسبة الصيانة المخططة",
+    "backlog": "الأعمال المتراكمة",
+    "overdue_work_orders": "أوامر العمل المتأخرة",
+    "emergency_pct": "نسبة الأعطال الطارئة",
+    "mtbf": "متوسط الوقت بين الأعطال (MTBF)",
+    "mttr": "متوسط وقت الإصلاح (MTTR)",
+    "availability": "الإتاحية",
+    "oee": "الفعالية الكلية للمعدات (OEE)",
+    "cost_per_ton": "تكلفة الصيانة لكل طن",
+    "cost_by_department": "التكلفة حسب القسم",
+    "repeat_failure_rate": "معدل تكرار الأعطال",
+    "breakdown_downtime": "وقت التوقف بسبب الأعطال",
+    "lubrication_compliance": "الالتزام بالتزييت",
+    "pdm_alerts": "تنبيهات مراقبة الحالة",
+    "stockout_rate": "معدل نفاد المخزون",
+    "labor_utilization": "استغلال العمالة",
+    "budget_vs_actual": "الموازنة مقابل الفعلي",
+    "shutdown_progress": "تقدم التوقف المخطط",
+}
+AR_UNITS = {"h": "ساعة", "count": "عدد"}
+FRAME_W = 180 * mm  # A4 minus 15 mm margins
+TEXT_W = FRAME_W - 12  # inside the frame's own 6 pt padding on each side
 
 
-def _p(text: object) -> Paragraph:
-    from xml.sax.saxutils import escape
+class _Doc:
+    """Words, values and paragraph styles of one PDF in the app's language."""
 
-    return Paragraph(escape("" if text is None else str(text)), _styles["BodyText"])
+    def __init__(self, lang: str):
+        self.lang = "ar" if lang == "ar" else "en"
+        self.st = pdf_text.Styles(self.lang)
 
+    def w(self, en: str) -> str:
+        return AR_WORDS.get(en, en) if self.lang == "ar" else en
 
-def _table(rows: list[list], widths: list[float] | None = None) -> Table:
-    t = Table([[_p(c) for c in r] for r in rows], colWidths=widths, repeatRows=1)
-    t.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1f3b57")),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("GRID", (0, 0), (-1, -1), 0.25, colors.grey),
-                ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ]
+    def v(self, value: object) -> str:
+        """A value as shown: Yes/No for flags, the app's words for statuses and types, "-" for empty."""
+        if value is None or value == "":
+            return "-"
+        if isinstance(value, bool):
+            return self.w("Yes" if value else "No")
+        s = str(value)
+        return AR_VALUES.get(s, s) if self.lang == "ar" else s
+
+    def table(self, rows: list[list], widths: list[float] | None = None) -> Table:
+        widths = widths or [FRAME_W / len(rows[0])] * len(rows[0])
+        cells = [
+            [self.st.p(c, wd - 12, self.st.head if i == 0 else None) for c, wd in zip(r, widths, strict=True)] for i, r in enumerate(rows)
+        ]
+        if self.lang == "ar":  # the first column on the right
+            cells, widths = [r[::-1] for r in cells], widths[::-1]
+        t = Table(cells, colWidths=widths, repeatRows=1)
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1f3b57")),
+                    ("GRID", (0, 0), (-1, -1), 0.25, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ]
+            )
         )
-    )
-    return t
+        return t
+
+    def heading(self, en: str) -> list:
+        return [Spacer(1, 8), self.st.p(self.w(en), TEXT_W, self.st.h2)]
 
 
-def work_order_pdf(plant: Plant, d: dict) -> bytes:
-    """PDF uses Latin fonts; Arabic text is not shaped in PDFs in this version (documented limitation)."""
+def work_order_pdf(plant: Plant, d: dict, lang: str = "en") -> bytes:
+    """In the app's language; texts the users wrote (title, findings, names) as they wrote them, Arabic included."""
+    x = _Doc(lang)
+    w, v = x.w, x.v
     wo = d["work_order"]
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, title=wo["number"])
     el = [
-        Paragraph(f"Work Order {wo['number']}", _styles["Title"]),
-        _p(f"{plant.name} — generated {datetime.now().isoformat(timespec='minutes')}"),
+        x.st.p(f"{w('Work Order')} {wo['number']}", TEXT_W, x.st.title),
+        x.st.p(f"{plant.name} — {w('generated')} {datetime.now():%Y-%m-%d %H:%M}", TEXT_W),
         Spacer(1, 6),
     ]
     a = d.get("asset") or {}
+    permit = f"{w('Permit')}: {v(wo['requires_permit'])} ({wo['permit_reference'] or '-'})"
     el.append(
-        _table(
+        x.table(
             [
-                ["Field", "Value"],
-                ["Title", wo["title"]],
-                ["Type / Priority", f"{wo['type']} / {wo['priority']}"],
-                ["Status", wo["status"]],
-                ["Asset", f"{a.get('code')} {a.get('name')}"],
-                ["Due", wo["due_date"]],
-                ["Planned", f"{wo['planned_start']} → {wo['planned_end']}"],
-                ["Actual", f"{wo['actual_start']} → {wo['actual_end']}"],
+                [w("Field"), w("Value")],
+                [w("Title"), wo["title"]],
+                [w("Type / Priority"), f"{v(wo['type'])} / {wo['priority']}"],
+                [w("Status"), v(wo["status"])],
+                [w("Asset"), f"{a.get('code') or ''} {a.get('name') or ''}".strip()],
+                [w("Due"), v(wo["due_date"])],
+                [w("Planned"), f"{v(wo['planned_start'])} → {v(wo['planned_end'])}"],
+                [w("Actual"), f"{v(wo['actual_start'])} → {v(wo['actual_end'])}"],
+                [w("Safety"), f"LOTO: {v(wo['requires_loto'])} · {permit} · {w('signed by')}: {d.get('safety_signed_by') or '-'}"],
                 [
-                    "Safety",
-                    f"LOTO={wo['requires_loto']} Permit={wo['requires_permit']} ({wo['permit_reference'] or '-'}) "
-                    f"signed by {d.get('safety_signed_by') or '-'}",
+                    w("Testing"),
+                    f"{w('required')}: {v(wo['requires_testing'])} · {w('passed')}: {v(wo['test_passed'])} {wo['test_result'] or ''}".strip(),
                 ],
-                ["Testing", f"required={wo['requires_testing']} passed={wo['test_passed']} {wo['test_result'] or ''}"],
-                ["Findings", wo["findings"]],
-                ["Root cause", wo["root_cause"]],
-                ["Corrective action", wo["corrective_action"]],
-                [
-                    "Cost",
-                    f"labor {wo['actual_labor_cost']} + material {wo['actual_material_cost']} + services "
-                    f"{wo['actual_service_cost']} = {wo['actual_cost']} {wo['currency']}",
-                ],
+                [w("Findings"), v(wo["findings"])],
+                [w("Root cause"), v(wo["root_cause"])],
+                [w("Corrective action"), v(wo["corrective_action"])],
+                [w("Cost"), _cost(wo, x.lang)],
             ],
             [45 * mm, 135 * mm],
         )
     )
     if d["checklist"]:
-        el += [
-            Spacer(1, 8),
-            Paragraph("Checklist", _styles["Heading2"]),
-            _table(
-                [["#", "Task", "Done", "OK", "Reading"]]
-                + [[c["seq"], c["description"], c["is_done"], c["is_ok"], c["reading_value"]] for c in d["checklist"]],
+        el += x.heading("Checklist") + [
+            x.table(
+                [["#", w("Task"), w("Done"), w("OK"), w("Reading")]]
+                + [[c["seq"], c["description"], v(c["is_done"]), v(c["is_ok"]), v(c["reading_value"])] for c in d["checklist"]],
                 [10 * mm, 100 * mm, 20 * mm, 20 * mm, 30 * mm],
-            ),
+            )
         ]
     if d["labor"]:
-        el += [
-            Spacer(1, 8),
-            Paragraph("Labor", _styles["Heading2"]),
-            _table([["Date", "Technician", "Hours", "Cost"]] + [[x["work_date"], x["name"], x["hours"], x["cost"]] for x in d["labor"]]),
+        el += x.heading("Labor") + [
+            x.table(
+                [[w("Date"), w("Technician"), w("Hours"), w("Cost")]]
+                + [[r["work_date"], r["name"], r["hours"], r["cost"]] for r in d["labor"]]
+            )
         ]
     if d["transactions"]:
-        el += [
-            Spacer(1, 8),
-            Paragraph("Materials", _styles["Heading2"]),
-            _table(
-                [["Part", "Type", "Qty", "Unit cost", "Total"]]
-                + [[t["part_code"], t["type"], t["quantity"], t["unit_cost"], t["total_cost"]] for t in d["transactions"]]
-            ),
+        el += x.heading("Materials") + [
+            x.table(
+                [[w("Part"), w("Type"), w("Qty"), w("Unit cost"), w("Total")]]
+                + [[t["part_code"], v(t["type"]), t["quantity"], t["unit_cost"], t["total_cost"]] for t in d["transactions"]]
+            )
         ]
-    el += [
-        Spacer(1, 8),
-        Paragraph("Approval history", _styles["Heading2"]),
-        _table([["When", "From", "To", "By", "Comment"]] + [[h["at"], h["from"], h["to"], h["by"], h["comment"]] for h in d["history"]]),
+    el += x.heading("Approval history") + [
+        x.table(
+            [[w("When"), w("From"), w("To"), w("By"), w("Comment")]]
+            + [[h["at"], v(h["from"]), v(h["to"]), v(h["by"]), v(h["comment"])] for h in d["history"]]
+        )
     ]
     doc.build(el)
     return buf.getvalue()
 
 
-def _fmt(k: dict) -> str:
-    return "n/a — " + (k["reason"] or "") if not k["available"] else f"{k['value']} {k['unit']}"
+def _cost(wo: dict, lang: str) -> str:
+    """In Arabic the total gets its own words: "… = 4600 SAR" next to Arabic words would be drawn in a mixed order."""
+    la, ma, se, total, cur = (
+        wo[k] for k in ("actual_labor_cost", "actual_material_cost", "actual_service_cost", "actual_cost", "currency")
+    )
+    if lang == "ar":
+        return f"العمالة {la} + المواد {ma} + الخدمات {se}، والإجمالي {total} {cur}"
+    return f"labor {la} + material {ma} + services {se} = {total} {cur}"
 
 
-def kpi_pdf(db: Session, s: kpisvc.Scope) -> bytes:
+def _fmt(k: dict, x: _Doc) -> str:
+    if not k["available"]:
+        return f"{x.w('n/a')} — {tr(k['reason'] or '', x.lang)}"
+    unit = AR_UNITS.get(k["unit"], k["unit"]) if x.lang == "ar" else k["unit"]
+    return f"{k['value']} {unit}"
+
+
+def kpi_pdf(db: Session, s: kpisvc.Scope, lang: str = "en") -> bytes:
+    x = _Doc(lang)
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, title="KPI report")
-    names = {d["code"]: d["name"] for d in KPI_DEFINITIONS}
-    rows = [["KPI", "Value"]] + [[names.get(k["code"], k["code"]), _fmt(k)] for k in kpisvc.compute_all(db, s)]
+    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, title=x.w("Maintenance KPI report"))
+    names = {d["code"]: (AR_KPI.get(d["code"], d["name"]) if x.lang == "ar" else d["name"]) for d in KPI_DEFINITIONS}
+    rows = [[x.w("KPI"), x.w("Value")]] + [[names.get(k["code"], k["code"]), _fmt(k, x)] for k in kpisvc.compute_all(db, s)]
+    note = (
+        f"{s.plant.name} — الفترة من {s.start} إلى {s.end}. تُحسب القيم من البيانات المسجلة فقط، ويظهر سبب عدم توفر أي مؤشر غير متاح."
+        if x.lang == "ar"
+        else f"{s.plant.name} — period {s.start} to {s.end}. Values are computed from recorded data only; unavailable KPIs show the reason."
+    )
     doc.build(
         [
-            Paragraph("Maintenance KPI report", _styles["Title"]),
-            _p(
-                f"{s.plant.name} — period {s.start} to {s.end}. Values are computed from recorded data only; "
-                "unavailable KPIs show the reason."
-            ),
+            x.st.p(x.w("Maintenance KPI report"), TEXT_W, x.st.title),
+            x.st.p(note, TEXT_W),
             Spacer(1, 6),
-            _table(rows, [70 * mm, 110 * mm]),
+            x.table(rows, [70 * mm, 110 * mm]),
         ]
     )
     return buf.getvalue()

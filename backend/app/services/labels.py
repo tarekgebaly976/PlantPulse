@@ -14,6 +14,8 @@ from reportlab.lib.units import mm
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen.canvas import Canvas
 
+from app.services import pdf_text
+
 COLS, ROWS = 3, 8
 LABEL_W, LABEL_H = 70 * mm, 37 * mm
 PER_SHEET = COLS * ROWS
@@ -31,27 +33,11 @@ class Label:
 
 
 def _fit(text: str, font: str, size: float, width: float, max_lines: int) -> list[str]:
-    """Greedy word wrap; the last line is cut with an ellipsis if the text does not fit."""
-    words, lines, cur = text.split(), [], ""
-    for w in words:
-        trial = f"{cur} {w}".strip()
-        if stringWidth(trial, font, size) <= width:
-            cur = trial
-            continue
-        if cur:
-            lines.append(cur)
-        cur = w
-        while stringWidth(cur, font, size) > width:  # a single word longer than the line
-            cut = len(cur)
-            while cut > 1 and stringWidth(cur[:cut], font, size) > width:
-                cut -= 1
-            lines.append(cur[:cut])
-            cur = cur[cut:]
-    if cur:
-        lines.append(cur)
+    """Word wrap (reading order); the last line is cut with an ellipsis if the text does not fit."""
+    lines = [x for x in pdf_text.wrap(text, font, size, width) if x] if text.strip() else []
     if len(lines) > max_lines:
         last = lines[max_lines - 1]
-        while last and stringWidth(last + "…", font, size) > width:
+        while last and stringWidth(pdf_text.shaped(last + "…"), font, size) > width:
             last = last[:-1]
         lines = lines[: max_lines - 1] + [last.rstrip() + "…"]
     return lines
@@ -59,11 +45,22 @@ def _fit(text: str, font: str, size: float, width: float, max_lines: int) -> lis
 
 def _tail(text: str, font: str, size: float, width: float) -> str:
     """One line keeping the END of the text (e.g. the most specific part of a location path)."""
-    if stringWidth(text, font, size) <= width:
+    if stringWidth(pdf_text.shaped(text), font, size) <= width:
         return text
-    while text and stringWidth("…" + text, font, size) > width:
+    while text and stringWidth(pdf_text.shaped("…" + text), font, size) > width:
         text = text[1:]
     return "…" + text.lstrip()
+
+
+def _draw(c: Canvas, line: str, font: str, size: float, x: float, y: float, width: float) -> None:
+    """Text that starts in Latin from the left of the text area; Arabic from its right; both in drawing order."""
+    c.setFont(font, size)
+    if pdf_text.starts_rtl(line):
+        c.drawRightString(x + width, y, pdf_text.visual(line))
+    elif pdf_text.has_rtl(line):
+        c.drawString(x, y, pdf_text.visual(line))
+    else:
+        c.drawString(x, y, line)
 
 
 def file_name(subject: str) -> str:
@@ -95,20 +92,21 @@ def sheet_pdf(labels: list[Label], skip: int = 0, title: str = "QR labels") -> b
         d.add(qr)
         renderPDF.draw(d, c, x + PAD, y + PAD)
         ty = y + LABEL_H - PAD - 9
-        code_lines = _fit(lab.code, "Helvetica-Bold", 9, text_w, 2)
+        tx = x + text_x0
+        bold = pdf_text.font_for(lab.code, "en", bold=True)
+        code_lines = _fit(lab.code, bold, 9, text_w, 2)
         for line in code_lines:
-            c.setFont("Helvetica-Bold", 9)
-            c.drawString(x + text_x0, ty, line)
+            _draw(c, line, bold, 9, tx, ty, text_w)
             ty -= 10.5
         ty -= 1
-        for line in _fit(lab.name, "Helvetica", 7.5, text_w, 5 - len(code_lines)):
-            c.setFont("Helvetica", 7.5)
-            c.drawString(x + text_x0, ty, line)
+        reg = pdf_text.font_for(lab.name, "en")
+        for line in _fit(lab.name, reg, 7.5, text_w, 5 - len(code_lines)):
+            _draw(c, line, reg, 7.5, tx, ty, text_w)
             ty -= 8.8
         if lab.sub:
-            c.setFont("Helvetica", 6.5)
+            reg = pdf_text.font_for(lab.sub, "en")
             c.setFillGray(0.35)
-            c.drawString(x + text_x0, y + PAD + 1, _tail(lab.sub, "Helvetica", 6.5, text_w))
+            _draw(c, _tail(lab.sub, reg, 6.5, text_w), reg, 6.5, tx, y + PAD + 1, text_w)
             c.setFillGray(0)
         slot += 1
     if not labels:

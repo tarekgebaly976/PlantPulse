@@ -642,6 +642,38 @@ AR2 = [
     ("Unknown report", "التقرير غير معروف."),
     ("Choose what the rule watches", "يرجى اختيار ما تراقبه القاعدة."),
     ("Unknown measure or log line code", "رمز القياس أو بند السجل غير معروف."),
+    # ---------------------------------------------------------------- KPIs: why a value is not available
+    ("No eligible PMs were due in the period", "لا توجد أعمال صيانة وقائية مستحقة في الفترة."),
+    ("No work orders were scheduled in the period", "لم تتم جدولة أي أوامر عمل في الفترة."),
+    ("No labor hours were recorded in the period", "لم تُسجَّل ساعات عمل في الفترة."),
+    ("No technician capacity configured", "لم يتم تحديد الطاقة المتاحة للفنيين."),
+    ("No work orders created in the period", "لم يتم إنشاء أوامر عمل في الفترة."),
+    (
+        "No failure events in the period (MTBF exceeds the observed operating time)",
+        "لا توجد أعطال في الفترة، أي أن متوسط الوقت بين الأعطال أطول من فترة التشغيل المرصودة.",
+    ),
+    (
+        "No completed repairs (failure downtime with an end time) in the period",
+        "لا توجد إصلاحات مكتملة في الفترة، أي توقفات بسبب أعطال لها وقت انتهاء.",
+    ),
+    ("Period has not started", "لم تبدأ الفترة بعد."),
+    ("No observed time", "لا يوجد وقت تشغيل مرصود."),
+    (
+        "No downtime events recorded in scope; the value is only as complete as downtime logging.",
+        "لم تُسجَّل توقفات في النطاق المحدد؛ وتعتمد دقة القيمة على اكتمال تسجيل التوقفات.",
+    ),
+    (
+        "OEE requires production records with planned hours, run hours, ideal rate and good tons",
+        "تحتاج الفعالية الكلية للمعدات إلى سجلات إنتاج تتضمن الساعات المخططة وساعات التشغيل والمعدل المثالي والأطنان السليمة.",
+    ),
+    ("No production tonnage recorded for the scope and period", "لم تُسجَّل كميات إنتاج للنطاق والفترة المحددين."),
+    ("No maintenance budget entered for the period/scope", "لم يتم إدخال موازنة صيانة للفترة أو النطاق المحدد."),
+    ("No corrective/emergency work completed in the period", "لم تكتمل أعمال تصحيحية أو طارئة في الفترة."),
+    ("No lubrication tasks were due in the period", "لا توجد مهام تزييت مستحقة في الفترة."),
+    ("No material demand (issues or stockouts) in the period", "لا يوجد طلب على المواد في الفترة، سواء صرف أو نفاد مخزون."),
+    ("No rostered hours in the period (roster required)", "لا توجد ساعات في جدول المناوبات للفترة؛ يرجى إعداد جدول المناوبات."),
+    ("No shutdown overlaps the period", "لا يوجد توقف مخطط خلال الفترة."),
+    ("Shutdown has no work packages", "لا توجد حزم عمل في التوقف المخطط."),
 ]
 AR = AR + AR2
 CATALOGUES = {"ar": AR}

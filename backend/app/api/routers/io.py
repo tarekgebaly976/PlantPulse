@@ -481,11 +481,15 @@ def export_kpis(
 
 
 @router.get("/reports/work-orders/{wo_id}.pdf")
-def wo_pdf(wo_id: uuid.UUID, ctx: Ctx = Depends(require("wo.view")), db: Session = Depends(get_db, scope="function")) -> StreamingResponse:
-    from app.api.routers.workorders import _wo_detail
+def wo_pdf(
+    wo_id: uuid.UUID, request: Request, ctx: Ctx = Depends(require("wo.view")), db: Session = Depends(get_db, scope="function")
+) -> StreamingResponse:
+    """In the app's language (X-Lang), like the screen."""
+    from app.api.routers.workorders import _wo_detail, localize_detail
 
-    detail = _wo_detail(wo_id, ctx, db)
-    pdf = reports.work_order_pdf(ctx.plant, detail)
+    lang = lang_of(request.headers.get("x-lang"))
+    detail = localize_detail(_wo_detail(wo_id, ctx, db), lang)
+    pdf = reports.work_order_pdf(ctx.plant, detail, lang)
     return StreamingResponse(
         io.BytesIO(pdf),
         media_type="application/pdf",
@@ -495,6 +499,7 @@ def wo_pdf(wo_id: uuid.UUID, ctx: Ctx = Depends(require("wo.view")), db: Session
 
 @router.get("/reports/kpis.pdf")
 def kpi_pdf(
+    request: Request,
     ctx: Ctx = Depends(require("report.export")),
     db: Session = Depends(get_db, scope="function"),
     start: date | None = None,
@@ -510,7 +515,7 @@ def kpi_pdf(
         department_ids=tuple(mine) if len(mine) > 1 else (),
     )
     return StreamingResponse(
-        io.BytesIO(reports.kpi_pdf(db, s)),
+        io.BytesIO(reports.kpi_pdf(db, s, lang_of(request.headers.get("x-lang")))),
         media_type="application/pdf",
         headers={"Content-Disposition": 'attachment; filename="kpi_report.pdf"'},
     )
