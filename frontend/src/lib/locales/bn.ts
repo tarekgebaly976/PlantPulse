@@ -135,7 +135,7 @@ export const bn: Dict = {
     safetySign: "LOTO / পারমিট সাইন অফ", signedBy: "স্বাক্ষরকারী", testResult: "টেস্ট / পরিদর্শনের ফলাফল", testPassed: "টেস্ট পাস", recordTest: "ফলাফল লিখুন",
     findings: "পর্যবেক্ষণ", recommendations: "সুপারিশ", rootCause: "মূল কারণ", correctiveAction: "সংশোধনমূলক ব্যবস্থা", failureCodes: "ত্রুটির কোড",
     problem: "সমস্যা", cause: "কারণ", remedy: "প্রতিকার", assign: "দায়িত্ব দিন", assignees: "দায়িত্বপ্রাপ্ত", lead: "প্রধান", force: "দ্বন্দ্ব উপেক্ষা করুন",
-    moveTo: "পরবর্তী অবস্থা", transitionComment: "মন্তব্য (বাতিলের জন্য আবশ্যক)", addLabor: "শ্রমঘণ্টা লিখুন", overtime: "ওভারটাইম", reserve: "সংরক্ষণ",
+    moreActions: "অন্যান্য কাজ", moveTo: "পরবর্তী অবস্থা", transitionComment: "মন্তব্য (বাতিলের জন্য আবশ্যক)", addLabor: "শ্রমঘণ্টা লিখুন", overtime: "ওভারটাইম", reserve: "সংরক্ষণ",
     issue: "ইস্যু", return: "ফেরত", reservations: "সংরক্ষণ", transactions: "মালামালের লেনদেন", warehouse: "গুদাম", part: "পার্টস",
     addService: "সেবা যোগ করুন", comments: "মন্তব্য", addComment: "মন্তব্য যোগ করুন", pdf: "PDF রিপোর্ট", downtime: "বন্ধ থাকার ঘণ্টা",
     productionLoss: "উৎপাদন ক্ষতি (টন)", mine: "আমাকে দেওয়া", openOnly: "শুধু খোলা", overdueOnly: "শুধু মেয়াদোত্তীর্ণ", bulkAssign: "একসাথে দায়িত্ব দিন",

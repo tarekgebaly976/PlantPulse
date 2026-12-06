@@ -134,7 +134,7 @@ export const ar: Dict = {
     safetySign: "اعتماد العزل / التصريح", signedBy: "اعتمده", testResult: "نتيجة الاختبار / الفحص", testPassed: "اجتاز الاختبار", recordTest: "تسجيل النتيجة",
     findings: "الملاحظات الفنية", recommendations: "التوصيات", rootCause: "السبب الجذري", correctiveAction: "الإجراء التصحيحي", failureCodes: "رموز الأعطال",
     problem: "المشكلة", cause: "السبب", remedy: "المعالجة", assign: "تعيين", assignees: "المكلفون", lead: "المسؤول", force: "تجاوز التعارضات",
-    moveTo: "نقل إلى", transitionComment: "تعليق (مطلوب عند الإلغاء)", addLabor: "تسجيل ساعات عمل", overtime: "عمل إضافي", reserve: "حجز",
+    moreActions: "إجراءات أخرى", moveTo: "نقل إلى", transitionComment: "تعليق (مطلوب عند الإلغاء)", addLabor: "تسجيل ساعات عمل", overtime: "عمل إضافي", reserve: "حجز",
     issue: "صرف", return: "إرجاع", reservations: "الحجوزات", transactions: "حركات المواد", warehouse: "المستودع", part: "القطعة",
     addService: "إضافة خدمة", comments: "التعليقات", addComment: "إضافة تعليق", pdf: "تقرير PDF", downtime: "ساعات التوقف",
     productionLoss: "فقد الإنتاج (طن)", mine: "المسندة إليّ", openOnly: "المفتوحة فقط", overdueOnly: "المتأخرة فقط", bulkAssign: "تعيين جماعي",

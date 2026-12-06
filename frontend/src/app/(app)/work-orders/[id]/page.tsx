@@ -1,7 +1,9 @@
 "use client";
 
-import { Alert, Anchor, Badge, Button, Checkbox, Grid, Group, NumberInput, Select, SimpleGrid, Stack, Table, Tabs, Text, TextInput, Textarea, Timeline } from "@mantine/core";
+import { Alert, Anchor, Badge, Button, Checkbox, Grid, Group, Menu, NumberInput, Select, SimpleGrid, Stack, Table, Tabs, Text, TextInput, Textarea, Timeline } from "@mantine/core";
 import { Modal } from "@/components/Modal";
+import { useMediaQuery } from "@mantine/hooks";
+import { IconChevronUp } from "@tabler/icons-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -19,19 +21,38 @@ import type { ChecklistItem, FailureCode, Page, Part, WODetail, Warehouse } from
 
 const EXEC_STATES = ["in_progress", "on_hold"];
 
+// The workflow's forward order; "on hold" and "cancelled" are side steps, never the suggested next one.
+const FLOW = ["triage", "awaiting_approval", "approved", "planned", "scheduled", "in_progress", "awaiting_review", "completed", "closed"];
+const SIDE_STEPS = ["on_hold", "cancelled"];
+
 function Transition({ wo, allowed }: { wo: WODetail["work_order"]; allowed: string[] }) {
   const { t } = useTranslation();
+  const phone = useMediaQuery("(max-width: 61.99em)");
   const [to, setTo] = useState<string | null>(null);
   const [comment, setComment] = useState("");
   const m = useMut(() => post(`/work-orders/${wo.id}/status`, { to, comment: comment || null }), { onDone: () => { setTo(null); setComment(""); } });
   if (!allowed.length) return null;
+  // Phones: the bar above the bottom navigation holds the next step in the workflow and one "Other actions" menu,
+  // so it does not cover a quarter of the screen. Wider screens show every button, as before.
+  const next = [...allowed].filter((s) => !SIDE_STEPS.includes(s)).sort((a, b) => FLOW.indexOf(a) - FLOW.indexOf(b))[0];
+  const compact = phone && allowed.length > 2 && !!next;
+  const button = (s: string, menu = false) => menu ? (
+    <Menu.Item key={s} color={s === "cancelled" ? "red" : undefined} onClick={() => setTo(s)} data-testid={`to-${s}`}>{t("wo.moveTo")}: {t(`status.${s}`)}</Menu.Item>
+  ) : (
+    <Button key={s} size="sm" variant={s === "cancelled" ? "outline" : "filled"} color={s === "cancelled" ? "red" : undefined}
+      onClick={() => setTo(s)} data-testid={`to-${s}`} className="tap-target">{t("wo.moveTo")}: {t(`status.${s}`)}</Button>
+  );
   return (
     <>
-      <Group gap="xs" wrap="wrap" className="pp-actions" data-testid="wo-actions">
-        {allowed.map((s) => (
-          <Button key={s} size="sm" variant={s === "cancelled" ? "outline" : "filled"} color={s === "cancelled" ? "red" : undefined}
-            onClick={() => setTo(s)} data-testid={`to-${s}`} className="tap-target">{t("wo.moveTo")}: {t(`status.${s}`)}</Button>
-        ))}
+      <Group gap="xs" wrap={compact ? "nowrap" : "wrap"} className="pp-actions" data-testid="wo-actions">
+        {compact ? <>
+          {button(next)}
+          <Menu position="top-end" withinPortal>
+            <Menu.Target><Button size="sm" variant="default" className="tap-target" style={{ flex: "0 0 auto" }} rightSection={<IconChevronUp size={14} />}
+              data-testid="wo-more-actions">{t("wo.moreActions")}</Button></Menu.Target>
+            <Menu.Dropdown>{allowed.filter((s) => s !== next).map((s) => button(s, true))}</Menu.Dropdown>
+          </Menu>
+        </> : allowed.map((s) => button(s))}
       </Group>
       <Modal opened={!!to} onClose={() => setTo(null)} title={to ? `${t("wo.moveTo")}: ${t(`status.${to}`)}` : ""}>
         <Textarea label={t("wo.transitionComment")} value={comment} onChange={(e) => setComment(e.currentTarget.value)} required={to === "cancelled"} data-testid="transition-comment" />
