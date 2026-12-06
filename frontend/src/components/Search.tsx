@@ -9,6 +9,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQ } from "@/lib/hooks";
 import { StatusBadge } from "./ui";
+import { woTitle } from "@/lib/woTitle";
 
 // Arabic letters often typed differently are matched as the same letter (أ إ آ → ا, ى → ي, ة → ه), like the server.
 const FOLD: Record<string, string> = { "أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه" };
@@ -88,7 +89,7 @@ export function GlobalSearch() {
                         style={{ borderRadius: 6, background: sel === me ? "var(--mantine-color-default-hover)" : undefined }}>
                         <Group justify="space-between" wrap="nowrap" gap="xs">
                           <Stack gap={0} style={{ minWidth: 0 }}>
-                            <Text size="sm" fw={500} truncate>{h.title}</Text>
+                            <Text size="sm" fw={500} truncate>{g.kind === "work_order" ? woTitle(h.title, t) : h.title}</Text>
                             {h.sub && <Text size="xs" c="dimmed" truncate>{h.sub}</Text>}
                           </Stack>
                           {h.status && <StatusBadge value={h.status} size="sm" />}

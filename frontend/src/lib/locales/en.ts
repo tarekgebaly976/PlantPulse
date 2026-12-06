@@ -135,7 +135,7 @@ export const en = {
     issue: "Issue", return: "Return", reservations: "Reservations", transactions: "Material transactions", warehouse: "Warehouse", part: "Part",
     addService: "Add service", comments: "Comments", addComment: "Add comment", pdf: "PDF report", downtime: "Downtime hours",
     productionLoss: "Production loss (t)", mine: "Assigned to me", openOnly: "Open only", overdueOnly: "Overdue only", bulkAssign: "Bulk assign",
-    selected: "selected", reading: "Reading", ok: "OK", notOk: "Not OK", outOfRange: "Out of range", repeat: "Repeat failure", lubeTasks: "Lubrication tasks",
+    selected: "selected", reading: "Reading", ok: "OK", notOk: "Not OK", outOfRange: "Out of range", repeat: "Repeat failure", lubeTasks: "Lubrication tasks", lubeRouteTitle: "Lubrication route {{code}}", routeAssets: "{{n}} equipment on this route",
     recordLube: "Record", supervisor: "Supervisor", photo: "Add photo", submitReview: "Submit for review" },
   req: { new: "New work request", breakdown: "Breakdown (machine stopped)", triage: "Triage", accept: "Accept & create WO", reject: "Reject", suggested: "Suggested priority" },
   asset: { pickFromTree: "Open the levels with the arrows and click a code to choose it.", tree: "Hierarchy", list: "List", new: "New asset", parent: "Parent", level: "Level", oem: "OEM", model: "Model", serial: "Serial number",

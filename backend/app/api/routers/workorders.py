@@ -559,11 +559,14 @@ def wo_detail(
 
 
 def localize_detail(out: dict, lang: str) -> dict:
-    """Texts the system wrote (safety requirements, description, status-history comments) in the app's language."""
+    """Texts the system wrote (safety requirements, description, a lubrication route's title, status-history comments)
+    in the app's language."""
     w = out["work_order"]
     for k in ("safety_requirements", "description"):
         if isinstance(w.get(k), str):
             w[k] = tr(w[k], lang)
+    if w.get("type") == "lubrication" and isinstance(w.get("title"), str):
+        w["title"] = tr(w["title"], lang)  # "Lubrication route LUB-MON", written by the system
     for h in out.get("history", []):
         if isinstance(h.get("comment"), str):
             h["comment"] = tr(h["comment"], lang)
@@ -719,6 +722,8 @@ def _wo_detail(wo_id: uuid.UUID, ctx: Ctx, db: Session) -> dict:
             }
             for t, p in lube
         ],
+        # A route's work order covers the equipment of all its points; `asset` is the first of them.
+        "route_assets": len({p.asset_id for _, p in lube}),
         "safety_signed_by": users.get(wo.safety_signed_by_id) if wo.safety_signed_by_id else None,
         "tested_by": users.get(wo.tested_by_id) if wo.tested_by_id else None,
         "rca": _rca_of(db, wo.id),

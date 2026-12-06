@@ -20,6 +20,7 @@ import { CM_COLOR, ConditionLegend } from "@/components/KpiControlChart";
 import { useKpiTargets } from "@/lib/kpiTargets";
 import { put } from "@/lib/api";
 import type { OpConfig, OpSettings, ReportList } from "@/lib/ops";
+import { woTitle } from "@/lib/woTitle";
 
 interface Summary {
   today: string; my_open_work?: number; open_work_orders?: number; open_emergencies?: number; overdue_work_orders?: number;
@@ -157,7 +158,7 @@ function Attention({ today, defaultMine }: { today: string; defaultMine: boolean
                   <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
                     <Group gap={6} wrap="nowrap">
                       {w.type === "emergency" && <IconAlertOctagon size={16} color="var(--mantine-color-red-6)" style={{ flexShrink: 0 }} />}
-                      <Text size="sm" fw={600} lineClamp={2}>{w.title}</Text>
+                      <Text size="sm" fw={600} lineClamp={2}>{woTitle(w.title, t)}</Text>
                     </Group>
                     <Group gap={6} wrap="wrap">
                       <Text size="xs" c="dimmed" className="mono">{w.number}</Text>

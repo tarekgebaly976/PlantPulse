@@ -14,6 +14,7 @@ import { fmtDate, fmtMoney, useMut, useQ, useAssetLabels } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import { SearchBox, useSearch } from "@/components/Search";
 import type { Asset, Page, WorkOrder } from "@/lib/types";
+import { woTitle } from "@/lib/woTitle";
 
 const STATUSES = ["triage", "awaiting_approval", "approved", "planned", "scheduled", "in_progress", "on_hold", "awaiting_review", "completed", "closed", "cancelled"];
 const TYPES = ["preventive", "predictive", "corrective", "emergency", "inspection", "improvement", "shutdown", "lubrication"];
@@ -67,7 +68,7 @@ function List() {
           <TapCheckbox aria-label="select" checked={sel.includes(w.id)} onClick={(e) => e.stopPropagation()}
             onChange={(e) => setSel(e.currentTarget.checked ? [...sel, w.id] : sel.filter((x) => x !== w.id))} />) }] : []),
         { key: "n", label: t("wo.number"), render: (w) => <span className="mono">{w.number}</span> },
-        { key: "t", label: t("wo.title"), render: (w) => w.title },
+        { key: "t", label: t("wo.title"), render: (w) => woTitle(w.title, t) },
         { key: "a", label: t("common.asset"), render: (w) => <AssetCell id={w.asset_id} label={alab.get(w.asset_id)} /> },
         { key: "ty", label: t("common.type"), render: (w) => t(`woType.${w.type}`) },
         { key: "p", label: t("common.priority"), render: (w) => <StatusBadge value={w.priority} /> },

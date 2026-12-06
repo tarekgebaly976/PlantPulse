@@ -61,6 +61,7 @@ AR_WORDS = {
     "Yes": "نعم",
     "No": "لا",
     "signed by": "وقّع",
+    "equipment on this route": "عدد المعدات في هذا المسار",
     "Permit": "تصريح العمل",
     "required": "مطلوب",
     "passed": "ناجح",
@@ -175,6 +176,9 @@ def work_order_pdf(plant: Plant, d: dict, lang: str = "en") -> bytes:
         Spacer(1, 6),
     ]
     a = d.get("asset") or {}
+    asset = f"{a.get('code') or ''} {a.get('name') or ''}".strip()
+    if (d.get("route_assets") or 0) > 1:  # a lubrication route: the asset is only the first of its equipment
+        asset += f" · {w('equipment on this route')}: {d['route_assets']}"
     permit = f"{w('Permit')}: {v(wo['requires_permit'])}" + (f" ({wo['permit_reference']})" if wo["permit_reference"] else "")
     el.append(
         x.table(
@@ -183,7 +187,7 @@ def work_order_pdf(plant: Plant, d: dict, lang: str = "en") -> bytes:
                 [w("Title"), wo["title"]],
                 [w("Type / Priority"), f"{v(wo['type'])} / {wo['priority']}"],
                 [w("Status"), v(wo["status"])],
-                [w("Asset"), f"{a.get('code') or ''} {a.get('name') or ''}".strip()],
+                [w("Asset"), asset],
                 [w("Due"), v(wo["due_date"])],
                 [w("Planned"), f"{v(wo['planned_start'])} → {v(wo['planned_end'])}"],
                 [w("Actual"), f"{v(wo['actual_start'])} → {v(wo['actual_end'])}"],

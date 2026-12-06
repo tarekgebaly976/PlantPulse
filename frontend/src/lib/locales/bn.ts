@@ -139,7 +139,7 @@ export const bn: Dict = {
     issue: "ইস্যু", return: "ফেরত", reservations: "সংরক্ষণ", transactions: "মালামালের লেনদেন", warehouse: "গুদাম", part: "পার্টস",
     addService: "সেবা যোগ করুন", comments: "মন্তব্য", addComment: "মন্তব্য যোগ করুন", pdf: "PDF রিপোর্ট", downtime: "বন্ধ থাকার ঘণ্টা",
     productionLoss: "উৎপাদন ক্ষতি (টন)", mine: "আমাকে দেওয়া", openOnly: "শুধু খোলা", overdueOnly: "শুধু মেয়াদোত্তীর্ণ", bulkAssign: "একসাথে দায়িত্ব দিন",
-    selected: "নির্বাচিত", reading: "রিডিং", ok: "ঠিক আছে", notOk: "ঠিক নেই", outOfRange: "সীমার বাইরে", repeat: "পুনরাবৃত্ত ত্রুটি", lubeTasks: "লুব্রিকেশনের কাজ",
+    selected: "নির্বাচিত", reading: "রিডিং", ok: "ঠিক আছে", notOk: "ঠিক নেই", outOfRange: "সীমার বাইরে", repeat: "পুনরাবৃত্ত ত্রুটি", lubeTasks: "লুব্রিকেশনের কাজ", lubeRouteTitle: "লুব্রিকেশন রুট {{code}}", routeAssets: "এই রুটে যন্ত্রপাতির সংখ্যা: {{n}}",
     recordLube: "লিখুন", supervisor: "সুপারভাইজার", photo: "ছবি যোগ করুন", submitReview: "পর্যালোচনার জন্য জমা দিন" },
   req: { new: "নতুন কাজের অনুরোধ", breakdown: "ব্রেকডাউন (মেশিন বন্ধ)", triage: "যাচাই", accept: "গ্রহণ করে WO তৈরি করুন", reject: "প্রত্যাখ্যান", suggested: "প্রস্তাবিত অগ্রাধিকার" },
   asset: { pickFromTree: "তীর চিহ্ন দিয়ে স্তরগুলো খুলুন এবং বেছে নিতে কোডে ক্লিক করুন।", tree: "স্তরবিন্যাস", list: "তালিকা", new: "নতুন যন্ত্র", parent: "উপরের স্তর", level: "স্তর", oem: "প্রস্তুতকারক (OEM)", model: "মডেল", serial: "সিরিয়াল নম্বর",

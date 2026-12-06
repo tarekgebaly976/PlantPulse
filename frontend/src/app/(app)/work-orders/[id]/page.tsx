@@ -210,6 +210,7 @@ export default function WODetailPage() {
           {w.safety_event && <Badge color="red" variant="outline">{t("rca.safetyShort")}</Badge>}
           {d.rca && <Anchor component={Link} href={`/rca/${d.rca.id}`}><Badge color="grape" style={{ cursor: "pointer" }}>{d.rca.number} · {t(`status.${d.rca.status}`)}</Badge></Anchor>}
           {d.asset && <Anchor component={Link} href={`/assets/${d.asset.id}`} size="sm">{d.asset.code} — {d.asset.name}</Anchor>}
+          {(d.route_assets ?? 0) > 1 && <Text size="sm" c="dimmed" data-testid="route-assets">{t("wo.routeAssets", { n: d.route_assets })}</Text>}
         </Group>
       </PageHeader>
       {(w.requires_loto || w.requires_permit) && (

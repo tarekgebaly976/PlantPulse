@@ -14,6 +14,7 @@ import { fmtDate, fmtMoney, fmtNum, useMut, useQ } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import type { Asset, AssetNode, KPI, Page, Part } from "@/lib/types";
 import { NewRequest } from "../../requests/page";
+import { woTitle } from "@/lib/woTitle";
 
 interface History { work_orders: { id: string; number: string; type: string; status: string; title: string; created_at: string; actual_cost: number }[];
   downtime: { id: string; started_at: string; ended_at: string | null; is_failure: boolean; reason: string | null }[];
@@ -137,7 +138,7 @@ function Detail() {
           <Stack>
             <DataTable rows={hist.data?.work_orders} columns={[
               { key: "n", label: t("wo.number"), render: (w) => <Anchor component={Link} href={`/work-orders/${w.id}`} className="mono">{w.number}</Anchor> },
-              { key: "t", label: t("wo.title"), render: (w) => w.title }, { key: "ty", label: t("common.type"), render: (w) => t(`woType.${w.type}`) },
+              { key: "t", label: t("wo.title"), render: (w) => woTitle(w.title, t) }, { key: "ty", label: t("common.type"), render: (w) => t(`woType.${w.type}`) },
               { key: "s", label: t("common.status"), render: (w) => <StatusBadge value={w.status} /> },
               { key: "d", label: t("common.createdAt"), render: (w) => fmtDate(w.created_at) },
               { key: "c", label: t("common.cost"), render: (w) => fmtMoney(w.actual_cost, plant?.currency ?? "SAR") }]} />

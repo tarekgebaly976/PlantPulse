@@ -301,3 +301,32 @@ def test_route_title_not_repeated():
     assert route_title("LUB-MON", "LUB-MON Kiln") == "Lubrication route LUB-MON Kiln"
     assert route_title("R1", "Kiln drive") == "Lubrication route R1 Kiln drive"
     assert route_title("R1", "") == "Lubrication route R1"
+
+
+def test_route_work_order_in_arabic_and_its_equipment(world):
+    line, ep2, alt, other, route, pts, today = _lube_setup(world)
+    rel = world.api("reliability")
+    gear = mk_asset(world.api("manager"), world, "GEAR1")
+    rel.ok(
+        "post",
+        "/lubrication/points",
+        {
+            "code": "LP3",
+            "asset_id": gear["id"],
+            "lubricant_id": ep2["id"],
+            "quantity": 5,
+            "unit": "g",
+            "frequency_days": 14,
+            "route_id": route["id"],
+            "route_seq": 3,
+            "next_due_date": today.isoformat(),
+        },
+        status=201,
+    )
+    wo_id = rel.ok("post", f"/lubrication/routes/{route['id']}/generate", {})["work_order_id"]
+    en = rel.ok("get", f"/work-orders/{wo_id}/detail")
+    assert en["work_order"]["title"] == "Lubrication route R1 Wire" and en["route_assets"] == 2
+    ar = rel.get(f"/work-orders/{wo_id}/detail", headers={"X-Lang": "ar"}).json()
+    assert ar["work_order"]["title"] == "مسار التزييت R1 Wire"
+    pdf = rel.get(f"/reports/work-orders/{wo_id}.pdf", headers={"X-Lang": "ar"})
+    assert pdf.status_code == 200 and pdf.content[:5] == b"%PDF-"

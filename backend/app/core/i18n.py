@@ -643,6 +643,7 @@ AR2 = [
     ("Choose what the rule watches", "يرجى اختيار ما تراقبه القاعدة."),
     ("Unknown measure or log line code", "رمز القياس أو بند السجل غير معروف."),
     ("created", "تم الإنشاء"),  # the first line of a work order's status history
+    ("Lubrication route {code}", "مسار التزييت {code}"),  # the title of a route's work order
     # ---------------------------------------------------------------- KPIs: why a value is not available
     ("No eligible PMs were due in the period", "لا توجد أعمال صيانة وقائية مستحقة في الفترة."),
     ("No work orders were scheduled in the period", "لم تتم جدولة أي أوامر عمل في الفترة."),

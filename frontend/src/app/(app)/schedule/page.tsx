@@ -18,6 +18,7 @@ import { AssetPicker, ConfirmButton, Loading, PageHeader } from "@/components/ui
 import { del, patch, post } from "@/lib/api";
 import { fmtDate, fmtNum, useMut, useQ } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
+import { woTitle } from "@/lib/woTitle";
 
 interface WO {
   id: string; number: string; title: string; type: string; status: string; priority: string; asset: string | null; criticality: string | null;
@@ -284,7 +285,7 @@ function Schedule() {
                         <Stack gap={3}>
                           {at(p.user_id, d).map((i) => i.work_order && (
                             <Tooltip key={i.id} multiline w={280} label={<>
-                              <b>{i.work_order.number}</b> · {i.work_order.title}<br />{i.work_order.asset}<br />
+                              <b>{i.work_order.number}</b> · {woTitle(i.work_order.title, t)}<br />{i.work_order.asset}<br />
                               {fmtNum(i.hours, 2)} h{i.overtime ? ` · ${t("sched.overtime")}` : ""}{i.work_order.due_date ? ` · ${t("sched.due")} ${i.work_order.due_date}` : ""}
                               {i.work_order.skills.length > 0 && <><br />{i.work_order.skills.join(", ")}</>}
                               {i.warnings.map((w) => <div key={w.text}>⚠ {msgT(w)}</div>)}
@@ -315,7 +316,7 @@ function Schedule() {
                     <Badge color={PRIO[i.work_order.priority]} variant="light">{i.work_order.priority}</Badge>
                     <Link href={`/work-orders/${i.work_order.id}`}>{i.work_order.number}</Link>
                   </Group>
-                  <Text size="sm" fw={600}>{i.work_order.title}</Text>
+                  <Text size="sm" fw={600}>{woTitle(i.work_order.title, t)}</Text>
                   <Text size="xs" c="dimmed">{i.work_order.asset}</Text>
                   <Text size="xs" c="dimmed">{t("sched.hours")}: {i.work_order.hours ? fmtNum(i.work_order.hours, 1) : "—"} · {t("sched.due")}: {i.work_order.due_date ?? "—"}</Text>
                   <Text size="sm" c="orange.8" mt={4}>{i.pinned && <IconPin size={12} />} {reasonT(i)}</Text>
@@ -331,7 +332,7 @@ function Schedule() {
               <Table.Tbody>
                 {deferred.map((i) => i.work_order && (
                   <Table.Tr key={i.id}>
-                    <Table.Td><Link href={`/work-orders/${i.work_order.id}`}>{i.work_order.number}</Link> · {i.work_order.title}<Text size="xs" c="dimmed">{i.work_order.asset}</Text></Table.Td>
+                    <Table.Td><Link href={`/work-orders/${i.work_order.id}`}>{i.work_order.number}</Link> · {woTitle(i.work_order.title, t)}<Text size="xs" c="dimmed">{i.work_order.asset}</Text></Table.Td>
                     <Table.Td><Badge color={PRIO[i.work_order.priority]} variant="light">{i.work_order.priority}</Badge></Table.Td>
                     <Table.Td>{i.work_order.hours ? fmtNum(i.work_order.hours, 1) : "—"}</Table.Td>
                     <Table.Td>{i.work_order.due_date ?? "—"}</Table.Td>
@@ -343,7 +344,7 @@ function Schedule() {
         </Card>
       </Stack>
 
-      <Modal opened={!!move} onClose={() => setMove(null)} title={move?.item.work_order ? `${move.item.work_order.number} · ${move.item.work_order.title}` : ""}>
+      <Modal opened={!!move} onClose={() => setMove(null)} title={move?.item.work_order ? `${move.item.work_order.number} · ${woTitle(move.item.work_order.title, t)}` : ""}>
         {move?.item.work_order && <Stack>
           <Text size="sm">{move.item.work_order.asset} · {fmtNum(move.item.hours, 2)} h · <Badge size="xs" color={PRIO[move.item.work_order.priority]}>{move.item.work_order.priority}</Badge></Text>
           {move.item.warnings.map((w) => <Alert key={w.text} color="red" p="xs">{msgT(w)}</Alert>)}
@@ -369,7 +370,7 @@ function Schedule() {
 
       <Modal opened={!!place} onClose={() => setPlace(null)} title={`${t("sched.placeBtn")} ${place?.wo.number ?? ""}`}>
         {place && <Stack>
-          <Text size="sm">{place.wo.title} · {place.wo.hours ? `${fmtNum(place.wo.hours, 1)} h` : t("sched.noHours")} · {t("sched.crew")} {place.wo.crew}</Text>
+          <Text size="sm">{woTitle(place.wo.title, t)} · {place.wo.hours ? `${fmtNum(place.wo.hours, 1)} h` : t("sched.noHours")} · {t("sched.crew")} {place.wo.crew}</Text>
           <Select label={t("sched.day")} data={dayOpts} value={place.work_date} onChange={(x) => x && setPlace({ ...place, work_date: x })} />
           <MultiSelect label={t("sched.people")} data={peopleOpts} value={place.users} onChange={(x) => setPlace({ ...place, users: x })} searchable />
           <Text size="xs" c="dimmed">{t("sched.moveHint")}</Text>

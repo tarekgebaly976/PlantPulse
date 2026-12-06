@@ -9,6 +9,7 @@ import { SearchBox, textMatch } from "@/components/Search";
 import { Loading, PageHeader, StatusBadge, assetLine } from "@/components/ui";
 import { fmtDate, useQ, useAssetLabels } from "@/lib/hooks";
 import type { Page, WorkOrder } from "@/lib/types";
+import { woTitle } from "@/lib/woTitle";
 
 const PRIO: Record<string, string> = { P1: "red", P2: "orange", P3: "blue", P4: "gray" };
 
@@ -47,7 +48,7 @@ export default function MyWork() {
                 </Group>
                 <Group gap={6} wrap="nowrap" align="flex-start">
                   {w.type === "emergency" && <IconAlertOctagon size={18} color="var(--mantine-color-red-6)" style={{ flexShrink: 0, marginTop: 2 }} />}
-                  <Text fw={700}>{w.title}</Text>
+                  <Text fw={700}>{woTitle(w.title, t)}</Text>
                 </Group>
                 <Group gap="md" mt={6}>
                   <Group gap={4}><IconMapPin size={15} color="var(--mantine-color-dimmed)" /><Text size="sm" c="dimmed">{assetLine(alab.get(w.asset_id))}</Text></Group>

@@ -138,7 +138,7 @@ export const ar: Dict = {
     issue: "صرف", return: "إرجاع", reservations: "الحجوزات", transactions: "حركات المواد", warehouse: "المستودع", part: "القطعة",
     addService: "إضافة خدمة", comments: "التعليقات", addComment: "إضافة تعليق", pdf: "تقرير PDF", downtime: "ساعات التوقف",
     productionLoss: "فقد الإنتاج (طن)", mine: "المسندة إليّ", openOnly: "المفتوحة فقط", overdueOnly: "المتأخرة فقط", bulkAssign: "تعيين جماعي",
-    selected: "محدد", reading: "القراءة", ok: "سليم", notOk: "غير سليم", outOfRange: "خارج النطاق", repeat: "عطل متكرر", lubeTasks: "مهام التزييت",
+    selected: "محدد", reading: "القراءة", ok: "سليم", notOk: "غير سليم", outOfRange: "خارج النطاق", repeat: "عطل متكرر", lubeTasks: "مهام التزييت", lubeRouteTitle: "مسار التزييت {{code}}", routeAssets: "عدد المعدات في هذا المسار: {{n}}",
     recordLube: "تسجيل", supervisor: "المشرف", photo: "إضافة صورة", submitReview: "إرسال للمراجعة" },
   req: { new: "طلب عمل جديد", breakdown: "عطل (الماكينة متوقفة)", triage: "فرز", accept: "قبول وإنشاء أمر عمل", reject: "رفض", suggested: "الأولوية المقترحة" },
   asset: { pickFromTree: "افتح المستويات بالأسهم واضغط على الكود لاختياره.", tree: "الشجرة الهرمية", list: "قائمة", new: "أصل جديد", parent: "الأصل الأب", level: "المستوى", oem: "الشركة المصنعة", model: "الطراز", serial: "الرقم التسلسلي",
