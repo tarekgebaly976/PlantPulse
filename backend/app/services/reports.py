@@ -1,5 +1,6 @@
 import io
-from datetime import datetime
+from datetime import UTC, datetime
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from openpyxl import Workbook
 from reportlab.lib import colors
@@ -170,11 +171,11 @@ def work_order_pdf(plant: Plant, d: dict, lang: str = "en") -> bytes:
     doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, title=wo["number"])
     el = [
         x.st.p(f"{w('Work Order')} {wo['number']}", TEXT_W, x.st.title),
-        x.st.p(f"{plant.name} — {w('generated')} {datetime.now():%Y-%m-%d %H:%M}", TEXT_W),
+        x.st.p(f"{plant.name} — {w('generated')} {_when(datetime.now(UTC), plant)}", TEXT_W),
         Spacer(1, 6),
     ]
     a = d.get("asset") or {}
-    permit = f"{w('Permit')}: {v(wo['requires_permit'])} ({wo['permit_reference'] or '-'})"
+    permit = f"{w('Permit')}: {v(wo['requires_permit'])}" + (f" ({wo['permit_reference']})" if wo["permit_reference"] else "")
     el.append(
         x.table(
             [
@@ -224,11 +225,28 @@ def work_order_pdf(plant: Plant, d: dict, lang: str = "en") -> bytes:
     el += x.heading("Approval history") + [
         x.table(
             [[w("When"), w("From"), w("To"), w("By"), w("Comment")]]
-            + [[h["at"], v(h["from"]), v(h["to"]), v(h["by"]), v(h["comment"])] for h in d["history"]]
+            + [[_when(h["at"], plant), v(h["from"]), v(h["to"]), v(h["by"]), v(h["comment"])] for h in d["history"]]
         )
     ]
     doc.build(el)
     return buf.getvalue()
+
+
+def _when(at: object, plant: Plant) -> str:
+    """A moment as the plant reads it: its own time zone, to the minute."""
+    if isinstance(at, str):
+        try:
+            at = datetime.fromisoformat(at)
+        except ValueError:
+            return at
+    if not isinstance(at, datetime):
+        return "-" if at is None else str(at)
+    if at.tzinfo is not None:
+        try:
+            at = at.astimezone(ZoneInfo(plant.timezone or "UTC"))
+        except (ZoneInfoNotFoundError, ValueError):
+            pass
+    return f"{at:%Y-%m-%d %H:%M}"
 
 
 def _cost(wo: dict, lang: str) -> str:

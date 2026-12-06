@@ -32,7 +32,8 @@ pdfmetrics.registerFontFamily(AR_FONT, normal=AR_FONT, bold=AR_BOLD, italic=AR_F
 
 _RTL = re.compile("[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]")
 _STRONG = re.compile("[A-Za-z\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]")
-_LTR_TOKEN = re.compile(r"[0-9A-Za-z][0-9A-Za-z./:_-]*[0-9A-Za-z]|[0-9A-Za-z]")
+# A run of Latin words, numbers, codes and dates ("Demo Plant (sample data)", "PTW-5521", "2026-12-06 08:00").
+_LTR_TOKEN = re.compile(r"\(?[0-9A-Za-z](?:[0-9A-Za-z ()\[\]&'.,/:_+-]*[0-9A-Za-z)\]])?")
 _reshaper = arabic_reshaper.ArabicReshaper({"delete_harakat": False, "support_ligatures": True})
 _base = getSampleStyleSheet()
 
@@ -65,10 +66,21 @@ def visual(line: str, rtl_base: bool | None = None) -> str:
         return line
     if rtl_base is None:
         rtl_base = starts_rtl(line)
-    # Each code, date, time or Latin word is embedded left-to-right, so "2026-12-06" or "WO-2026-00123" next to Arabic
-    # words is never split at its dashes and drawn backwards.
-    embedded = _LTR_TOKEN.sub(lambda m: f"\u202a{m.group(0)}\u202c", _reshaper.reshape(line))
+    # Each run of Latin words, codes, dates and times is embedded left-to-right, so "2026-12-06", "WO-2026-00123" or
+    # "Demo Plant (sample data)" next to Arabic words is never split and drawn backwards.
+    embedded = _LTR_TOKEN.sub(_embed, _reshaper.reshape(line))
     return get_display(embedded, base_dir="R" if rtl_base else "L").replace("\u202a", "").replace("\u202c", "")
+
+
+def _embed(m: re.Match[str]) -> str:
+    """One Latin run embedded left-to-right; a bracket that only opens or only closes it stays outside, so the pair
+    is mirrored together ("تمت المحاذاة (Alignment) بنجاح")."""
+    t, pre, post = m.group(0), "", ""
+    if t.startswith("(") and ")" not in t[1:]:
+        pre, t = "(", t[1:]
+    while t.endswith(")") and t.count(")") > t.count("("):
+        post, t = ")" + post, t[:-1]
+    return f"{pre}\u202a{t}\u202c{post}"
 
 
 def wrap(text: str, font: str, size: float, width: float) -> list[str]:

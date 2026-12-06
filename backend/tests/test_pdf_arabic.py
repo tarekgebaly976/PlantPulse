@@ -1,8 +1,9 @@
 """Arabic in the PDFs: the work order and KPI reports in the app's language, Arabic texts users typed, QR labels."""
 
 import re
+from types import SimpleNamespace
 
-from app.services import labels, pdf_text
+from app.services import labels, pdf_text, reports
 from tests.conftest import mk_asset
 
 AR_FONT = b"IBMPlexSansArabic"
@@ -19,6 +20,9 @@ def test_visual_order():
     assert "2026-12-06 07:35" in out and "06-12-2026" not in out
     assert pdf_text.visual("WO-2026-00123 أمر العمل", True) == pdf_text.visual("أمر العمل", True) + " WO-2026-00123"
     assert pdf_text.visual("Plain English (no Arabic)") == "Plain English (no Arabic)"
+    # an English name with brackets inside an Arabic line stays whole, and Arabic brackets around a Latin word pair up
+    assert pdf_text.visual("Demo Plant (sample data) — أُنشئ", True).endswith(" — Demo Plant (sample data)")
+    assert "(Alignment)" in pdf_text.visual("تمت المحاذاة (Alignment) بنجاح", True)
     # an English sentence with an Arabic name stays left to right
     assert pdf_text.visual("signed by: أحمد").startswith("signed by: ")
 
@@ -65,3 +69,9 @@ def test_labels_with_arabic_names():
     assert pdf[:5] == b"%PDF-" and AR_FONT + b"-Regular" in _fonts(pdf) and b"Helvetica-Bold" in _fonts(pdf)
     lines = labels._fit("طاحونة الطحن الرئيسية للخط الثاني مع المحرك وصندوق التروس والقاعدة الخرسانية", pdf_text.AR_FONT, 7.5, 40, 2)
     assert len(lines) == 2 and lines[-1].endswith("…")
+
+
+def test_times_in_plant_time():
+    plant = SimpleNamespace(timezone="Asia/Riyadh")
+    assert reports._when("2026-12-06T08:10:05.173384+00:00", plant) == "2026-12-06 11:10"
+    assert reports._when(None, plant) == "-"
