@@ -16,6 +16,17 @@ from app.services.common import audit, plant_today, utcnow
 from app.services.notifications import notify, notify_permission
 
 
+def route_title(code: str, name: str | None) -> str:
+    """The title of a route's work order. A route name that already holds the code (an imported route is named
+    "Lubrication route LUB-MON") is not repeated after it."""
+    name = (name or "").strip()
+    if not name:
+        return f"Lubrication route {code}"
+    if code.lower() in name.lower():
+        return name if name.lower().startswith("lubrication") else f"Lubrication route {name}"
+    return f"Lubrication route {code} {name}"
+
+
 def point_is_due(db: Session, p: LubricationPoint, on: date) -> date | None:
     """Return the due date if the point is due on/before `on` (calendar or operating-hours trigger)."""
     if p.frequency_days and p.next_due_date and p.next_due_date <= on:
@@ -73,7 +84,7 @@ def generate_route(
         type=WOType.LUBRICATION,
         priority=Priority.P3_MEDIUM,
         user_id=user_id,
-        title=f"Lubrication route {route.code} {route.name}",
+        title=route_title(route.code, route.name),
         due_date=min(d for _, d in due),
         description=f"{len(due)} lubrication point(s). Use only the specified lubricant or an approved alternative.",
     )

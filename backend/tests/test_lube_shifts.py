@@ -291,3 +291,13 @@ def test_manpower_counts_unscheduled_work_on_its_due_date(world):
     )
     mp = planner.ok("get", "/shifts/manpower", params={"start": day.isoformat(), "end": day.isoformat()})[0]
     assert mp["total_demand"] == 6 and mp["total_supply"] == 0 and mp["flags"]  # no one rostered for 6 h of work
+
+
+def test_route_title_not_repeated():
+    from app.services.lubrication import route_title
+
+    # an imported route is named after its code: the code is not written twice
+    assert route_title("LUB-MON", "Lubrication route LUB-MON") == "Lubrication route LUB-MON"
+    assert route_title("LUB-MON", "LUB-MON Kiln") == "Lubrication route LUB-MON Kiln"
+    assert route_title("R1", "Kiln drive") == "Lubrication route R1 Kiln drive"
+    assert route_title("R1", "") == "Lubrication route R1"
