@@ -120,6 +120,15 @@ export function AppFrame({ children }: { children: ReactNode }) {
   const navOpen = navStored ?? [FOCUS_GROUP[focus]];
   const { setColorScheme } = useMantineColorScheme();
   const dark = useComputedColorScheme("light", { getInitialValueInEffect: true }) === "dark";
+  // Inside the installed app only (it serves every company): back to the website's company-code page. The company
+  // stays saved there until another code is entered, so "Back" returns here, still signed in.
+  const [switchUrl, setSwitchUrl] = useState<string | null>(null);
+  useEffect(() => {
+    const installed = window.matchMedia("(display-mode: standalone)").matches || document.referrer.startsWith("android-app://");
+    if (!installed) return;
+    fetch("/api/v1/meta").then((r) => (r.ok ? r.json() : null))
+      .then((m: { company_switch_url?: string | null } | null) => setSwitchUrl(m?.company_switch_url ?? null)).catch(() => undefined);
+  }, []);
 
   useEffect(() => { if (!loading && !me && !offline) router.replace("/login"); }, [loading, me, offline, router]);
   useEffect(() => close(), [pathname, close]);
@@ -199,6 +208,8 @@ export function AppFrame({ children }: { children: ReactNode }) {
                   onClick={() => void setLocale(l.code)}>{l.label}</Menu.Item>)}
                 <Menu.Divider hiddenFrom="sm" />
                 <Menu.Item leftSection={<IconKey size={16} />} onClick={pw.open}>{t("auth.changePassword")}</Menu.Item>
+                {switchUrl && <Menu.Item leftSection={<IconBuildingFactory2 size={16} />} component="a" href={switchUrl} data-testid="menu-change-company">
+                  {t("app.changeCompany")}</Menu.Item>}
                 <Menu.Item leftSection={<IconLogout size={16} />} onClick={() => void logout()}>{t("app.logout")}</Menu.Item>
               </Menu.Dropdown>
             </Menu>
