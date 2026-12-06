@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Anchor, Badge, Button, Checkbox, Grid, Group, Menu, NumberInput, Select, SimpleGrid, Stack, Table, Tabs, Text, TextInput, Textarea, Timeline } from "@mantine/core";
+import { Alert, Anchor, Badge, Button, Checkbox, Grid, Group, Menu, NumberInput, Paper, Select, SimpleGrid, Stack, Table, Tabs, Text, TextInput, Textarea, Timeline } from "@mantine/core";
 import { Modal } from "@/components/Modal";
 import { useMediaQuery } from "@mantine/hooks";
 import { IconChevronUp } from "@tabler/icons-react";
@@ -140,6 +140,7 @@ export default function WODetailPage() {
   const { id } = useParams<{ id: string }>();
   const { t } = useTranslation();
   const { can, me, plant } = useSession();
+  const phone = useMediaQuery("(max-width: 61.99em)");
   const q = useQ<WODetail>(`/work-orders/${id}/detail`);
   const codes = useQ<FailureCode[]>(q.data ? "/failure-codes" : null, { asset_id: q.data?.work_order.asset_id });
   const [exec, setExec] = useState<Record<string, unknown>>({});
@@ -237,7 +238,23 @@ export default function WODetailPage() {
             {d.lube_tasks.length > 0 && (
               <Section title={t("wo.lubeTasks")}>
                 <Alert color="yellow" mb="sm">{t("lube.mixWarning")}</Alert>
-                <Table><Table.Tbody>{d.lube_tasks.map((x) => (
+                {phone ? (
+                  // Phones: one card per point (a five-column table pushed the status off the screen)
+                  <Stack gap="xs" data-testid="lube-cards">{d.lube_tasks.map((x) => (
+                    <Paper key={x.id} withBorder p="sm" radius="md">
+                      <Group justify="space-between" wrap="nowrap" gap="xs" align="flex-start">
+                        <Text fw={700} size="sm" style={{ overflowWrap: "anywhere" }}>{x.point_code}</Text>
+                        {x.status !== "pending" && <StatusBadge value={x.status} />}
+                      </Group>
+                      <Text size="sm">{x.component} {x.location}</Text>
+                      <Text size="sm" c="dimmed">{x.lubricant} · {fmtNum(x.quantity)} {x.unit} · {x.method}</Text>
+                      {x.status === "pending" && (
+                        <Group gap="xs" wrap="nowrap" mt="xs"><NumberInput size="sm" style={{ flex: 1 }} value={lube[x.id] ?? Number(x.quantity)} onChange={(v) => setLube({ ...lube, [x.id]: v })} disabled={!canExec} aria-label={t("lube.actualQty")} />
+                          <Button size="sm" disabled={!canExec || !can("lube.execute")} onClick={() => recLube.mutate(x)}>{t("wo.recordLube")}</Button></Group>
+                      )}
+                    </Paper>))}</Stack>
+                ) : (
+                <Table.ScrollContainer minWidth={640}><Table><Table.Tbody>{d.lube_tasks.map((x) => (
                   <Table.Tr key={x.id}>
                     <Table.Td>{x.point_code}</Table.Td><Table.Td>{x.component} {x.location}</Table.Td><Table.Td>{x.lubricant}</Table.Td>
                     <Table.Td>{fmtNum(x.quantity)} {x.unit} · {x.method}</Table.Td>
@@ -245,7 +262,8 @@ export default function WODetailPage() {
                       <Group gap={4} wrap="nowrap"><NumberInput size="xs" w={90} value={lube[x.id] ?? Number(x.quantity)} onChange={(v) => setLube({ ...lube, [x.id]: v })} disabled={!canExec} aria-label={t("lube.actualQty")} />
                         <Button size="xs" disabled={!canExec || !can("lube.execute")} onClick={() => recLube.mutate(x)}>{t("wo.recordLube")}</Button></Group>
                     ) : <StatusBadge value={x.status} />}</Table.Td>
-                  </Table.Tr>))}</Table.Tbody></Table>
+                  </Table.Tr>))}</Table.Tbody></Table></Table.ScrollContainer>
+                )}
               </Section>
             )}
             <Section title={t("wo.checklist")}>
