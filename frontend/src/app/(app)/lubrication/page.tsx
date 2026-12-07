@@ -84,7 +84,7 @@ function Lube() {
             { key: "m", label: "Component", render: (p) => p.component }, { key: "l", label: t("lube.lubricant"), render: (p) => lmap.get(p.lubricant_id) },
             { key: "q", label: t("common.quantity"), render: (p) => <span className="nowrap">{fmtNum(p.quantity)} {p.unit}</span> },
             { key: "f", label: t("lube.freqDays"), render: (p) => p.frequency_days ?? `${p.hours_interval} h` }, { key: "r", label: t("lube.routes"), render: (p) => (p.route_id ? rmap.get(p.route_id) : "") },
-            { key: "d", label: t("pm.nextDue"), render: (p) => <span style={{ color: p.next_due_date && p.next_due_date < today ? "var(--mantine-color-red-7)" : undefined }}>{fmtDate(p.next_due_date)}</span> }]} />
+            { key: "d", label: t("pm.nextDue"), render: (p) => <span className="nowrap" style={{ color: p.next_due_date && p.next_due_date < today ? "var(--mantine-color-red-7)" : undefined }}>{fmtDate(p.next_due_date)}</span> }]} />
         </Tabs.Panel>
         <Tabs.Panel value="routes" pt="md">
           <DataTable rows={routes.data && fRoutes} columns={[
