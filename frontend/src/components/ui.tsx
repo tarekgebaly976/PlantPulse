@@ -97,10 +97,12 @@ export function TapCheckbox(props: CheckboxProps) {
 
 export interface Column<T> { key: string; label: ReactNode; render: (row: T) => ReactNode; hideOnMobile?: boolean }
 
-export function DataTable<T extends object>({ rows, columns, onRow, empty, rowKey, selected, onSelect }: {
+export function DataTable<T extends object>({ rows, columns, onRow, empty, rowKey, selected, onSelect, dense }: {
   rows: T[] | undefined; columns: Column<T>[]; onRow?: (r: T) => void; empty?: string; rowKey?: (r: T, i: number) => string;
   /** Row selection (checkbox column) by row id; shown when onSelect is given. */
   selected?: string[]; onSelect?: (ids: string[]) => void;
+  /** Tighter cell padding and long words may break, for tables with many columns so the last ones stay in view on a laptop. */
+  dense?: boolean;
 }) {
   const { t } = useTranslation();
   // Phones: every row becomes a card (first column as its heading, the others as label / value), no sideways scrolling.
@@ -140,7 +142,7 @@ export function DataTable<T extends object>({ rows, columns, onRow, empty, rowKe
   }
   return (
     <ScrollArea type="auto" className="pp-table">
-      <Table striped highlightOnHover={!!onRow} verticalSpacing="sm" horizontalSpacing="md" miw={600} stripedColor="var(--pp-page-bg)">
+      <Table striped highlightOnHover={!!onRow} verticalSpacing="sm" horizontalSpacing={dense ? 6 : "md"} miw={dense ? 0 : 600} style={dense ? { overflowWrap: "anywhere" } : undefined} stripedColor="var(--pp-page-bg)">
         <Table.Thead><Table.Tr>
           {onSelect && <Table.Th w={36}><Checkbox aria-label="all" checked={all} indeterminate={!all && ids.some((x) => sel.has(x))}
             onChange={() => onSelect(all ? [...sel].filter((x) => !ids.includes(x)) : [...new Set([...sel, ...ids])])} /></Table.Th>}
