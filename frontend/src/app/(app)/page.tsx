@@ -303,8 +303,8 @@ function KpiTile({ name, value, unit, target, st, sub, href, testid }: {
   return (
     <Card withBorder component={Link} href={href} padding="sm" className="pp-stat" data-testid={testid} data-level={st ?? "none"}
       style={{ borderInlineStart: `5px solid ${L.border}`, background: st ? L.bg : undefined }}>
-      <Group justify="space-between" align="flex-start" wrap="nowrap" gap={4}>
-        <Text size="sm" c="dimmed" fw={500} lh={1.3} lineClamp={2}>{name}</Text><Chip s={st} />
+      <Group justify="space-between" align="flex-start" wrap="wrap" gap={4}>
+        <Text size="sm" c="dimmed" fw={500} lh={1.3} style={{ flex: "1 1 auto", minWidth: 0, overflowWrap: "anywhere" }} title={name}>{name}</Text><Chip s={st} />
       </Group>
       <Text fz={{ base: 24, sm: 30 }} fw={800} lh={1.1} mt={6} c={L.fg}>
         {value === null ? "—" : fmtNum(value, 1)} {value !== null && unit && <Text span size="sm" c="dimmed" fw={500}>{unit}</Text>}

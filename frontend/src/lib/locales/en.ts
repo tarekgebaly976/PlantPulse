@@ -128,6 +128,7 @@ export const en = {
   wo: { lineStop: "Needs the line stopped", lineStopShort: "Line stop", new: "New work order", number: "WO number", title: "Title", symptoms: "Symptoms", plannedStart: "Planned start", plannedEnd: "Planned end",
     estHours: "Estimated hours", estCost: "Estimated cost", actualCost: "Actual cost", labor: "Labor", materials: "Materials", services: "Contractor services",
     checklist: "Checklist", safety: "Safety", loto: "LOTO required", permit: "Permit required", permitRef: "Permit reference", testing: "Testing required",
+    lotoApplied: "{{n}} isolation points applied", lotoNone: "no isolation points registered yet",
     safetySign: "Sign off LOTO / permit", signedBy: "Signed by", testResult: "Test / inspection result", testPassed: "Test passed", recordTest: "Record result",
     findings: "Findings", recommendations: "Recommendations", rootCause: "Root cause", correctiveAction: "Corrective action", failureCodes: "Failure codes",
     problem: "Problem", cause: "Cause", remedy: "Remedy", assign: "Assign", assignees: "Assignees", lead: "Lead", force: "Override conflicts",

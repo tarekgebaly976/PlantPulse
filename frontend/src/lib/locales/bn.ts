@@ -132,6 +132,7 @@ export const bn: Dict = {
   wo: { lineStop: "লাইন বন্ধ থাকা প্রয়োজন", lineStopShort: "লাইন বন্ধ", new: "নতুন ওয়ার্ক অর্ডার", number: "WO নম্বর", title: "শিরোনাম", symptoms: "লক্ষণ", plannedStart: "পরিকল্পিত শুরু", plannedEnd: "পরিকল্পিত শেষ",
     estHours: "আনুমানিক ঘণ্টা", estCost: "আনুমানিক খরচ", actualCost: "প্রকৃত খরচ", labor: "শ্রম", materials: "মালামাল", services: "ঠিকাদারের সেবা",
     checklist: "চেকলিস্ট", safety: "নিরাপত্তা", loto: "LOTO প্রয়োজন", permit: "পারমিট প্রয়োজন", permitRef: "পারমিট নম্বর", testing: "টেস্ট প্রয়োজন",
+    lotoApplied: "প্রয়োগকৃত আইসোলেশন পয়েন্ট: {{n}}", lotoNone: "এখনও কোনো আইসোলেশন পয়েন্ট নথিভুক্ত হয়নি",
     safetySign: "LOTO / পারমিট সাইন অফ", signedBy: "স্বাক্ষরকারী", testResult: "টেস্ট / পরিদর্শনের ফলাফল", testPassed: "টেস্ট পাস", recordTest: "ফলাফল লিখুন",
     findings: "পর্যবেক্ষণ", recommendations: "সুপারিশ", rootCause: "মূল কারণ", correctiveAction: "সংশোধনমূলক ব্যবস্থা", failureCodes: "ত্রুটির কোড",
     problem: "সমস্যা", cause: "কারণ", remedy: "প্রতিকার", assign: "দায়িত্ব দিন", assignees: "দায়িত্বপ্রাপ্ত", lead: "প্রধান", force: "দ্বন্দ্ব উপেক্ষা করুন",

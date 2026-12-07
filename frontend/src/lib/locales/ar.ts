@@ -131,6 +131,7 @@ export const ar: Dict = {
   wo: { lineStop: "يحتاج توقف الخط", lineStopShort: "توقف الخط", new: "أمر عمل جديد", number: "رقم أمر العمل", title: "العنوان", symptoms: "الأعراض", plannedStart: "البداية المخططة", plannedEnd: "النهاية المخططة",
     estHours: "الساعات التقديرية", estCost: "التكلفة التقديرية", actualCost: "التكلفة الفعلية", labor: "العمالة", materials: "المواد", services: "خدمات المقاولين",
     checklist: "قائمة الفحص", safety: "السلامة", loto: "يتطلب العزل والإقفال", permit: "يتطلب تصريح عمل", permitRef: "رقم التصريح", testing: "يتطلب اختبار",
+    lotoApplied: "عدد نقاط العزل المطبّقة: {{n}}", lotoNone: "لم يتم تسجيل نقاط عزل بعد",
     safetySign: "اعتماد العزل / التصريح", signedBy: "اعتمده", testResult: "نتيجة الاختبار / الفحص", testPassed: "اجتاز الاختبار", recordTest: "تسجيل النتيجة",
     findings: "الملاحظات الفنية", recommendations: "التوصيات", rootCause: "السبب الجذري", correctiveAction: "الإجراء التصحيحي", failureCodes: "رموز الأعطال",
     problem: "المشكلة", cause: "السبب", remedy: "المعالجة", assign: "تعيين", assignees: "المكلفون", lead: "المسؤول", force: "تجاوز التعارضات",

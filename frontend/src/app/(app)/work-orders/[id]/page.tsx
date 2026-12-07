@@ -215,7 +215,7 @@ export default function WODetailPage() {
       </PageHeader>
       {(w.requires_loto || w.requires_permit) && (
         <Alert color={w.safety_signed_at ? "teal" : "red"} mb="md" title={t("wo.safety")}>
-          {w.requires_loto && <div>• {t("wo.loto")} — {d.loto.filter((x) => !x.removed_at).length} 🔒</div>}
+          {w.requires_loto && <div>• {t("wo.loto")} — {(() => { const n = d.loto.filter((x) => !x.removed_at).length; return n ? t("wo.lotoApplied", { n }) : t("wo.lotoNone"); })()}</div>}
           {w.requires_permit && <div>• {t("wo.permit")} {w.permit_reference ? `(${w.permit_reference})` : ""}
             {w.permit_types ? ` · ${w.permit_types.split(",").map((p) => t(`safety.types.${p}`)).join(", ")}` : ""}
             {w.permit_valid_until ? ` · ${t("safety.validUntil")} ${fmtDate(w.permit_valid_until, plant?.timezone, true)}` : ""}</div>}
