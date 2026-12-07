@@ -16,7 +16,7 @@ import { fmtDate, fmtNum, useMut, useQ, useAssetLabels } from "@/lib/hooks";
 import type { Page, WorkOrder } from "@/lib/types";
 import { useSession } from "@/lib/session";
 import { latestMonth, status, STATUS_COLOR, type KpiCard, type Status } from "@/lib/kpiStatus";
-import { CM_COLOR, ConditionLegend } from "@/components/KpiControlChart";
+import { CM_COLOR, ConditionLegend, NelsonBadge } from "@/components/KpiControlChart";
 import { useKpiTargets } from "@/lib/kpiTargets";
 import { put } from "@/lib/api";
 import type { OpConfig, OpSettings, ReportList } from "@/lib/ops";
@@ -363,6 +363,7 @@ function KpiTiles({ today, prefs, onCustomise }: { today: string; prefs: DashPre
 /** Measurement points whose latest readings break a Nelson rule (or are in alarm), most urgent first. */
 function ConditionBoard() {
   const { t } = useTranslation();
+  const router = useRouter();
   const sig = useQ<Record<string, number[]>>("/pdm/signals", undefined, { staleTime: 120_000 });
   const pts = useQ<{ id: string; code: string; name: string; last_status: string; last_value: number | null; unit: string }[]>("/pdm/points", { limit: 300 }, { staleTime: 120_000 });
   const rank: Record<string, number> = { critical: 0, warning: 1 };
@@ -377,11 +378,11 @@ function ConditionBoard() {
       {!pts.data ? <Loading /> : rows.length === 0 ? <Text size="sm" c="green.8">{t("dash.cmClear")}</Text> : (
         <Table fz="xs" verticalSpacing={4}>
           <Table.Tbody>{rows.map((p) => (
-            <Table.Tr key={p.id} style={{ cursor: "pointer", borderInlineStart: `4px solid ${CM_COLOR[p.last_status] ?? "#dee2e6"}` }}>
-              <Table.Td><Anchor component={Link} href={`/pdm?point=${p.id}`} size="xs" fw={600}>{p.code}</Anchor><Text size="xs" c="dimmed" lineClamp={1}>{p.name}</Text></Table.Td>
+            <Table.Tr key={p.id} style={{ cursor: "pointer", borderInlineStart: `4px solid ${CM_COLOR[p.last_status] ?? "#dee2e6"}` }}
+              onClick={() => router.push(`/pdm?point=${p.id}`)} data-testid="dash-cm-row">
+              <Table.Td><Text size="xs" fw={600} c="var(--pp-strong)">{p.code}</Text><Text size="xs" c="dimmed" lineClamp={1}>{p.name}</Text></Table.Td>
               <Table.Td ta="end"><Text size="xs" fw={700} c={CM_COLOR[p.last_status]}>{fmtNum(p.last_value)} {p.unit}</Text></Table.Td>
-              <Table.Td w={1}>{sig.data?.[p.id] && <Badge color="red" variant="light" size="xs" styles={{ root: { overflow: "visible", maxWidth: "none" }, label: { overflow: "visible" } }}
-                title={sig.data[p.id]?.map((x) => `${x}: ${t(`kpi.nelson${x}`)}`).join("\n")}>R{sig.data[p.id]?.join(",")}</Badge>}</Table.Td>
+              <Table.Td w={1}>{sig.data?.[p.id] && <NelsonBadge rules={sig.data[p.id]!} />}</Table.Td>
             </Table.Tr>))}</Table.Tbody>
         </Table>
       )}

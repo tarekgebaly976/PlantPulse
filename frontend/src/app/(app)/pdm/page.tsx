@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Guard } from "@/components/AppFrame";
-import { CM_COLOR, ConditionLegend, ControlChart, LevelBadge, type CPoint, type SpecLine } from "@/components/KpiControlChart";
+import { CM_COLOR, ConditionLegend, ControlChart, LevelBadge, NelsonBadge, type CPoint, type SpecLine } from "@/components/KpiControlChart";
 import { NewAsset } from "@/components/NewAsset";
 import { PlanImport } from "@/components/PlanImport";
 import { RemovePlans } from "@/components/RemovePlans";
@@ -232,7 +232,7 @@ function PdM() {
               { key: "c", label: t("common.code"), render: (p) => <Group gap={6} wrap="nowrap"><PrioBadge p={p.priority} /><b>{p.code}</b></Group> }, { key: "a", label: t("common.asset"), render: (p) => <AssetCell id={p.asset_id} label={alab.get(p.asset_id)} /> },
               { key: "t", label: t("pdm.technique"), render: (p) => p.technique }, { key: "v", label: t("pdm.lastValue"), render: (p) => `${fmtNum(p.last_value)} ${p.unit}` },
               { key: "s", label: t("common.status"), render: (p) => <LevelBadge value={levelOf(p)} /> },
-              { key: "n", label: t("pdm.nelson"), render: (p) => { const r = signals.data?.[p.id]; return r ? <Badge color="red" variant="light" size="sm" title={r.map((x) => `${x}: ${t(`kpi.nelson${x}`)}`).join("\n")}>{t("kpi.rule")} {r.join(",")}</Badge> : null; } }]} />
+              { key: "n", label: t("pdm.nelson"), render: (p) => { const r = signals.data?.[p.id]; return r ? <NelsonBadge rules={r} size="sm" label={t("kpi.rule")} /> : null; } }]} />
             {wide && detail ? (
               <Paper withBorder p="md" pos="relative">
                 <CloseButton pos="absolute" top={8} style={{ insetInlineEnd: 8 }} aria-label={t("common.close")} title={t("common.close")} onClick={() => setSel(null)} />

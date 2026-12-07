@@ -1,6 +1,7 @@
 "use client";
 
-import { Badge, Group, Stack, Table, Text } from "@mantine/core";
+import { Badge, Group, Popover, Stack, Table, Text } from "@mantine/core";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CartesianGrid, ComposedChart, Legend, Line, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { fmtNum } from "@/lib/hooks";
@@ -157,4 +158,33 @@ export function LevelBadge({ value, size = "sm" }: { value: string; size?: "xs" 
   const { t } = useTranslation();
   const color = value === "critical" ? "red" : value === "warning" ? "orange" : value === "normal" ? "green" : "gray";
   return <Badge color={color} variant={value === "critical" ? "filled" : "light"} size={size} styles={{ root: { textTransform: "none", overflow: "visible", maxWidth: "none", flexShrink: 0 }, label: { overflow: "visible", textOverflow: "clip" } }}>{t(`pdm.short_${value}`, { defaultValue: value })}</Badge>;
+}
+
+/** Nelson rule badge (R1,2,5): tap it to read what each rule means (a hover tooltip does not work on phones). */
+export function NelsonBadge({ rules, size = "xs", label }: { rules: number[]; size?: "xs" | "sm"; label?: string }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover opened={open} onChange={setOpen} position="bottom" withArrow shadow="md" width={280}>
+      <Popover.Target>
+        <Badge color="red" variant="light" size={size} data-testid="nelson-badge" style={{ cursor: "pointer" }}
+          styles={{ root: { overflow: "visible", maxWidth: "none" }, label: { overflow: "visible" } }}
+          onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}>{label ?? "R"}{label ? " " : ""}{rules.join(",")}</Badge>
+      </Popover.Target>
+      <Popover.Dropdown onClick={(e) => e.stopPropagation()}>
+        <Stack gap={4}>
+          {rules.map((x) => <Text key={x} size="sm"><b>{x}:</b> {t(`kpi.nelson${x}`)}</Text>)}
+        </Stack>
+      </Popover.Dropdown>
+    </Popover>
+  );
+}
+
+/** Text cut to a few lines; tap to show all of it, tap again to fold it back. */
+export function ClampText({ text, lines, ...rest }: { text: string; lines: number; size?: string; c?: string; prefix?: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Text size={rest.size ?? "xs"} c={rest.c} lineClamp={open ? undefined : lines} style={{ cursor: "pointer" }}
+      onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}>{rest.prefix}{text}</Text>
+  );
 }

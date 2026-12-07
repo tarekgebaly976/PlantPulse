@@ -43,7 +43,7 @@ function KpiModal({ form, vars, lines, onClose }: { form: KForm | null; vars: Kp
         <ScrollArea h={130} type="auto"><Group gap={4}>
           {vars.map((v) => (
             <Badge key={v.code} variant="light" color={v.kind === "log" ? "teal" : v.kind === "loss" ? "orange" : v.kind === "profile" ? "grape" : "blue"} style={{ cursor: "pointer", textTransform: "none" }}
-              onClick={() => add(v.code)} title={[v.label, v.form, v.unit].filter(Boolean).join(" · ")}>{v.code}</Badge>
+              onClick={() => add(v.code)} title={[v.label, v.form, v.unit].filter(Boolean).join(" · ")}>{v.code}{v.label ? ` · ${v.label}` : ""}</Badge>
           ))}
         </Group></ScrollArea>
         <Text size="xs" c="dimmed">{t("kpi2.varLegend")}</Text>

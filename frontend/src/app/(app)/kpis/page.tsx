@@ -9,7 +9,7 @@ import { Guard } from "@/components/AppFrame";
 import { FailurePareto } from "@/components/FailureModes";
 import { DeptSelect, Loading, PageHeader } from "@/components/ui";
 import { IconPlus } from "@tabler/icons-react";
-import { ControlChart, KpiControlChart, StatusLegend } from "@/components/KpiControlChart";
+import { ClampText, ControlChart, KpiControlChart, StatusLegend } from "@/components/KpiControlChart";
 import { api, download, patch, post, put } from "@/lib/api";
 import { status, STATUS_COLOR, type KpiCard } from "@/lib/kpiStatus";
 import { LOWER_IS_BETTER, useKpiTargets, type KpiTarget } from "@/lib/kpiTargets";
@@ -322,14 +322,14 @@ function KPIs() {
                     onClick={() => setDrill(k.code)} data-testid={`kpi-${k.code}`}>
                     <Text size="xs" c="dimmed" lineClamp={1}>{names.get(k.code) ?? k.code}</Text>
                     {k.available ? <Text fz={22} fw={700} c={st ? STATUS_COLOR[st].fg : undefined}>{fmtNum(k.value)} <Text span size="sm" c="dimmed">{k.unit}</Text></Text>
-                      : <Text size="xs" c="orange" lineClamp={3} title={k.reason ?? ""}>{t("common.unavailable")}: {k.reason}</Text>}
+                      : <ClampText c="orange" lines={3} text={k.reason ?? ""} prefix={`${t("common.unavailable")}: `} />}
                     <Group gap={4} mt={2} wrap="nowrap">
                       <Text component="div" size="xs" fw={600} c={tg ? undefined : "dimmed"}>{tg ? `${t("kpi.target")} ${fmtNum(tg.target)}` : t("dash.noTarget")}</Text>
                       {st && <Badge size="xs" color={STATUS_COLOR[st].mantine === "yellow" ? "orange" : STATUS_COLOR[st].mantine}>{t(`kpi.short_${st}`)}</Badge>}
                       {can("kpi.manage") && <Button size="compact-xs" variant="subtle" ml="auto" onClick={(e) => { e.stopPropagation(); setSetting(k.code); }}
                         data-testid={`set-target-${k.code}`}>{tg ? t("kpi.changeTarget") : t("kpi.setTarget")}</Button>}
                     </Group>
-                    {typeof k.details.note === "string" && <Text size="xs" c="dimmed" lineClamp={2} title={k.details.note}>ⓘ {k.details.note}</Text>}
+                    {typeof k.details.note === "string" && <ClampText c="dimmed" lines={2} text={k.details.note} prefix="ⓘ " />}
                     {k.code === "backlog" && k.details.weeks !== undefined && k.details.weeks !== null && <Text size="xs" c="dimmed">≈ {String(k.details.weeks)} weeks</Text>}
                   </Card>); })}
               </SimpleGrid>
