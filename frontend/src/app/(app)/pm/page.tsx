@@ -11,7 +11,7 @@ import { PlanImport } from "@/components/PlanImport";
 import { RemovePlans } from "@/components/RemovePlans";
 import { AssetPicker, DataTable, PageHeader, Pager, StatusBadge, TradeInput, TapCheckbox, AssetCell } from "@/components/ui";
 import { download, post, put } from "@/lib/api";
-import { fmtDate, useAssetCodes, useMut, useQ, useAssetLabels } from "@/lib/hooks";
+import { dueTone, fmtDate, useAssetCodes, useMut, useQ, useAssetLabels } from "@/lib/hooks";
 import { RequiredSkills } from "@/components/Skills";
 import { useSession } from "@/lib/session";
 import { SearchBox, textMatch, useSearch } from "@/components/Search";
@@ -277,7 +277,8 @@ function PM() {
   const [occOff, setOccOff] = useState(0);
   const [showOff, setShowOff] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
-  const plans = useQ<Page<Plan>>("/pm/plans", { limit: 100, offset: planOff, q: sq, ...(showOff ? {} : { active: true }) });
+  const [planSort, setPlanSort] = useState<{ by: string; dir: "asc" | "desc" }>({ by: "next_due", dir: "asc" });
+  const plans = useQ<Page<Plan>>("/pm/plans", { limit: 100, offset: planOff, q: sq, sort: planSort.by, dir: planSort.dir, ...(showOff ? {} : { active: true }) });
   const jobs = useQ<JobPlan[]>("/pm/job-plans");
   const occ = useQ<Page<Occ>>("/pm/occurrences", { limit: 100, offset: occOff, q: sq, status: ["scheduled", "generated", "deferred", "deferral_requested", "cancellation_requested"] });
   const approvals = useQ<Page<Occ>>("/pm/occurrences", { limit: 200, q: sq, status: ["deferral_requested", "cancellation_requested"] });
@@ -319,16 +320,16 @@ function PM() {
             <Switch label={t("removal.showInactive")} checked={showOff} onChange={(e) => { setShowOff(e.currentTarget.checked); setPlanOff(0); }} />
             {can("pm.manage") && <RemovePlans path="/pm/plans/remove" ids={picked} onDone={() => setPicked([])} />}
           </Group>
-          <DataTable rows={plans.data?.items} onRow={(p) => setOpenPlan(p.id)} selected={picked} onSelect={can("pm.manage") ? setPicked : undefined} columns={[
-            { key: "c", label: t("common.code"), render: (p) => p.code }, { key: "n", label: t("common.name"), render: (p) => p.name },
-            { key: "a", label: t("common.asset"), render: (p) => <AssetCell id={p.asset_id} label={alab.get(p.asset_id)} /> },
+          <DataTable rows={plans.data?.items} onRow={(p) => setOpenPlan(p.id)} selected={picked} sort={{ ...planSort, onChange: (by, dir) => { setPlanSort({ by, dir }); setPlanOff(0); } }} rowTone={(p) => (p.is_active ? dueTone(p.next_due_date) : undefined)} onSelect={can("pm.manage") ? setPicked : undefined} columns={[
+            { key: "c", label: t("common.code"), sortKey: "code", render: (p) => p.code }, { key: "n", label: t("common.name"), sortKey: "name", render: (p) => p.name },
+            { key: "a", label: t("common.asset"), sortKey: "asset", render: (p) => <AssetCell id={p.asset_id} label={alab.get(p.asset_id)} /> },
             { key: "f", label: t("pm.frequency"), render: (p) => (p.trigger === "calendar" ? `${p.frequency_interval} ${p.frequency_unit} · ${p.schedule_basis}` : `${p.meter_interval} (meter)`) },
-            { key: "l", label: t("pm.lastDone"), render: (p) => fmtDate(p.last_completed_date) },
-            { key: "d", label: t("pm.nextDue"), render: (p) => fmtDate(p.next_due_date) },
+            { key: "l", label: t("pm.lastDone"), sortKey: "last_done", render: (p) => fmtDate(p.last_completed_date) },
+            { key: "d", label: t("pm.nextDue"), sortKey: "next_due", render: (p) => fmtDate(p.next_due_date) },
             { key: "s", label: t("common.active"), render: (p) => (p.is_active ? "✓" : "—") }]} />
           <Pager page={plans.data} setPage={(p) => setPlanOff((p - 1) * 100)} />
         </Tabs.Panel>
-        <Tabs.Panel value="schedule" pt="md"><DataTable rows={occ.data?.items} columns={occCols} /><Pager page={occ.data} setPage={(p) => setOccOff((p - 1) * 100)} /></Tabs.Panel>
+        <Tabs.Panel value="schedule" pt="md"><DataTable rows={occ.data?.items} columns={occCols} rowTone={(o) => dueTone(o.due_date)} /><Pager page={occ.data} setPage={(p) => setOccOff((p - 1) * 100)} /></Tabs.Panel>
         <Tabs.Panel value="waiting" pt="md"><Waiting amap={amap} search={sq} /></Tabs.Panel>
         <Tabs.Panel value="modes" pt="md"><Modes /></Tabs.Panel>
         <Tabs.Panel value="approvals" pt="md"><DataTable rows={approvals.data?.items} columns={occCols} /></Tabs.Panel>

@@ -462,3 +462,32 @@ def test_route_can_be_renamed(world):
     g = rel.ok("post", f"/lubrication/routes/{route['id']}/generate", {})
     wo = rel.get(f"/work-orders/{g['work_order_id']}/detail").json()["work_order"]
     assert wo["title"] == "Lubrication route PR1 Press section"
+
+
+def test_points_list_sorts_by_next_due_by_default_and_on_request(world):
+    line, ep2, _alt, _other, route, _pts, today = _lube_setup(world)
+    rel = world.api("reliability")
+    for code, days in (("LPA", 9), ("LPB", -3), ("LPC", 2)):  # one overdue, one soon, one later
+        rel.ok(
+            "post",
+            "/lubrication/points",
+            {
+                "code": code,
+                "asset_id": line["id"],
+                "lubricant_id": ep2["id"],
+                "quantity": 10 + days,
+                "unit": "g",
+                "frequency_days": 30,
+                "route_id": route["id"],
+                "next_due_date": (today + timedelta(days=days)).isoformat(),
+            },
+            status=201,
+        )
+    codes = lambda **q: [x["code"] for x in rel.get("/lubrication/points", params=q).json()]  # noqa: E731
+    assert codes()[0] == "LPB"  # nearest first, overdue on top
+    assert codes()[-1] == "LPA"
+    assert codes(sort="next_due", dir="desc")[0] == "LPA"
+    assert codes(sort="quantity")[0] == "LPB"  # quantity 7, the smallest
+    assert codes(sort="code", dir="desc")[0] == "LPC"
+    assert len(codes(sort="asset")) == 5 and len(codes(sort="route", dir="desc")) == 5
+    assert rel.get("/lubrication/points", params={"sort": "nonsense"}).status_code == 422

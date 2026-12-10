@@ -302,6 +302,8 @@ def list_points(
     route_id: uuid.UUID | None = None,
     asset_id: uuid.UUID | None = None,
     due_before: date | None = None,
+    sort: str = Query("next_due", pattern="^(next_due|code|asset|component|quantity|frequency|route)$"),
+    dir: str = Query("asc", pattern="^(asc|desc)$"),
 ) -> list[LubricationPoint]:
     q = select(LubricationPoint).where(LubricationPoint.plant_id == ctx.plant_id, ctx.in_department(LubricationPoint.asset_id))
     if route_id:
@@ -310,7 +312,23 @@ def list_points(
         q = q.where(LubricationPoint.asset_id == asset_id)
     if due_before:
         q = q.where(LubricationPoint.next_due_date <= due_before)
-    return list(db.execute(q.order_by(LubricationPoint.route_seq, LubricationPoint.code).limit(2000)).scalars())
+    # Sorted here, not in the browser, so the order holds for the whole list. Empty values always go last.
+    if sort == "asset":
+        q = q.join(Asset, Asset.id == LubricationPoint.asset_id)
+        col = Asset.code
+    elif sort == "route":
+        q = q.outerjoin(LubeRoute, LubeRoute.id == LubricationPoint.route_id)
+        col = LubeRoute.code
+    else:
+        col = {
+            "next_due": LubricationPoint.next_due_date,
+            "code": LubricationPoint.code,
+            "component": LubricationPoint.component,
+            "quantity": LubricationPoint.quantity,
+            "frequency": LubricationPoint.frequency_days,
+        }[sort]
+    first = col.desc().nulls_last() if dir == "desc" else col.asc().nulls_last()
+    return list(db.execute(q.order_by(first, LubricationPoint.code).limit(2000)).scalars())
 
 
 @router.post("/points", response_model=PointOut, status_code=201)

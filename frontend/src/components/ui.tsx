@@ -3,7 +3,7 @@
 import { ActionIcon, Autocomplete, Badge, Button, Center, Checkbox, CloseButton, Group, Loader, MultiSelect, Pagination, Paper, ScrollArea, Select, Skeleton, Stack, Table, Text, ThemeIcon, Title, Tooltip, UnstyledButton, type BadgeProps, type CheckboxProps } from "@mantine/core";
 import { Modal } from "@/components/Modal";
 import { useDebouncedValue, useMediaQuery } from "@mantine/hooks";
-import { IconChevronDown, IconChevronRight, IconInbox, IconSitemap } from "@tabler/icons-react";
+import { IconChevronDown, IconChevronRight, IconChevronUp, IconInbox, IconSitemap } from "@tabler/icons-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -95,14 +95,20 @@ export function TapCheckbox(props: CheckboxProps) {
   );
 }
 
-export interface Column<T> { key: string; label: ReactNode; render: (row: T) => ReactNode; hideOnMobile?: boolean }
+export interface Column<T> { key: string; label: ReactNode; render: (row: T) => ReactNode; hideOnMobile?: boolean;
+  /** Makes the header clickable when the table has a `sort`; the value is what the server is asked to sort by. */
+  sortKey?: string }
 
-export function DataTable<T extends object>({ rows, columns, onRow, empty, rowKey, selected, onSelect, dense }: {
+export function DataTable<T extends object>({ rows, columns, onRow, empty, rowKey, selected, onSelect, dense, sort, rowTone }: {
   rows: T[] | undefined; columns: Column<T>[]; onRow?: (r: T) => void; empty?: string; rowKey?: (r: T, i: number) => string;
   /** Row selection (checkbox column) by row id; shown when onSelect is given. */
   selected?: string[]; onSelect?: (ids: string[]) => void;
   /** Tighter cell padding and long words may break, for tables with many columns so the last ones stay in view on a laptop. */
   dense?: boolean;
+  /** Current sort of a server-sorted list; columns with a `sortKey` become clickable (same column again flips the direction). */
+  sort?: { by: string; dir: "asc" | "desc"; onChange: (by: string, dir: "asc" | "desc") => void };
+  /** Row colour: "red" for overdue, "amber" for coming up soon. */
+  rowTone?: (r: T) => "red" | "amber" | undefined;
 }) {
   const { t } = useTranslation();
   // Phones: every row becomes a card (first column as its heading, the others as label / value), no sideways scrolling.
@@ -114,6 +120,10 @@ export function DataTable<T extends object>({ rows, columns, onRow, empty, rowKe
   const ids = rows.map(idOf);
   const all = ids.length > 0 && ids.every((x) => sel.has(x));
   const toggle = (id: string) => { const n = new Set(sel); if (n.has(id)) n.delete(id); else n.add(id); onSelect?.([...n]); };
+  const toneBg = (r: T) => {
+    const tone = rowTone?.(r);
+    return tone === "red" ? "var(--mantine-color-red-light)" : tone === "amber" ? "var(--mantine-color-yellow-light)" : undefined;
+  };
   if (phone) {
     const [head, ...rest] = columns.filter((c) => !c.hideOnMobile);
     return (
@@ -121,7 +131,7 @@ export function DataTable<T extends object>({ rows, columns, onRow, empty, rowKe
         {rows.map((r, i) => {
           const id = idOf(r, i);
           return (
-            <Paper key={id} withBorder p="sm" className={onRow ? "pp-card-row pp-clickable" : "pp-card-row"} onClick={onRow ? () => onRow(r) : undefined}>
+            <Paper key={id} withBorder p="sm" className={onRow ? "pp-card-row pp-clickable" : "pp-card-row"} onClick={onRow ? () => onRow(r) : undefined} style={{ background: toneBg(r) }}>
               <Group justify="space-between" wrap="nowrap" gap="xs" mb={rest.length ? 6 : 0}>
                 <Text fw={700} size="sm" style={{ minWidth: 0 }} component="div">{head ? keepTogether(head.render(r)) : null}</Text>
                 {onSelect && <TapCheckbox aria-label="select" checked={sel.has(id)} onChange={() => toggle(id)} />}
@@ -146,11 +156,24 @@ export function DataTable<T extends object>({ rows, columns, onRow, empty, rowKe
         <Table.Thead><Table.Tr>
           {onSelect && <Table.Th w={36}><Checkbox aria-label="all" checked={all} indeterminate={!all && ids.some((x) => sel.has(x))}
             onChange={() => onSelect(all ? [...sel].filter((x) => !ids.includes(x)) : [...new Set([...sel, ...ids])])} /></Table.Th>}
-          {columns.map((c) => <Table.Th key={c.key}>{c.label}</Table.Th>)}
+          {columns.map((c) => {
+            const by = sort && c.sortKey;
+            const active = by && sort.by === c.sortKey;
+            const Arrow = active && sort.dir === "desc" ? IconChevronDown : IconChevronUp;
+            return (
+              <Table.Th key={c.key} style={dense ? { whiteSpace: "nowrap" } : undefined} aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : undefined}>
+                {by ? (
+                  <UnstyledButton onClick={() => sort.onChange(c.sortKey!, active && sort.dir === "asc" ? "desc" : "asc")} data-testid={`sort-${c.sortKey}`} fw="inherit" fz="inherit">
+                    <Group gap={2} wrap="nowrap">{c.label}<Arrow size={14} style={{ opacity: active ? 1 : 0.25 }} /></Group>
+                  </UnstyledButton>
+                ) : c.label}
+              </Table.Th>
+            );
+          })}
         </Table.Tr></Table.Thead>
         <Table.Tbody>
           {rows.map((r, i) => (
-            <Table.Tr key={idOf(r, i)} onClick={onRow ? () => onRow(r) : undefined} style={onRow ? { cursor: "pointer" } : undefined}>
+            <Table.Tr key={idOf(r, i)} onClick={onRow ? () => onRow(r) : undefined} style={{ ...(onRow ? { cursor: "pointer" } : {}), background: toneBg(r) }}>
               {onSelect && <Table.Td onClick={(e) => e.stopPropagation()}><Checkbox aria-label="select" checked={sel.has(idOf(r, i))} onChange={() => toggle(idOf(r, i))} /></Table.Td>}
               {columns.map((c) => <Table.Td key={c.key}>{keepTogether(c.render(r))}</Table.Td>)}
             </Table.Tr>

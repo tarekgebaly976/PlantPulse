@@ -226,6 +226,8 @@ def list_plans(
     asset_id: uuid.UUID | None = None,
     active: bool | None = None,
     q: str | None = None,
+    sort: str = Query("next_due", pattern="^(next_due|code|name|asset|last_done)$"),
+    dir: str = Query("asc", pattern="^(asc|desc)$"),
 ) -> dict:
     stmt = select(PMPlan).where(PMPlan.plant_id == ctx.plant_id, ctx.in_department(PMPlan.asset_id))
     stmt = where_text(stmt, q, PMPlan.code, PMPlan.name, asset_col=PMPlan.asset_id, plant_id=ctx.plant_id)
@@ -233,7 +235,13 @@ def list_plans(
         stmt = stmt.where(PMPlan.asset_id == asset_id)
     if active is not None:
         stmt = stmt.where(PMPlan.is_active.is_(active))
-    return paginate(db, stmt.order_by(PMPlan.next_due_date.asc().nulls_last(), PMPlan.code), page, PlanOut)
+    if sort == "asset":
+        stmt = stmt.join(Asset, Asset.id == PMPlan.asset_id)
+        col = Asset.code
+    else:
+        col = {"next_due": PMPlan.next_due_date, "code": PMPlan.code, "name": PMPlan.name, "last_done": PMPlan.last_completed_date}[sort]
+    first = col.desc().nulls_last() if dir == "desc" else col.asc().nulls_last()
+    return paginate(db, stmt.order_by(first, PMPlan.code), page, PlanOut)
 
 
 @router.post("/plans", response_model=PlanOut, status_code=201)

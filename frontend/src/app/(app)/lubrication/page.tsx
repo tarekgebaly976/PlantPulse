@@ -12,7 +12,7 @@ import { PlanImport } from "@/components/PlanImport";
 import { RemovePlans } from "@/components/RemovePlans";
 import { AssetPicker, DataTable, DeptSelect, PageHeader, StatusBadge, UserPicker, AssetCell } from "@/components/ui";
 import { post, put } from "@/lib/api";
-import { fmtDate, fmtNum, useAssetCodes, useMut, useQ, useAssetLabels } from "@/lib/hooks";
+import { dueTone, fmtDate, fmtNum, useAssetCodes, useMut, useQ, useAssetLabels } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import { SearchBox, textMatch, useSearch } from "@/components/Search";
 import type { Asset, Page } from "@/lib/types";
@@ -28,7 +28,8 @@ function Lube() {
   const { can } = useSession();
   const lubs = useQ<Lub[]>("/lubrication/lubricants");
   const routes = useQ<Route[]>("/lubrication/routes");
-  const points = useQ<Point[]>("/lubrication/points");
+  const [sort, setSort] = useState<{ by: string; dir: "asc" | "desc" }>({ by: "next_due", dir: "asc" });
+  const points = useQ<Point[]>("/lubrication/points", { sort: sort.by, dir: sort.dir });
   const tasks = useQ<Task[]>("/lubrication/tasks");
   const cons = useQ<{ lubricant: string; product: string; unit: string; quantity: number; tasks: number }[]>("/lubrication/consumption");
   const amap = useAssetCodes((points.data ?? []).map((p) => p.asset_id));
@@ -85,12 +86,14 @@ function Lube() {
         </Tabs.List>
         <Tabs.Panel value="points" pt="md">
           {can("lube.manage") && <Group mb="sm"><RemovePlans path="/lubrication/points/remove" ids={picked} onDone={() => setPicked([])} /></Group>}
-          <DataTable dense rows={points.data && fPoints} selected={picked} onSelect={can("lube.manage") ? setPicked : undefined} columns={[
-            { key: "c", label: t("common.code"), render: (p) => p.code }, { key: "a", label: t("common.asset"), render: (p) => <AssetCell id={p.asset_id} label={alab.get(p.asset_id)} /> },
-            { key: "m", label: "Component", render: (p) => p.component }, { key: "l", label: t("lube.lubricant"), render: (p) => lmap.get(p.lubricant_id) },
-            { key: "q", label: t("common.quantity"), render: (p) => <span className="nowrap">{fmtNum(p.quantity)} {p.unit}</span> },
-            { key: "f", label: t("lube.freqDays"), render: (p) => p.frequency_days ?? `${p.hours_interval} h` }, { key: "r", label: t("lube.routes"), render: (p) => (p.route_id ? rmap.get(p.route_id) : "") },
-            { key: "d", label: t("pm.nextDue"), render: (p) => <span className="nowrap" style={{ color: p.next_due_date && p.next_due_date < today ? "var(--mantine-color-red-7)" : undefined }}>{fmtDate(p.next_due_date)}</span> }]} />
+          <DataTable dense rows={points.data && fPoints} selected={picked} onSelect={can("lube.manage") ? setPicked : undefined}
+            sort={{ ...sort, onChange: (by, dir) => setSort({ by, dir }) }}
+            rowTone={(p) => dueTone(p.next_due_date)} columns={[
+            { key: "c", label: t("common.code"), sortKey: "code", render: (p) => p.code }, { key: "a", label: t("common.asset"), sortKey: "asset", render: (p) => <AssetCell id={p.asset_id} label={alab.get(p.asset_id)} /> },
+            { key: "m", label: "Component", sortKey: "component", render: (p) => p.component }, { key: "l", label: t("lube.lubricant"), render: (p) => lmap.get(p.lubricant_id) },
+            { key: "q", label: t("common.quantity"), sortKey: "quantity", render: (p) => <span className="nowrap">{fmtNum(p.quantity)} {p.unit}</span> },
+            { key: "f", label: t("lube.freqDays"), sortKey: "frequency", render: (p) => p.frequency_days ?? `${p.hours_interval} h` }, { key: "r", label: t("lube.routes"), sortKey: "route", render: (p) => (p.route_id ? rmap.get(p.route_id) : "") },
+            { key: "d", label: t("pm.nextDue"), sortKey: "next_due", render: (p) => <span className="nowrap" style={{ color: p.next_due_date && p.next_due_date < today ? "var(--mantine-color-red-7)" : undefined }}>{fmtDate(p.next_due_date)}</span> }]} />
         </Tabs.Panel>
         <Tabs.Panel value="routes" pt="md">
           <DataTable rows={routes.data && fRoutes} columns={[

@@ -59,6 +59,14 @@ export function useMut<TArgs, TRes = unknown>(fn: (a: TArgs) => Promise<TRes>, o
   });
 }
 
+/** Row colour for a due date: red when it has passed, amber within the next 7 days (dates are YYYY-MM-DD). */
+export function dueTone(d: string | null | undefined): "red" | "amber" | undefined {
+  if (!d) return undefined;
+  const today = new Date().toISOString().slice(0, 10);
+  if (d < today) return "red";
+  return d <= new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10) ? "amber" : undefined;
+}
+
 export function fmtDate(v: string | null | undefined, tz?: string, withTime = false): string {
   if (!v) return "—";
   const d = new Date(v.length === 10 ? `${v}T00:00:00` : v);

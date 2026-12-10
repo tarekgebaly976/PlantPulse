@@ -208,6 +208,10 @@ def test_lists_filter_by_status_and_show_plan_and_asset(world):
     assert planner.get("/work-orders", params={"type": ["corrective"]}).json()["total"] == 0
     assert planner.get("/pm/plans", params={"q": "weekl"}).json()["total"] == 1
     assert planner.get("/pm/plans", params={"q": "nothing"}).json()["total"] == 0
+    for key in ("next_due", "code", "name", "asset", "last_done"):  # every sort key works, both ways
+        for d in ("asc", "desc"):
+            assert planner.get("/pm/plans", params={"sort": key, "dir": d}).json()["total"] == 1
+    assert planner.get("/pm/plans", params={"sort": "nonsense"}).status_code == 422
     codes = planner.ok("post", "/assets/codes", {"ids": [line["id"], str(plan["id"])]})
     assert codes == {line["id"]: "PM1"}  # unknown ids are skipped
 
