@@ -452,13 +452,13 @@ def test_route_can_be_renamed(world):
     line, ep2, alt, other, route, pts, today = _lube_setup(world)
     rel, tech = world.api("reliability"), world.api("tech")
     assert tech.put(f"/lubrication/routes/{route['id']}", {"name": "X"}).status_code == 403
-    r = rel.ok("put", f"/lubrication/routes/{route['id']}", {"code": "PRESS", "name": "Press section"})
-    assert (r["code"], r["name"], r["lead_days"]) == ("PRESS", "Press section", 1)
+    r = rel.ok("put", f"/lubrication/routes/{route['id']}", {"code": "PR1", "name": "Press section"})
+    assert (r["code"], r["name"], r["lead_days"]) == ("PR1", "Press section", 1)
     other_route = rel.ok(
         "post", "/lubrication/routes", {"code": "R2", "name": "Wire 2", "department_id": str(world.depts["PM"].id)}, status=201
     )
-    assert rel.put(f"/lubrication/routes/{other_route['id']}", {"code": "PRESS"}).status_code == 409  # codes stay unique
+    assert rel.put(f"/lubrication/routes/{other_route['id']}", {"code": "PR1"}).status_code == 409  # codes stay unique
     assert rel.put(f"/lubrication/routes/{route['id']}", {"name": "  "}).status_code == 422
     g = rel.ok("post", f"/lubrication/routes/{route['id']}/generate", {})
     wo = rel.get(f"/work-orders/{g['work_order_id']}/detail").json()["work_order"]
-    assert wo["title"] == "Lubrication route PRESS Press section"
+    assert wo["title"] == "Lubrication route PR1 Press section"
