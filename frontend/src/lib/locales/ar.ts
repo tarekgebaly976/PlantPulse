@@ -152,7 +152,7 @@ export const ar: Dict = {
     tolerance: "سماحية الالتزام (أيام)", nextDue: "الاستحقاق التالي", lastDone: "آخر إنجاز", runScheduler: "تشغيل الجدولة الآن",
     requestDefer: "طلب تأجيل", requestCancel: "طلب إلغاء", newDate: "تاريخ الاستحقاق الجديد", tasks: "المهام", trade: "التخصص",
     safetyNotes: "احتياطات السلامة", tools: "الأدوات" },
-  lube: { points: "نقاط التزييت", routes: "المسارات", lubricants: "مواد التزييت", tasks: "المهام", consumption: "الاستهلاك",
+  lube: { editRoute: "تعديل المسار", editRouteNote: "أوامر العمل التي تم إنشاؤها تحتفظ بعناوينها، وتستخدم الأوامر الجديدة الرمز والاسم الجديدين.", points: "نقاط التزييت", routes: "المسارات", lubricants: "مواد التزييت", tasks: "المهام", consumption: "الاستهلاك",
     generate: "توليد أمر عمل للمسار", lubricant: "مادة التزييت", method: "الطريقة", freqDays: "التكرار (أيام)", hoursInterval: "فاصل ساعات التشغيل",
     viscosity: "اللزوجة / المواصفة", alternative: "البدائل المعتمدة", approveAlt: "اعتماد بديل", compat: "دليل التوافق",
     mixWarning: "لا تخلط مواد التزييت أو تستبدلها دون التحقق من التوافق والحصول على اعتماد فني.", actualQty: "الكمية الفعلية",

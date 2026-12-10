@@ -170,6 +170,42 @@ class GenerateIn(In):
     as_of: date | None = None
 
 
+class RouteUpdate(In):
+    code: str | None = Field(None, min_length=1, max_length=40)
+    name: str | None = Field(None, min_length=1, max_length=200)
+    lead_days: int | None = Field(None, ge=0, le=60)
+
+
+@router.put("/routes/{route_id}", response_model=RouteOut)
+def update_route(
+    route_id: uuid.UUID, body: RouteUpdate, ctx: Ctx = Depends(require("lube.manage")), db: Session = Depends(get_db, scope="function")
+) -> LubeRoute:
+    """Rename a route (code and name) or change its lead time. Work orders already made keep their titles."""
+    r = db.get(LubeRoute, route_id)
+    if r is None or r.plant_id != ctx.plant_id or not ctx.dept_ok(r.department_id):
+        raise HTTPException(404, "Route not found")
+    changes = {k: (v.strip() if isinstance(v, str) else v) for k, v in body.model_dump(exclude_unset=True).items() if v is not None}
+    if any(v == "" for v in changes.values()):
+        raise HTTPException(422, "Code and name cannot be blank")
+    before = {k: getattr(r, k) for k in changes}
+    for k, v in changes.items():
+        setattr(r, k, v)
+    try:
+        db.flush()
+    except IntegrityError as e:
+        raise HTTPException(409, "Route code exists") from e
+    audit(
+        db,
+        "lube.route_updated",
+        user_id=ctx.user.id,
+        plant_id=ctx.plant_id,
+        entity_type="lube_route",
+        entity_id=r.id,
+        data={"from": before, "to": changes},
+    )
+    return r
+
+
 @router.post("/routes/{route_id}/generate")
 def generate(
     route_id: uuid.UUID, body: GenerateIn, ctx: Ctx = Depends(require("lube.manage")), db: Session = Depends(get_db, scope="function")

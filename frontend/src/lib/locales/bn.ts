@@ -153,7 +153,7 @@ export const bn: Dict = {
     tolerance: "সম্মতির সহনশীলতা (দিন)", nextDue: "পরবর্তী তারিখ", lastDone: "শেষ সম্পন্ন", runScheduler: "এখনই শিডিউলার চালান",
     requestDefer: "পিছানোর অনুরোধ", requestCancel: "বাতিলের অনুরোধ", newDate: "নতুন তারিখ", tasks: "কাজসমূহ", trade: "ট্রেড",
     safetyNotes: "নিরাপত্তা সতর্কতা", tools: "যন্ত্রাংশ / টুলস" },
-  lube: { points: "লুব্রিকেশন পয়েন্ট", routes: "রুট", lubricants: "লুব্রিক্যান্ট", tasks: "কাজসমূহ", consumption: "ব্যবহার",
+  lube: { editRoute: "রুট সম্পাদনা", editRouteNote: "আগে তৈরি ওয়ার্ক অর্ডারের শিরোনাম অপরিবর্তিত থাকবে; নতুনগুলোতে নতুন কোড ও নাম ব্যবহার হবে।", points: "লুব্রিকেশন পয়েন্ট", routes: "রুট", lubricants: "লুব্রিক্যান্ট", tasks: "কাজসমূহ", consumption: "ব্যবহার",
     generate: "রুট WO তৈরি করুন", lubricant: "লুব্রিক্যান্ট", method: "পদ্ধতি", freqDays: "ফ্রিকোয়েন্সি (দিন)", hoursInterval: "চলার ঘণ্টার ব্যবধান",
     viscosity: "ভিসকোসিটি / স্পেক", alternative: "অনুমোদিত বিকল্প", approveAlt: "বিকল্প অনুমোদন", compat: "সামঞ্জস্যের প্রমাণ",
     mixWarning: "যাচাইকৃত সামঞ্জস্য ও কারিগরি অনুমোদন ছাড়া লুব্রিক্যান্ট মেশাবেন না বা বদলাবেন না।", actualQty: "প্রকৃত পরিমাণ",

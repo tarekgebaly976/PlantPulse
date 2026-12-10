@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Button, Group, NumberInput, Select, SimpleGrid, Stack, Tabs, TextInput, Textarea } from "@mantine/core";
+import { Alert, Button, Group, NumberInput, Select, SimpleGrid, Stack, Tabs, Text, TextInput, Textarea } from "@mantine/core";
 import { Modal } from "@/components/Modal";
 import Link from "next/link";
 import { useState } from "react";
@@ -11,7 +11,7 @@ import { LubeDays } from "@/components/LubeDays";
 import { PlanImport } from "@/components/PlanImport";
 import { RemovePlans } from "@/components/RemovePlans";
 import { AssetPicker, DataTable, DeptSelect, PageHeader, StatusBadge, UserPicker, AssetCell } from "@/components/ui";
-import { post } from "@/lib/api";
+import { post, put } from "@/lib/api";
 import { fmtDate, fmtNum, useAssetCodes, useMut, useQ, useAssetLabels } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import { SearchBox, textMatch, useSearch } from "@/components/Search";
@@ -42,6 +42,7 @@ function Lube() {
   const [imp, setImp] = useState(false);
   const [labels, setLabels] = useState(false);
   const [daysOpen, setDaysOpen] = useState(false);
+  const [er, setEr] = useState<{ id: string; code: string; name: string; lead_days: number | string } | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [lf, setLf] = useState({ code: "", manufacturer: "", product: "", kind: "grease", viscosity_grade: "", specification: "" });
   const [rf, setRf] = useState({ code: "", name: "", department_id: null as string | null, lead_days: 2 as number | string });
@@ -49,6 +50,7 @@ function Lube() {
     method: "", frequency_days: 30 as number | string, route_id: null as string | null, responsible_user_id: null as string | null });
   const [af, setAf] = useState({ lub: null as string | null, alt: null as string | null, note: "" });
   const addLub = useMut(() => post("/lubrication/lubricants", { ...lf, viscosity_grade: lf.viscosity_grade || null, specification: lf.specification || null }), { onDone: () => setModal(null) });
+  const editRoute = useMut(() => put(`/lubrication/routes/${er?.id}`, { code: er?.code, name: er?.name, lead_days: Number(er?.lead_days) }), { onDone: () => setEr(null) });
   const addRoute = useMut(() => post("/lubrication/routes", { ...rf, lead_days: Number(rf.lead_days) }), { onDone: () => setModal(null) });
   const addPoint = useMut(() => post("/lubrication/points", { ...pf, quantity: Number(pf.quantity), frequency_days: Number(pf.frequency_days), component: pf.component || null, method: pf.method || null }), { onDone: () => setModal(null) });
   const addAlt = useMut(() => post(`/lubrication/lubricants/${af.lub}/alternatives`, { alternative_id: af.alt, compatibility_note: af.note }), { onDone: () => setModal(null) });
@@ -94,7 +96,8 @@ function Lube() {
           <DataTable rows={routes.data && fRoutes} columns={[
             { key: "c", label: t("common.code"), render: (r) => r.code }, { key: "n", label: t("common.name"), render: (r) => r.name },
             { key: "p", label: t("lube.points"), render: (r) => (points.data ?? []).filter((p) => p.route_id === r.id).length },
-            { key: "g", label: t("common.actions"), render: (r) => can("lube.manage") && <Button size="xs" loading={gen.isPending} onClick={() => gen.mutate(r.id)}>{t("lube.generate")}</Button> }]} />
+            { key: "g", label: t("common.actions"), render: (r) => can("lube.manage") && <Group gap={6} wrap="nowrap"><Button size="xs" loading={gen.isPending} onClick={() => gen.mutate(r.id)}>{t("lube.generate")}</Button>
+              <Button size="xs" variant="default" onClick={() => setEr({ id: r.id, code: r.code, name: r.name, lead_days: r.lead_days })} data-testid={`edit-route-${r.code}`}>{t("common.edit")}</Button></Group> }]} />
         </Tabs.Panel>
         <Tabs.Panel value="tasks" pt="md">
           <DataTable rows={tasks.data && fTasks} columns={[
@@ -132,6 +135,15 @@ function Lube() {
           <NumberInput label={t("pm.lead")} value={rf.lead_days} onChange={(v) => setRf({ ...rf, lead_days: v })} min={0} />
           <Button onClick={() => addRoute.mutate(undefined)} disabled={!rf.department_id}>{t("common.create")}</Button>
         </Stack>
+      </Modal>
+      <Modal opened={er !== null} onClose={() => setEr(null)} title={t("lube.editRoute")}>
+        {er && <Stack>
+          <TextInput label={t("common.code")} value={er.code} onChange={(e) => setEr({ ...er, code: e.currentTarget.value })} />
+          <TextInput label={t("common.name")} value={er.name} onChange={(e) => setEr({ ...er, name: e.currentTarget.value })} />
+          <NumberInput label={t("pm.lead")} value={er.lead_days} onChange={(v) => setEr({ ...er, lead_days: v })} min={0} />
+          <Text size="xs" c="dimmed">{t("lube.editRouteNote")}</Text>
+          <Button onClick={() => editRoute.mutate(undefined)} disabled={!er.code.trim() || !er.name.trim()} loading={editRoute.isPending}>{t("common.save")}</Button>
+        </Stack>}
       </Modal>
       <Modal opened={modal === "point"} onClose={() => setModal(null)} title={t("lube.points")} size="lg">
         <SimpleGrid cols={{ base: 1, sm: 2 }}>

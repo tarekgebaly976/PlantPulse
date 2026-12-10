@@ -149,7 +149,7 @@ export const en = {
     tolerance: "Compliance tolerance (days)", nextDue: "Next due", lastDone: "Last completed", runScheduler: "Run scheduler now",
     requestDefer: "Request deferral", requestCancel: "Request cancellation", newDate: "New due date", tasks: "Tasks", trade: "Trade",
     safetyNotes: "Safety precautions", tools: "Tools" },
-  lube: { points: "Lubrication points", routes: "Routes", lubricants: "Lubricants", tasks: "Tasks", consumption: "Consumption",
+  lube: { editRoute: "Edit route", editRouteNote: "Work orders already made keep their titles; new ones use the new code and name.", points: "Lubrication points", routes: "Routes", lubricants: "Lubricants", tasks: "Tasks", consumption: "Consumption",
     generate: "Generate route WO", lubricant: "Lubricant", method: "Method", freqDays: "Frequency (days)", hoursInterval: "Operating-hour interval",
     viscosity: "Viscosity / spec", alternative: "Approved alternatives", approveAlt: "Approve alternative", compat: "Compatibility evidence",
     mixWarning: "Do not mix or substitute lubricants without verified compatibility and technical approval.", actualQty: "Actual quantity",
