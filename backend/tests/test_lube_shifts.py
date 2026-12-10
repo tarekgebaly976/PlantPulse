@@ -362,7 +362,7 @@ def test_lube_days_setting_and_next_due_on_a_lube_day(world):
     task = tech.get(f"/work-orders/{wo_id}/detail").json()["lube_tasks"][0]
     res = tech.ok("post", f"/lubrication/tasks/{task['id']}/record", {"quantity": 40})
     nxt = date.fromisoformat(res["next_due_date"])
-    assert nxt.isoweekday() in allowed and nxt == due + timedelta(days=1)
+    assert nxt.isoweekday() in allowed and 0 < abs((nxt - due).days) <= 3  # a nearby lubrication day, not the day off
 
 
 def test_spread_points_over_lube_days(world):
@@ -402,3 +402,47 @@ def test_spread_points_over_lube_days(world):
         dates = [p.next_due_date for p in db.execute(select(LubricationPoint)).scalars()]
     assert {d.isoweekday() for d in dates} == {1, 2}
     assert all(0 <= (d - today).days < 7 for d in dates)  # inside the first cycle of a weekly point
+
+
+def test_spread_moves_days_off_to_the_least_loaded_days(world):
+    """Points sitting on Fridays and Saturdays are shared over the working days, not all moved to Sunday."""
+    from collections import Counter
+
+    from sqlalchemy import select
+
+    from app.core.db import SessionLocal
+    from app.models.lubrication import LubricationPoint
+
+    line, ep2, alt, other, route, pts, today = _lube_setup(world)
+    rel = world.api("reliability")
+    for i in range(3, 141):  # 140 points in all, each due on its own date over the next 140 days
+        rel.ok(
+            "post",
+            "/lubrication/points",
+            {
+                "code": f"LP{i}",
+                "asset_id": line["id"],
+                "lubricant_id": ep2["id"],
+                "quantity": 40,
+                "unit": "g",
+                "frequency_days": 365,
+                "route_id": route["id"],
+            },
+            status=201,
+        )
+    with SessionLocal() as db, db.begin():
+        rows = db.execute(select(LubricationPoint).order_by(LubricationPoint.code)).scalars().all()
+        for i, p in enumerate(rows):
+            p.last_done_date = today - timedelta(days=60)
+            p.next_due_date = today + timedelta(days=1 + i)
+    rel.ok("put", "/lubrication/days", {"days": [7, 1, 2, 3, 4]})
+    dry = rel.ok("post", "/lubrication/spread", {"apply": False})
+    assert dry["points_moved_to_lube_days"] > 0
+    per = {int(k): v for k, v in dry["points_per_weekday"].items()}
+    assert per[5] == 0 and per[6] == 0 and sum(per.values()) == 140
+    rel.ok("post", "/lubrication/spread", {"apply": True})
+    with SessionLocal() as db:
+        dates = [p.next_due_date for p in db.execute(select(LubricationPoint)).scalars()]
+    assert {d.isoweekday() for d in dates} <= {7, 1, 2, 3, 4}
+    inner = Counter(d.isoweekday() for d in dates if today + timedelta(days=10) <= d <= today + timedelta(days=120))
+    assert max(inner.values()) - min(inner[d] for d in (7, 1, 2, 3, 4)) <= 3  # Sunday does not take them all

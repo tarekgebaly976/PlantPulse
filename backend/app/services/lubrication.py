@@ -55,6 +55,30 @@ def snap_to_lube_day(d: date, days: list[int]) -> date:
     return d
 
 
+def balanced_snap(db: Session, plant: Plant, d: date, days: list[int], today: date | None = None) -> date:
+    """`d` if it is a lubrication day; else the least loaded lubrication day within three days of it (earlier on a
+    tie, never before today), so the points of the days off do not all pile up on the next working day."""
+    if d.isoweekday() in days:
+        return d
+    today = today or plant_today(plant)
+    lo = max(today, d - timedelta(days=3))
+    cands = [lo + timedelta(days=i) for i in range((d + timedelta(days=3) - lo).days + 1) if (lo + timedelta(days=i)).isoweekday() in days]
+    if not cands:
+        return snap_to_lube_day(d, days)
+    counts = dict(
+        db.execute(
+            select(LubricationPoint.next_due_date, func.count())
+            .where(
+                LubricationPoint.plant_id == plant.id,
+                LubricationPoint.is_active.is_(True),
+                LubricationPoint.next_due_date.between(cands[0], cands[-1]),
+            )
+            .group_by(LubricationPoint.next_due_date)
+        ).all()
+    )
+    return min(cands, key=lambda c: (counts.get(c, 0), abs((c - d).days), c))
+
+
 def save_lube_days(db: Session, plant: Plant, days: list[int], user_id: uuid.UUID | None) -> list[int]:
     clean = sorted({int(d) for d in days})
     if not clean or any(d < 1 or d > 7 for d in clean):
@@ -74,11 +98,13 @@ def _project(load: Counter, first: date, cycle: int, days: list[int], horizon: d
         d += timedelta(days=max(1, cycle))
 
 
-def _pick_day(load: Counter, today: date, cycle: int, days: list[int], horizon: date) -> date:
-    """The least loaded allowed day inside the point's first cycle (earliest on a tie)."""
+def _pick_day(load: Counter, wk: Counter, today: date, cycle: int, days: list[int], horizon: date) -> date:
+    """The least loaded allowed day inside the point's first cycle. On a tie the weekday with the fewest points so far
+    wins (so the extra points rotate over the weekdays), then the earliest date."""
     n = max(1, min(cycle, 366))
     cands = [today + timedelta(days=i) for i in range(n) if (today + timedelta(days=i)).isoweekday() in days]
-    first = min(cands, key=lambda d: (load[d], d)) if cands else snap_to_lube_day(today, days)
+    first = min(cands, key=lambda d: (load[d], wk[d.isoweekday()], d)) if cands else snap_to_lube_day(today, days)
+    wk[first.isoweekday()] += 1
     _project(load, first, cycle, days, horizon)
     return first
 
@@ -212,7 +238,7 @@ def record_task(
     point.next_due_date = done + timedelta(days=point.frequency_days) if point.frequency_days else None
     days = lube_days(plant, configured_only=True)
     if point.next_due_date and days:
-        point.next_due_date = snap_to_lube_day(point.next_due_date, days)  # the plant's lubrication days
+        point.next_due_date = balanced_snap(db, plant, point.next_due_date, days, done)  # the plant's lubrication days
     warnings: list[str] = []
     q, req = Decimal(str(quantity)), Decimal(str(point.quantity))
     if req and abs(q - req) / req > Decimal("0.2"):
@@ -262,7 +288,7 @@ def finish_pending_tasks(db: Session, plant: Plant, wo: WorkOrder, user_id: uuid
                 point.next_due_date = task.due_date + timedelta(days=point.frequency_days)
                 days = lube_days(plant, configured_only=True)
                 if days:
-                    point.next_due_date = snap_to_lube_day(point.next_due_date, days)
+                    point.next_due_date = balanced_snap(db, plant, point.next_due_date, days, today)
         else:
             task.status, task.done_at, task.done_date, task.done_by_id = LubeTaskStatus.DONE, utcnow(), today, user_id
             task.lubricant_used_id, task.condition_note = point.lubricant_id, note
@@ -272,7 +298,7 @@ def finish_pending_tasks(db: Session, plant: Plant, wo: WorkOrder, user_id: uuid
             point.next_due_date = today + timedelta(days=point.frequency_days) if point.frequency_days else None
             days = lube_days(plant, configured_only=True)
             if point.next_due_date and days:
-                point.next_due_date = snap_to_lube_day(point.next_due_date, days)
+                point.next_due_date = balanced_snap(db, plant, point.next_due_date, days, today)
         n += 1
     return n
 
@@ -359,7 +385,7 @@ def spread_due_dates(db: Session, plant: Plant, today: date | None = None, apply
     """Spread the lubrication due dates over the plant's lubrication days (Lubrication > Schedule days; until they are
     set, the plant's working days). Every never-done calendar point that is due (or overdue) gets a first due date on
     the least loaded allowed day inside its cycle, so the work is balanced over the week and the month. Points already
-    scheduled on a day that is not allowed move to the next allowed day. Pending tasks on route work orders nobody has
+    scheduled on a day that is not allowed move to the least loaded allowed day within three days of it. Pending tasks on route work orders nobody has
     started are removed (they are generated again for the new dates); work orders left empty are cancelled. Points
     with work in progress are left alone. Dry run unless `apply`."""
     from app.models.enums import FrequencyUnit  # noqa: F401
@@ -378,7 +404,9 @@ def spread_due_dates(db: Session, plant: Plant, today: date | None = None, apply
         .all()
     )
     load: Counter = Counter()
+    wk: Counter = Counter()  # points per weekday (first due dates), to rotate ties over the weekdays
     movable: list[LubricationPoint] = []
+    to_snap: list[LubricationPoint] = []
     final: dict[uuid.UUID, date | None] = {p.id: p.next_due_date for p in rows}
     snapped_pts: list[tuple[LubricationPoint, date]] = []
     moved, skipped = 0, 0
@@ -401,14 +429,29 @@ def spread_due_dates(db: Session, plant: Plant, today: date | None = None, apply
         elif p.next_due_date is not None:
             nd = p.next_due_date
             if not tasks and nd > today and nd.isoweekday() not in days:
-                nd = snap_to_lube_day(nd, days)
-                snapped_pts.append((p, nd))
-                final[p.id] = nd
-            _project(load, max(nd, today), p.frequency_days or 1, days, horizon)
+                to_snap.append(p)  # on a day off: placed below, on the least loaded lubrication day around it
+            else:
+                wk[nd.isoweekday()] += 1
+                _project(load, max(nd, today), p.frequency_days or 1, days, horizon)
+    to_snap.sort(key=lambda p: (p.next_due_date or today, p.code))
+    for p in to_snap:
+        assert p.next_due_date is not None
+        lo = max(today, p.next_due_date - timedelta(days=3))
+        around = [lo + timedelta(days=i) for i in range((p.next_due_date + timedelta(days=3) - lo).days + 1)]
+        cands = [c for c in around if c.isoweekday() in days]
+        nd = (
+            min(cands, key=lambda c: (load[c], wk[c.isoweekday()], abs((c - p.next_due_date).days), c))
+            if cands
+            else snap_to_lube_day(p.next_due_date, days)
+        )
+        snapped_pts.append((p, nd))
+        final[p.id] = nd
+        wk[nd.isoweekday()] += 1
+        _project(load, nd, p.frequency_days or 1, days, horizon)
     movable.sort(key=lambda p: (p.frequency_days or 1, p.code))
     new_dates: list[date] = []
     for p in movable:
-        nd = _pick_day(load, today, p.frequency_days or 1, days, horizon)
+        nd = _pick_day(load, wk, today, p.frequency_days or 1, days, horizon)
         moved += 1
         new_dates.append(nd)
         final[p.id] = nd
