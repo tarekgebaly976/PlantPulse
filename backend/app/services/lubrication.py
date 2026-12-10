@@ -1,6 +1,9 @@
 import uuid
+from collections import Counter
+from collections.abc import Sequence
 from datetime import date, timedelta
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -25,6 +28,59 @@ def route_title(code: str, name: str | None) -> str:
     if code.lower() in name.lower():
         return name if name.lower().startswith("lubrication") else f"Lubrication route {name}"
     return f"Lubrication route {code} {name}"
+
+
+LUBE_DEFAULT_DAYS = [7, 1, 2, 3, 4]  # Sunday to Thursday (ISO weekday numbers: 1 = Monday ... 7 = Sunday)
+
+
+def lube_days(plant: Plant, configured_only: bool = False) -> list[int] | None:
+    """The weekdays lubrication work may fall on (ISO numbers). Set by the plant (Lubrication > Schedule days); until
+    then the plant's working days apply for a new distribution, and nothing is moved when a task is recorded."""
+    raw = (plant.settings or {}).get("lube_days")
+    days = sorted({int(d) for d in raw or [] if isinstance(d, int) and 1 <= d <= 7})
+    if days:
+        return days
+    if configured_only:
+        return None
+    wd = sorted({int(d) for d in (plant.working_days or []) if isinstance(d, int) and 1 <= d <= 7})
+    return wd or list(LUBE_DEFAULT_DAYS)
+
+
+def snap_to_lube_day(d: date, days: list[int]) -> date:
+    """The first allowed lubrication day on or after `d`."""
+    for i in range(7):
+        c = d + timedelta(days=i)
+        if c.isoweekday() in days:
+            return c
+    return d
+
+
+def save_lube_days(db: Session, plant: Plant, days: list[int], user_id: uuid.UUID | None) -> list[int]:
+    clean = sorted({int(d) for d in days})
+    if not clean or any(d < 1 or d > 7 for d in clean):
+        raise DomainError("Choose at least one weekday (1 = Monday ... 7 = Sunday)", "invalid_days", 422)
+    plant.settings = {**(plant.settings or {}), "lube_days": clean}
+    audit(db, "lube.days_set", user_id=user_id, plant_id=plant.id, entity_type="plant", entity_id=plant.id, data={"days": clean})
+    return clean
+
+
+def _project(load: Counter, first: date, cycle: int, days: list[int], horizon: date) -> None:
+    """Add a point's expected visits (every `cycle` days, moved to the next allowed day) to the load per date."""
+    d = first
+    for _ in range(400):
+        if d > horizon:
+            break
+        load[snap_to_lube_day(d, days)] += 1
+        d += timedelta(days=max(1, cycle))
+
+
+def _pick_day(load: Counter, today: date, cycle: int, days: list[int], horizon: date) -> date:
+    """The least loaded allowed day inside the point's first cycle (earliest on a tie)."""
+    n = max(1, min(cycle, 366))
+    cands = [today + timedelta(days=i) for i in range(n) if (today + timedelta(days=i)).isoweekday() in days]
+    first = min(cands, key=lambda d: (load[d], d)) if cands else snap_to_lube_day(today, days)
+    _project(load, first, cycle, days, horizon)
+    return first
 
 
 def point_is_due(db: Session, p: LubricationPoint, on: date) -> date | None:
@@ -154,6 +210,9 @@ def record_task(
     asset = db.get(Asset, point.asset_id)
     point.last_done_hours = asset.operating_hours if asset else None
     point.next_due_date = done + timedelta(days=point.frequency_days) if point.frequency_days else None
+    days = lube_days(plant, configured_only=True)
+    if point.next_due_date and days:
+        point.next_due_date = snap_to_lube_day(point.next_due_date, days)  # the plant's lubrication days
     warnings: list[str] = []
     q, req = Decimal(str(quantity)), Decimal(str(point.quantity))
     if req and abs(q - req) / req > Decimal("0.2"):
@@ -201,6 +260,9 @@ def finish_pending_tasks(db: Session, plant: Plant, wo: WorkOrder, user_id: uuid
             skip_task(db, task, user_id, note)
             if point.frequency_days:
                 point.next_due_date = task.due_date + timedelta(days=point.frequency_days)
+                days = lube_days(plant, configured_only=True)
+                if days:
+                    point.next_due_date = snap_to_lube_day(point.next_due_date, days)
         else:
             task.status, task.done_at, task.done_date, task.done_by_id = LubeTaskStatus.DONE, utcnow(), today, user_id
             task.lubricant_used_id, task.condition_note = point.lubricant_id, note
@@ -208,6 +270,9 @@ def finish_pending_tasks(db: Session, plant: Plant, wo: WorkOrder, user_id: uuid
             asset = db.get(Asset, point.asset_id)
             point.last_done_hours = asset.operating_hours if asset else None
             point.next_due_date = today + timedelta(days=point.frequency_days) if point.frequency_days else None
+            days = lube_days(plant, configured_only=True)
+            if point.next_due_date and days:
+                point.next_due_date = snap_to_lube_day(point.next_due_date, days)
         n += 1
     return n
 
@@ -291,46 +356,71 @@ NOT_STARTED = (WOStatus.TRIAGE, WOStatus.AWAITING_APPROVAL, WOStatus.APPROVED, W
 
 
 def spread_due_dates(db: Session, plant: Plant, today: date | None = None, apply: bool = False) -> dict:
-    """One-time fix for points imported before start dates were spread: every never-done calendar point that is due
-    (or overdue) gets a first due date inside its cycle (per machine and frequency, as the import now does). Their
-    pending tasks on route work orders nobody has started are removed; work orders left empty are cancelled.
-    Points with work in progress are left alone. Dry run unless `apply`."""
-    from app.models.enums import FrequencyUnit
+    """Spread the lubrication due dates over the plant's lubrication days (Lubrication > Schedule days; until they are
+    set, the plant's working days). Every never-done calendar point that is due (or overdue) gets a first due date on
+    the least loaded allowed day inside its cycle, so the work is balanced over the week and the month. Points already
+    scheduled on a day that is not allowed move to the next allowed day. Pending tasks on route work orders nobody has
+    started are removed (they are generated again for the new dates); work orders left empty are cancelled. Points
+    with work in progress are left alone. Dry run unless `apply`."""
+    from app.models.enums import FrequencyUnit  # noqa: F401
     from app.models.workorders import WOStatusHistory
-    from app.services.pm_import import spread_start
 
     today = today or plant_today(plant)
-    points = db.execute(
-        select(LubricationPoint, Asset.code)
-        .join(Asset, Asset.id == LubricationPoint.asset_id)
-        .where(
-            LubricationPoint.plant_id == plant.id,
-            LubricationPoint.is_active.is_(True),
-            LubricationPoint.frequency_days.is_not(None),
-            LubricationPoint.last_done_date.is_(None),
-            LubricationPoint.next_due_date <= today,
+    days = lube_days(plant) or list(LUBE_DEFAULT_DAYS)
+    horizon = today + timedelta(days=400)
+    rows = (
+        db.execute(
+            select(LubricationPoint).where(
+                LubricationPoint.plant_id == plant.id, LubricationPoint.is_active.is_(True), LubricationPoint.frequency_days.is_not(None)
+            )
         )
-    ).all()
-    moved, skipped, new_dates = 0, 0, []
+        .scalars()
+        .all()
+    )
+    load: Counter = Counter()
+    movable: list[LubricationPoint] = []
+    final: dict[uuid.UUID, date | None] = {p.id: p.next_due_date for p in rows}
+    snapped_pts: list[tuple[LubricationPoint, date]] = []
+    moved, skipped = 0, 0
     removed: dict[uuid.UUID, int] = {}  # work order -> tasks removed from it
-    for p, asset_code in points:
+    pending_of: dict[uuid.UUID, Sequence[Any]] = {}
+    for p in rows:
         tasks = db.execute(
             select(LubeTask, WorkOrder.status)
             .outerjoin(WorkOrder, WorkOrder.id == LubeTask.work_order_id)
             .where(LubeTask.point_id == p.id, LubeTask.status == LubeTaskStatus.PENDING)
         ).all()
-        if any(st is not None and st not in NOT_STARTED for _, st in tasks):
-            skipped += 1
-            continue
+        pending_of[p.id] = tasks
+        due_never_done = p.last_done_date is None and p.next_due_date is not None and p.next_due_date <= today
+        if due_never_done:
+            if any(st is not None and st not in NOT_STARTED for _, st in tasks):
+                skipped += 1  # work in progress: left alone
+                _project(load, today, p.frequency_days or 1, days, horizon)
+                continue
+            movable.append(p)
+        elif p.next_due_date is not None:
+            nd = p.next_due_date
+            if not tasks and nd > today and nd.isoweekday() not in days:
+                nd = snap_to_lube_day(nd, days)
+                snapped_pts.append((p, nd))
+                final[p.id] = nd
+            _project(load, max(nd, today), p.frequency_days or 1, days, horizon)
+    movable.sort(key=lambda p: (p.frequency_days or 1, p.code))
+    new_dates: list[date] = []
+    for p in movable:
+        nd = _pick_day(load, today, p.frequency_days or 1, days, horizon)
         moved += 1
-        nd = spread_start(f"{asset_code}-{p.frequency_days}", FrequencyUnit.DAY, p.frequency_days, today)
         new_dates.append(nd)
-        for t, _ in tasks:
+        final[p.id] = nd
+        for t, _ in pending_of[p.id]:
             if t.work_order_id:
                 removed[t.work_order_id] = removed.get(t.work_order_id, 0) + 1
             if apply:
                 db.delete(t)
         if apply:
+            p.next_due_date = nd
+    if apply:
+        for p, nd in snapped_pts:
             p.next_due_date = nd
     db.flush()
     cancelled = 0
@@ -349,11 +439,12 @@ def spread_due_dates(db: Session, plant: Plant, today: date | None = None, apply
                     to_status=WOStatus.CANCELLED.value,
                     changed_by_id=None,
                     changed_at=utcnow(),
-                    comment="Lubrication due dates spread over their cycle; points rescheduled",
+                    comment="Lubrication due dates spread over the lubrication days; points rescheduled",
                 )
             )
             wo.status = WOStatus.CANCELLED
     due_soon = sum(1 for d in new_dates if d <= today + timedelta(days=7))
+    by_weekday = Counter(d.isoweekday() for d in final.values() if d is not None)
     if apply:
         audit(
             db,
@@ -361,12 +452,15 @@ def spread_due_dates(db: Session, plant: Plant, today: date | None = None, apply
             plant_id=plant.id,
             entity_type="plant",
             entity_id=plant.id,
-            data={"points": moved, "skipped": skipped, "work_orders_cancelled": cancelled},
+            data={"points": moved, "skipped": skipped, "snapped": len(snapped_pts), "work_orders_cancelled": cancelled, "days": days},
         )
     return {
         "points_rescheduled": moved,
+        "points_moved_to_lube_days": len(snapped_pts),
         "points_skipped_in_progress": skipped,
         "work_orders_cancelled": cancelled,
         "points_due_next_7_days": due_soon,
+        "lube_days": days,
+        "points_per_weekday": {str(d): by_weekday.get(d, 0) for d in range(1, 8)},
         "applied": apply,
     }

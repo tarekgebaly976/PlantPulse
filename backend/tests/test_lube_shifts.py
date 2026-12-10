@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
 from app.services.common import plant_today
 from tests.conftest import mk_asset
@@ -330,3 +330,75 @@ def test_route_work_order_in_arabic_and_its_equipment(world):
     assert ar["work_order"]["title"] == "مسار التزييت R1 Wire"
     pdf = rel.get(f"/reports/work-orders/{wo_id}.pdf", headers={"X-Lang": "ar"})
     assert pdf.status_code == 200 and pdf.content[:5] == b"%PDF-"
+
+
+def test_snap_to_lube_day():
+    from datetime import date
+
+    from app.services.lubrication import snap_to_lube_day
+
+    sun_thu = [7, 1, 2, 3, 4]
+    assert snap_to_lube_day(date(2026, 12, 10), sun_thu) == date(2026, 12, 10)  # Thursday stays
+    assert snap_to_lube_day(date(2026, 12, 11), sun_thu) == date(2026, 12, 13)  # Friday -> Sunday
+    assert snap_to_lube_day(date(2026, 12, 12), sun_thu) == date(2026, 12, 13)  # Saturday -> Sunday
+    assert snap_to_lube_day(date(2026, 12, 12), [6]) == date(2026, 12, 12)  # a plant working Saturdays only
+
+
+def test_lube_days_setting_and_next_due_on_a_lube_day(world):
+    line, ep2, alt, other, route, pts, today = _lube_setup(world)
+    rel, tech, sup = world.api("reliability"), world.api("tech"), world.api("mech_sup")
+    d = rel.ok("get", "/lubrication/days")
+    assert d["days"] == [1, 2, 3, 4, 7] and d["configured"] is False  # the plant's working days until set
+    assert tech.put("/lubrication/days", {"days": [1]}).status_code == 403
+    assert rel.put("/lubrication/days", {"days": []}).status_code == 422
+    assert rel.put("/lubrication/days", {"days": [8]}).status_code == 422
+    due = today + timedelta(days=14)
+    allowed = sorted(set(range(1, 8)) - {due.isoweekday()})  # the day 14 days ahead is not a lubrication day
+    assert rel.ok("put", "/lubrication/days", {"days": allowed}) == {"days": allowed, "configured": True}
+    g = rel.ok("post", f"/lubrication/routes/{route['id']}/generate", {})
+    wo_id = g["work_order_id"]
+    sup.ok("post", f"/work-orders/{wo_id}/assign", {"user_ids": [str(world.users["tech"].id)]})
+    tech.ok("post", f"/work-orders/{wo_id}/status", {"to": "in_progress"})
+    task = tech.get(f"/work-orders/{wo_id}/detail").json()["lube_tasks"][0]
+    res = tech.ok("post", f"/lubrication/tasks/{task['id']}/record", {"quantity": 40})
+    nxt = date.fromisoformat(res["next_due_date"])
+    assert nxt.isoweekday() in allowed and nxt == due + timedelta(days=1)
+
+
+def test_spread_points_over_lube_days(world):
+    from sqlalchemy import select
+
+    from app.core.db import SessionLocal
+    from app.models.lubrication import LubricationPoint
+
+    line, ep2, alt, other, route, pts, today = _lube_setup(world)
+    rel, tech = world.api("reliability"), world.api("tech")
+    for i in range(3, 11):  # ten weekly points, all due today
+        rel.ok(
+            "post",
+            "/lubrication/points",
+            {
+                "code": f"LP{i}",
+                "asset_id": line["id"],
+                "lubricant_id": ep2["id"],
+                "quantity": 40,
+                "unit": "g",
+                "frequency_days": 7,
+                "route_id": route["id"],
+                "next_due_date": today.isoformat(),
+            },
+            status=201,
+        )
+    rel.ok("put", "/lubrication/days", {"days": [1, 2]})  # Monday and Tuesday only
+    assert tech.post("/lubrication/spread", {"apply": False}).status_code == 403
+    dry = rel.ok("post", "/lubrication/spread", {"apply": False})
+    assert dry["points_rescheduled"] == 10 and dry["applied"] is False and dry["lube_days"] == [1, 2]
+    assert dry["points_per_weekday"] == {"1": 5, "2": 5, "3": 0, "4": 0, "5": 0, "6": 0, "7": 0}
+    with SessionLocal() as db:
+        assert {p.next_due_date for p in db.execute(select(LubricationPoint)).scalars()} == {today}  # a preview changes nothing
+    done = rel.ok("post", "/lubrication/spread", {"apply": True})
+    assert done["points_per_weekday"] == dry["points_per_weekday"]
+    with SessionLocal() as db:
+        dates = [p.next_due_date for p in db.execute(select(LubricationPoint)).scalars()]
+    assert {d.isoweekday() for d in dates} == {1, 2}
+    assert all(0 <= (d - today).days < 7 for d in dates)  # inside the first cycle of a weekly point

@@ -185,6 +185,38 @@ def generate(
     }
 
 
+def _whole_plant(ctx: Ctx) -> None:
+    if ctx.department_ids:
+        raise HTTPException(403, "Only a user of the whole plant can change the lubrication days or spread the due dates")
+
+
+class DaysIn(In):
+    days: list[int] = Field(min_length=1, max_length=7)
+
+
+class SpreadIn(In):
+    apply: bool = False
+
+
+@router.get("/days")
+def get_lube_days(ctx: Ctx = Depends(require("lube.view")), db: Session = Depends(get_db, scope="function")) -> dict:
+    configured = svc.lube_days(ctx.plant, configured_only=True)
+    return {"days": svc.lube_days(ctx.plant), "configured": configured is not None}
+
+
+@router.put("/days")
+def set_lube_days(body: DaysIn, ctx: Ctx = Depends(require("lube.manage")), db: Session = Depends(get_db, scope="function")) -> dict:
+    _whole_plant(ctx)
+    return {"days": svc.save_lube_days(db, ctx.plant, body.days, ctx.user.id), "configured": True}
+
+
+@router.post("/spread")
+def spread_points(body: SpreadIn, ctx: Ctx = Depends(require("lube.manage")), db: Session = Depends(get_db, scope="function")) -> dict:
+    """Preview (apply = false) or apply the spread of the due dates over the lubrication days."""
+    _whole_plant(ctx)
+    return svc.spread_due_dates(db, ctx.plant, apply=body.apply)
+
+
 class PointIn(In):
     code: str = ""  # blank: made from the name
     asset_id: uuid.UUID

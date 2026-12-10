@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Guard } from "@/components/AppFrame";
 import { LabelPrint } from "@/components/LabelPrint";
+import { LubeDays } from "@/components/LubeDays";
 import { PlanImport } from "@/components/PlanImport";
 import { RemovePlans } from "@/components/RemovePlans";
 import { AssetPicker, DataTable, DeptSelect, PageHeader, StatusBadge, UserPicker, AssetCell } from "@/components/ui";
@@ -40,6 +41,7 @@ function Lube() {
   const [modal, setModal] = useState<"lub" | "route" | "point" | "alt" | null>(null);
   const [imp, setImp] = useState(false);
   const [labels, setLabels] = useState(false);
+  const [daysOpen, setDaysOpen] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
   const [lf, setLf] = useState({ code: "", manufacturer: "", product: "", kind: "grease", viscosity_grade: "", specification: "" });
   const [rf, setRf] = useState({ code: "", name: "", department_id: null as string | null, lead_days: 2 as number | string });
@@ -63,12 +65,14 @@ function Lube() {
         <Button onClick={() => setModal("point")}>{t("common.add")}: {t("lube.points")}</Button>
         <Button variant="light" onClick={() => setImp(true)}>{t("planImport.button")}</Button>
         <Button variant="light" onClick={() => setLabels(true)}>{t("labels.button")}</Button>
+        <Button variant="light" onClick={() => setDaysOpen(true)} data-testid="lube-days-btn">{t("lubeDays.button")}</Button>
         <Button variant="light" onClick={() => setModal("route")}>{t("common.add")}: {t("lube.routes")}</Button>
         <Button variant="light" onClick={() => setModal("lub")}>{t("common.add")}: {t("lube.lubricants")}</Button>
         {can("lube.approve_alternative") && <Button variant="default" onClick={() => setModal("alt")}>{t("lube.approveAlt")}</Button>}
       </> : null} />
       <PlanImport kind="lube_plans" title={t("planImport.lube")} opened={imp} onClose={() => setImp(false)} />
       <LabelPrint kind="lube" opened={labels} onClose={() => setLabels(false)} />
+      {can("lube.manage") && <LubeDays opened={daysOpen} onClose={() => setDaysOpen(false)} />}
       <Alert color="yellow" mb="md">{t("lube.mixWarning")}</Alert>
       {msg && <Alert color="teal" mb="md" withCloseButton onClose={() => setMsg(null)}>{msg}</Alert>}
       <SearchBox value={search} onChange={setSearch} w={340} />
