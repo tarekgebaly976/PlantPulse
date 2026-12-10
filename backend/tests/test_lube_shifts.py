@@ -491,3 +491,17 @@ def test_points_list_sorts_by_next_due_by_default_and_on_request(world):
     assert codes(sort="code", dir="desc")[0] == "LPC"
     assert len(codes(sort="asset")) == 5 and len(codes(sort="route", dir="desc")) == 5
     assert rel.get("/lubrication/points", params={"sort": "nonsense"}).status_code == 422
+
+
+def test_task_list_shows_open_tasks_first_then_history_newest_first(world):
+    _line, _ep2, _alt, _other, route, _pts, today = _lube_setup(world)
+    rel, tech = world.api("reliability"), world.api("tech")
+    rel.ok("post", f"/lubrication/routes/{route['id']}/generate", {})
+    tasks = rel.get("/lubrication/tasks").json()
+    assert len(tasks) == 2 and all(t["status"] == "pending" for t in tasks)
+    wo_id = tasks[0]["work_order_id"]
+    world.api("mech_sup").ok("post", f"/work-orders/{wo_id}/assign", {"user_ids": [str(world.users["tech"].id)]})
+    tech.ok("post", f"/work-orders/{wo_id}/status", {"to": "in_progress"})
+    tech.ok("post", f"/lubrication/tasks/{tasks[0]['id']}/record", {"quantity": 40})
+    after = rel.get("/lubrication/tasks").json()
+    assert [t["status"] for t in after] == ["pending", "done"]  # the open one first, the finished one after it

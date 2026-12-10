@@ -4,7 +4,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
 from pydantic import Field
-from sqlalchemy import select
+from sqlalchemy import case, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -461,8 +461,14 @@ def list_tasks(
             "done_date": t.done_date,
             "quantity_actual": t.quantity_actual,
         }
-        for t, p in db.execute(q.order_by(LubeTask.due_date).limit(1000)).all()
+        for t, p in db.execute(q.order_by(*_task_order()).limit(1000)).all()
     ]
+
+
+def _task_order() -> tuple:
+    """Open tasks first, soonest due on top; then the history, newest first. So the 1000-row cap never hides open work."""
+    pending = LubeTask.status == LubeTaskStatus.PENDING
+    return (case((pending, 0), else_=1), case((pending, LubeTask.due_date)).asc().nulls_last(), LubeTask.due_date.desc())
 
 
 def _task(db: Session, ctx: Ctx, task_id: uuid.UUID) -> LubeTask:
