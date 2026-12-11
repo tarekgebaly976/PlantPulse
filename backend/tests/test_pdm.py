@@ -192,3 +192,37 @@ def test_history_import_adds_past_readings_without_alerts(world):
     assert (
         world.api("tech").post("/pdm/readings/import", files={"file": ("x.csv", b"point_code,date,value\n", "text/csv")}).status_code == 403
     )
+
+
+def test_points_and_alerts_sort_by_column(world):
+    rel, line, p = _point(world)  # VIB-DR1 on PM1, vibration
+    other = mk_asset(rel, world, "PM0")
+    a = rel.ok("post", "/pdm/points", {"asset_id": other["id"], "technique": "temperature", "unit": "°C", "warning_high": 2}, status=201)
+    tech = world.api("tech")
+    tech.ok("post", f"/pdm/points/{p['id']}/readings", {"value": 9.0}, status=201)  # critical alert, first
+    tech.ok("post", f"/pdm/points/{a['id']}/readings", {"value": 3.0}, status=201)  # warning alert, newer
+
+    def ids(sort=None, dir_="asc"):
+        params = {"dir": dir_, **({"sort": sort} if sort else {})}
+        return [x["id"] for x in rel.ok("get", "/pdm/points", params=params)]
+
+    pid, aid = p["id"], a["id"]
+    assert ids() == [pid, aid]  # default: the critical point first
+    assert ids("status") == [pid, aid] and ids("status", "desc") == [aid, pid]
+    assert ids("code") == [aid, pid] and ids("code", "desc") == [pid, aid]
+    assert ids("asset") == [aid, pid] and ids("asset", "desc") == [pid, aid]  # PM0 before PM1
+    assert ids("last_value") == [aid, pid] and ids("last_value", "desc") == [pid, aid]  # 3.0 before 9.0
+    assert ids("technique") == list(reversed(ids("technique", "desc")))
+    assert rel.get("/pdm/points", params={"sort": "nonsense"}).status_code == 422
+
+    def alerts(sort=None, dir_=None):
+        params = {**({"sort": sort} if sort else {}), **({"dir": dir_} if dir_ else {})}
+        return [x["point_id"] for x in rel.ok("get", "/pdm/alerts", params=params)["items"]]
+
+    assert alerts() == [aid, pid]  # newest first
+    assert alerts("created", "asc") == [pid, aid]
+    assert alerts("level", "asc") == [pid, aid] and alerts("level", "desc") == [aid, pid]  # critical first
+    assert alerts("point", "asc") == [aid, pid] and alerts("point", "desc") == [pid, aid]
+    assert alerts("asset", "asc") == [aid, pid]  # PM0 before PM1
+    assert len(alerts("status", "asc")) == 2 and len(alerts("status", "desc")) == 2
+    assert rel.get("/pdm/alerts", params={"sort": "nonsense"}).status_code == 422

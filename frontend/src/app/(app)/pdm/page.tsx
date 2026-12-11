@@ -183,12 +183,14 @@ function PdM() {
   const [prioXl, setPrioXl] = useState(false);
   const [hist, setHist] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
-  const all = useQ<MPoint[]>("/pdm/points", { q: q || undefined, under });
+  const [pointSort, setPointSort] = useState<{ by: string; dir: "asc" | "desc" }>({ by: "priority", dir: "asc" });
+  const [alertSort, setAlertSort] = useState<{ by: string; dir: "asc" | "desc" }>({ by: "created", dir: "desc" });
+  const all = useQ<MPoint[]>("/pdm/points", { q: q || undefined, under, sort: pointSort.by, dir: pointSort.dir });
   const signals = useQ<Record<string, number[]>>("/pdm/signals", undefined, { staleTime: 60_000 });
   const points = { ...all, data: prioOnly ? all.data?.filter((p) => p.priority < 3 || p.last_status === "critical") : all.data };
   const chosen = useQ<Asset>(f.asset_id ? `/assets/${f.asset_id}` : null);
   const [severity, setSeverity] = useState(sp.get("severity") ?? "all");
-  const alerts = useQ<Page<CAlert>>("/pdm/alerts", { open_only: openOnly, limit: 50, offset, q: aqd || undefined, severity: severity === "all" ? undefined : severity });
+  const alerts = useQ<Page<CAlert>>("/pdm/alerts", { open_only: openOnly, limit: 50, offset, q: aqd || undefined, severity: severity === "all" ? undefined : severity, sort: alertSort.by, dir: alertSort.dir });
   const amap = useAssetCodes([...(points.data ?? []), ...(alerts.data?.items ?? [])].map((x) => x.asset_id));
   const alab = useAssetLabels([...(points.data ?? []), ...(alerts.data?.items ?? [])].map((x) => x.asset_id));
   const pmap = new Map((points.data ?? []).map((p) => [p.id, p]));
@@ -228,10 +230,10 @@ function PdM() {
           </Group>
           {(all.data?.length ?? 0) >= 2000 && <Alert color="blue" mb="sm">{t("pdm.capped")}</Alert>}
           <SimpleGrid cols={1} style={wide && point ? { gridTemplateColumns: "minmax(0, 5fr) minmax(0, 7fr)" } : undefined}>
-            <DataTable rows={points.data} onRow={(p) => setSel(p.id)} selected={picked} onSelect={can("pdm.manage") ? setPicked : undefined} columns={[
-              { key: "c", label: t("common.code"), render: (p) => <Group gap={6} wrap="nowrap"><PrioBadge p={p.priority} /><b>{p.code}</b></Group> }, { key: "a", label: t("common.asset"), render: (p) => <AssetCell id={p.asset_id} label={alab.get(p.asset_id)} /> },
-              { key: "t", label: t("pdm.technique"), render: (p) => p.technique }, { key: "v", label: t("pdm.lastValue"), render: (p) => `${fmtNum(p.last_value)} ${p.unit}` },
-              { key: "s", label: t("common.status"), render: (p) => <LevelBadge value={levelOf(p)} /> },
+            <DataTable rows={points.data} onRow={(p) => setSel(p.id)} selected={picked} sort={{ ...pointSort, onChange: (by, dir) => setPointSort({ by, dir }) }} onSelect={can("pdm.manage") ? setPicked : undefined} columns={[
+              { key: "c", label: t("common.code"), sortKey: "code", render: (p) => <Group gap={6} wrap="nowrap"><PrioBadge p={p.priority} /><b>{p.code}</b></Group> }, { key: "a", label: t("common.asset"), sortKey: "asset", render: (p) => <AssetCell id={p.asset_id} label={alab.get(p.asset_id)} /> },
+              { key: "t", label: t("pdm.technique"), sortKey: "technique", render: (p) => p.technique }, { key: "v", label: t("pdm.lastValue"), sortKey: "last_value", render: (p) => `${fmtNum(p.last_value)} ${p.unit}` },
+              { key: "s", label: t("common.status"), sortKey: "status", render: (p) => <LevelBadge value={levelOf(p)} /> },
               { key: "n", label: t("pdm.nelson"), render: (p) => { const r = signals.data?.[p.id]; return r ? <NelsonBadge rules={r} size="sm" label={t("kpi.rule")} /> : null; } }]} />
             {wide && detail ? (
               <Paper withBorder p="md" pos="relative">
@@ -249,10 +251,10 @@ function PdM() {
             <Checkbox label={t("wo.openOnly")} checked={openOnly} onChange={(e) => setOpenOnly(e.currentTarget.checked)} />
           </Group>
           <Text size="xs" c="dimmed" mb="xs">{t("pdm.levelHint")}</Text>
-          <DataTable rows={alerts.data?.items} onRow={(a) => router.push(`/pdm/alerts/${a.id}`)} columns={[
-            { key: "d", label: t("common.createdAt"), render: (a) => fmtDate(a.created_at, undefined, true) },
-            { key: "p", label: t("pdm.point"), render: (a) => { const pt = pmap.get(a.point_id); return pt ? <><b>{pt.code}</b><Text size="xs" c="dimmed" lineClamp={1}>{pt.name}</Text></> : null; } }, { key: "a", label: t("common.asset"), render: (a) => <AssetCell id={a.asset_id} label={alab.get(a.asset_id)} /> },
-            { key: "sv", label: t("pdm.level"), render: (a) => <LevelBadge value={a.severity} /> }, { key: "s", label: t("common.status"), render: (a) => <StatusBadge value={a.status} /> },
+          <DataTable rows={alerts.data?.items} onRow={(a) => router.push(`/pdm/alerts/${a.id}`)} sort={{ ...alertSort, onChange: (by, dir) => { setAlertSort({ by, dir }); setOffset(0); } }} columns={[
+            { key: "d", label: t("common.createdAt"), sortKey: "created", render: (a) => fmtDate(a.created_at, undefined, true) },
+            { key: "p", label: t("pdm.point"), sortKey: "point", render: (a) => { const pt = pmap.get(a.point_id); return pt ? <><b>{pt.code}</b><Text size="xs" c="dimmed" lineClamp={1}>{pt.name}</Text></> : null; } }, { key: "a", label: t("common.asset"), sortKey: "asset", render: (a) => <AssetCell id={a.asset_id} label={alab.get(a.asset_id)} /> },
+            { key: "sv", label: t("pdm.level"), sortKey: "level", render: (a) => <LevelBadge value={a.severity} /> }, { key: "s", label: t("common.status"), sortKey: "status", render: (a) => <StatusBadge value={a.status} /> },
             { key: "m", label: t("common.description"), render: (a) => a.message }]} />
           <Pager page={alerts.data} setPage={(p) => setOffset((p - 1) * 50)} />
         </Tabs.Panel>

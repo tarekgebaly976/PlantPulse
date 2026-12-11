@@ -101,6 +101,8 @@ def list_points(
     under: uuid.UUID | None = None,
     limit: int = 2000,  # the screen list; Excel downloads pass a higher cap so every point is included
     include_inactive: bool = False,  # removed (deactivated) points are hidden unless asked for
+    sort: str = Query("priority", pattern="^(priority|code|asset|technique|last_value|status)$"),
+    dir: str = Query("asc", pattern="^(asc|desc)$"),
 ) -> list[MeasurementPoint]:
     """`q` searches point code/name and the asset's code/name; `under` keeps the points on an asset and everything below it."""
     stmt = select(MeasurementPoint).where(MeasurementPoint.plant_id == ctx.plant_id, ctx.in_department(MeasurementPoint.asset_id))
@@ -124,9 +126,21 @@ def list_points(
         (MeasurementPoint.last_status == ConditionStatus.UNKNOWN, 2),
         else_=3,
     )
+    # The default order is the one above. A column header click sorts by that column first; ties keep the default order.
+    if sort == "asset":
+        stmt = stmt.join(Asset, Asset.id == MeasurementPoint.asset_id)
+    col = {
+        "priority": MeasurementPoint.priority,
+        "code": MeasurementPoint.code,
+        "asset": Asset.code,
+        "technique": MeasurementPoint.technique,
+        "last_value": MeasurementPoint.last_value,
+        "status": status_rank,
+    }[sort]
+    first = col.desc().nulls_last() if dir == "desc" else col.asc().nulls_last()
     return list(
         db.execute(
-            stmt.order_by(MeasurementPoint.priority, status_rank, MeasurementPoint.code).limit(min(max(limit, 1), MAX_EXPORT))
+            stmt.order_by(first, MeasurementPoint.priority, status_rank, MeasurementPoint.code).limit(min(max(limit, 1), MAX_EXPORT))
         ).scalars()
     )
 
@@ -168,7 +182,7 @@ def update_point(
 @router.get("/points/priority.xlsx")
 def priority_export(ctx: Ctx = Depends(require("pdm.prioritize")), db: Session = Depends(get_db, scope="function")) -> Response:
     """Every point with its priority; set the priority column and upload the file back."""
-    pts = list_points(ctx, db, limit=MAX_EXPORT)
+    pts = list_points(ctx, db, limit=MAX_EXPORT, sort="priority", dir="asc")
     return Response(
         pdm_priority.export_xlsx(db, ctx.plant, pts),
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -203,7 +217,7 @@ def priority_import(
 def history_template(ctx: Ctx = Depends(require("pdm.manage")), db: Session = Depends(get_db, scope="function")) -> Response:
     """Layout for importing past readings, with every point code listed in a second sheet."""
     return Response(
-        pdm_history.template_xlsx(db, ctx.plant, list_points(ctx, db, limit=MAX_EXPORT)),
+        pdm_history.template_xlsx(db, ctx.plant, list_points(ctx, db, limit=MAX_EXPORT, sort="priority", dir="asc")),
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         headers={"Content-Disposition": 'attachment; filename="condition_readings_import.xlsx"'},
     )
@@ -323,6 +337,8 @@ def alerts(
     severity: ConditionStatus | None = None,
     open_only: bool = False,
     search: str | None = Query(None, alias="q"),
+    sort: str = Query("created", pattern="^(created|point|asset|level|status)$"),
+    dir: str = Query("desc", pattern="^(asc|desc)$"),
 ) -> dict:
     q = select(ConditionAlert).where(ConditionAlert.plant_id == ctx.plant_id, ctx.in_department(ConditionAlert.asset_id))
     q = where_text(q, search, ConditionAlert.message, asset_col=ConditionAlert.asset_id, plant_id=ctx.plant_id)
@@ -332,7 +348,25 @@ def alerts(
         q = q.where(ConditionAlert.severity == severity)
     if open_only:
         q = q.where(ConditionAlert.status != AlertStatus.RESOLVED)
-    return paginate(db, q.order_by(ConditionAlert.created_at.desc()), page, AlertOut)
+    # Newest first unless a column header was clicked; "level" puts critical first and "status" follows the workflow.
+    if sort == "point":
+        q = q.join(MeasurementPoint, MeasurementPoint.id == ConditionAlert.point_id)
+    elif sort == "asset":
+        q = q.join(Asset, Asset.id == ConditionAlert.asset_id)
+    col = {
+        "created": ConditionAlert.created_at,
+        "point": MeasurementPoint.code,
+        "asset": Asset.code,
+        "level": case((ConditionAlert.severity == ConditionStatus.CRITICAL, 0), (ConditionAlert.severity == ConditionStatus.WARNING, 1), else_=2),
+        "status": case(
+            (ConditionAlert.status == AlertStatus.OPEN, 0),
+            (ConditionAlert.status == AlertStatus.ACKNOWLEDGED, 1),
+            (ConditionAlert.status == AlertStatus.WO_CREATED, 2),
+            else_=3,
+        ),
+    }[sort]
+    first = col.desc() if dir == "desc" else col.asc()
+    return paginate(db, q.order_by(first, ConditionAlert.created_at.desc(), ConditionAlert.id), page, AlertOut)
 
 
 def _alert(db: Session, ctx: Ctx, aid: uuid.UUID) -> ConditionAlert:
