@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0d2133;font-family:"Inter","Inter Display",Arial,sans-serif;color:#fff}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(900px 700px at 80% 12%,rgba(245,166,35,.22),transparent 60%),linear-gradient(180deg,#17324D 0%,#0d2133 100%)}
+.txt{position:absolute;left:70px;right:70px;text-align:center;opacity:0}
+.h{font-weight:800;font-size:80px;line-height:1.08;letter-spacing:-1.5px}
+.s{font-weight:500;font-size:44px;line-height:1.2;color:#F5A623;margin-top:22px}
+#head{top:120px}
+#phone{position:absolute;left:190px;top:585px;width:700px;height:1223px;border-radius:64px;background:#05090e;padding:14px;box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 3px #26425c;opacity:0}
+#screen{position:relative;width:672px;height:1195px;border-radius:50px;overflow:hidden;background:#fff}
+#inner{position:absolute;inset:0;transform-origin:50% 30%}
+#inner img{position:absolute;left:0;top:0;width:672px;height:1195px;opacity:0}
+.ring{position:absolute;border:6px solid #F5A623;border-radius:22px;opacity:0;box-shadow:0 0 0 6px rgba(245,166,35,.25)}
+#chip{position:absolute;left:100px;top:716px;padding:12px 20px;border-radius:40px;background:#c62828;color:#fff;font-weight:800;font-size:27px;opacity:0;white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+#sample{position:absolute;left:0;right:0;bottom:62px;text-align:center;font-size:28px;color:rgba(255,255,255,.55);opacity:0}
+#hook{position:absolute;left:70px;right:70px;top:640px;text-align:center;opacity:0;font-weight:800;font-size:104px;line-height:1.1;letter-spacing:-2px}
+#hook span{opacity:0;display:inline-block}
+#end{position:absolute;left:0;right:0;top:560px;text-align:center;opacity:0}
+#end img{width:230px;height:230px;border-radius:52px;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+#end .n{font-weight:800;font-size:132px;letter-spacing:-3px;margin-top:44px}
+#end .t{font-weight:600;font-size:56px;color:#F5A623;margin-top:34px;line-height:1.25;padding:0 90px}
+#end .u{font-weight:600;font-size:48px;margin-top:70px;color:#fff;border:3px solid rgba(255,255,255,.6);display:inline-block;padding:18px 44px;border-radius:60px}
+</style></head><body>
+<div id="stage">
+  <div id="hook"><span>What</span> <span>is</span> <span>due</span> <span>in</span> <span>your</span> <span>plant</span> <span>this</span> <span>week?</span></div>
+  <div id="head" class="txt"><div class="h" id="h"></div><div class="s" id="s"></div></div>
+  <div id="phone"><div id="screen"><div id="inner">
+    <img id="i1" src="assets/1-dashboard.png"><img id="i2" src="assets/2-asset-qr.png"><img id="i3" src="assets/4-schedule-board.png">
+    <img id="i4" src="assets/6-pdm-trend.png"><img id="i6" src="assets/3-field-offline.png">
+    <div class="ring" id="r2" style="left:80px;top:620px;width:250px;height:240px"></div>
+    <div class="ring" id="r5a" style="left:345px;top:470px;width:312px;height:166px"></div>
+    <div class="ring" id="r5b" style="left:20px;top:650px;width:312px;height:166px"></div>
+    <div id="chip">Alarm limit 7.1 mm/s</div>
+  </div></div></div>
+  <div id="sample">Sample data</div>
+  <div id="end"><img src="assets/logo.svg"><div class="n">PlantPulse</div><div class="t">Start your 30-day free trial.</div><div class="u">plantpulse-cmms.com</div></div>
+</div>
+<script>
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=x=>1-Math.pow(1-clamp(x),3);
+const back=x=>{x=clamp(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+// opacity window with fade in/out
+const win=(t,a,b,f=.35)=>clamp((t-a)/f)*clamp((b-t)/f);
+const $=id=>document.getElementById(id);
+const scenes=[ // start,end,headline,sub,image
+ {a:3,b:8,h:"Scan the QR on the machine.",s:"Report a problem in seconds.",img:"i2"},
+ {a:8,b:13,h:"Plan the week on one board.",s:"",img:"i3"},
+ {a:13,b:18,h:"Get an alert when a limit is crossed.",s:"",img:"i4"},
+ {a:18,b:23,h:"See what needs attention, at a glance.",s:"Emergencies, overdue and open work orders",img:"i1"},
+ {a:23,b:27,h:"Works in the field, even offline.",s:"",img:"i6"}];
+function render(t){
+  // hook words
+  const words=document.querySelectorAll("#hook span");
+  words.forEach((w,k)=>{const p=ease((t-0.15-k*0.16)/0.35);w.style.opacity=p;w.style.transform=`translateY(${(1-p)*28}px)`});
+  $("hook").style.opacity = t<3.3 ? clamp((3.3-t)/0.35) : 0;
+  // headline/sub
+  let cur=null;for(const sc of scenes){if(t>=sc.a-0.05&&t<sc.b+0.05)cur=sc}
+  const head=$("head");
+  if(cur){ if($("h").textContent!==cur.h){$("h").textContent=cur.h;$("s").textContent=cur.s;$("s").style.display=cur.s?"block":"none"}
+    head.style.opacity=win(t,cur.a,cur.b,.4); head.style.transform=`translateY(${(1-ease((t-cur.a)/.5))*34}px)`; }
+  else head.style.opacity=0;
+  // phone
+  const inPhone=t>=3&&t<27.6;
+  const pin=ease((t-3)/0.7), pout=ease((t-27)/0.6);
+  const ph=$("phone");
+  ph.style.opacity=inPhone?clamp(pin*(1-pout)):0;
+  ph.style.transform=`translateY(${(1-pin)*160+pout*120}px) scale(${.96+.04*pin})`;
+  // images crossfade + slow zoom
+  for(const id of ["i1","i2","i3","i4","i6"]){$(id).style.opacity=0}
+  for(const sc of scenes){ if(t>=sc.a-.4&&t<sc.b+.4){ $(sc.img).style.opacity=clamp((t-(sc.a-.4))/.4)*clamp((sc.b+.4-t)/.4)>0?clamp((t-(sc.a-.4))/.4):0 } }
+  // keep the image of the current scene on top while the previous fades: simple rule below
+  for(const sc of scenes){const el=$(sc.img); if(t>=sc.a&&t<sc.b)el.style.opacity=1; else if(t>=sc.a-.4&&t<sc.a)el.style.opacity=(t-(sc.a-.4))/.4; else if(t>=sc.b&&t<sc.b+.4)el.style.opacity=1-(t-sc.b)/.4; else el.style.opacity=0}
+  const sc0=cur||scenes[0];const z=1+0.05*clamp((t-sc0.a)/(sc0.b-sc0.a));
+  $("inner").style.transform=`scale(${z})`;
+  // overlays
+  const pulse=(t,a,b,id)=>{const e=$(id);const o=win(t,a,b,.3);e.style.opacity=o;e.style.transform=`scale(${1+0.035*Math.sin((t-a)*6)})`};
+  pulse(t,4.2,7.6,"r2"); pulse(t,19.2,22.6,"r5a"); pulse(t,19.6,22.6,"r5b");
+  const c=$("chip");c.style.opacity=win(t,14.2,17.7,.3);c.style.transform=`scale(${.85+.15*back((t-14.2)/.45)})`;
+  $("sample").style.opacity=(t>=3.5&&t<26.8)?win(t,3.5,26.8,.5)*0.9:0;
+  // end card
+  const e=$("end");const ein=ease((t-27.2)/0.6);e.style.opacity=t>=27.2?ein:0;e.style.transform=`translateY(${(1-ein)*50}px) scale(${.94+.06*ein})`;
+}
+window.render=render;render(0);
+</script></body></html>
